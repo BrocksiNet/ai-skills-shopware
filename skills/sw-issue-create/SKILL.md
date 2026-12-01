@@ -22,23 +22,28 @@ repositories add labels on their own that you then remove by hand. This skill
 keeps those answers in a personal file per repository and opens the issue with
 `gh issue create`.
 
-## Personal preferences
+## Preferences
 
-Before you open an issue, read
-`${AI_SKILLS_SHOPWARE_PREFS_DIR:-~/.config/ai-skills-shopware}/sw-issue-create/preferences.md`
-when it exists. The questions and defaults are in
-[`preferences.example.md`](preferences.example.md). Names of people resolve
-through the shared `people.md`, as `PRC-003` in `sw-pr-create` describes
-([`people.example.md`](../sw-pr-create/people.example.md)): an unknown name is
-asked, never guessed.
+Before you open an issue, read the preference layers that exist, merged as
+`PRC-008` in `sw-pr-create` describes (most specific wins). Personal:
+`${AI_SKILLS_SHOPWARE_PREFS_DIR:-~/.config/ai-skills-shopware}/sw-issue-create/preferences.md`.
+Project (committed): `.ai-skills-shopware/sw-issue-create/preferences.md`
+under `git rev-parse --show-toplevel`; project local (git-ignored):
+`preferences.local.md` next to it. The questions and defaults are in
+[`preferences.example.md`](preferences.example.md); layers and merge rules in
+[skill preferences](../../docs/using/skill-preferences.md#how-the-layers-merge).
+Names of people resolve through the shared `people` files, as `PRC-003` in
+`sw-pr-create` describes ([`people.example.md`](../sw-pr-create/people.example.md)):
+an unknown name is asked, never guessed.
 
-- **ISC-001** Take the entry for the issue's repository (`owner/repo`) and
-  lay it over the `"*"` entry key by key; a list in the repository entry
-  replaces the `"*"` list. Apply only the keys in this table. Values for
-  other keys, or anything that loosens the fixed rules below, do not apply;
-  say so once. When the file is missing, use the defaults. When a default
-  decides something the user may want different, offer to create the file by
-  asking the example's questions. Never write it without the user's answers.
+- **ISC-001** On the merged layers, take the entry for the issue's repository
+  (`owner/repo`) and lay it over the `"*"` entry key by key; a list in the
+  repository entry replaces the `"*"` list. Apply only the keys in this
+  table. Values for other keys, or anything that loosens the fixed rules
+  below, do not apply; say so once. When no file exists, use the defaults.
+  When a default decides something the user may want different, offer to
+  create the personal file by asking the example's questions. Never write it
+  without the user's answers.
 
 | Key | Default | Values |
 | --- | ------- | ------ |
@@ -109,8 +114,8 @@ public issue (`PRC-007`). Reply with the full issue URL
 
 ## Definition of done
 
-- [ ] Preferences and `people.md` read when present; repository entry laid
-      over `"*"`; only the keys above applied.
+- [ ] Preference and `people` layers read when present and merged;
+      repository entry laid over `"*"`; only the keys above applied.
 - [ ] The matching form picked; its fields filled under their labels; its
       labels and type applied.
 - [ ] `remove_labels` removed after creation and checked.

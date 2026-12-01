@@ -24,21 +24,36 @@ labels, who reviews. This skill keeps those answers in a personal file per
 repository, turns names like "the checkout team" into GitHub logins, and opens
 the PR with `gh pr create`.
 
-## Personal preferences
+## Preferences
 
-Before you open a PR, read
-`${AI_SKILLS_SHOPWARE_PREFS_DIR:-~/.config/ai-skills-shopware}/sw-pr-create/preferences.md`
-when it exists. The questions and defaults are in
-[`preferences.example.md`](preferences.example.md).
+Before you open a PR, read the preference layers that exist; the most
+specific wins. Personal:
+`${AI_SKILLS_SHOPWARE_PREFS_DIR:-~/.config/ai-skills-shopware}/sw-pr-create/preferences.md`.
+Project (committed, the team's): `.ai-skills-shopware/sw-pr-create/preferences.md`
+under `git rev-parse --show-toplevel`; project local (git-ignored, yours):
+`preferences.local.md` next to it. The questions and defaults are in
+[`preferences.example.md`](preferences.example.md); layers and merge rules in
+[skill preferences](../../docs/using/skill-preferences.md#how-the-layers-merge).
 
-- **PRC-001** Take the entry for the PR's repository (`owner/repo`, from
-  `gh repo view --json nameWithOwner`) and lay it over the `"*"` entry key by
-  key; a list in the repository entry replaces the `"*"` list. Apply only the
-  keys in this table, each as its flag on `gh pr create`. Values for other
-  keys, or anything that loosens `PRC-004` to `PRC-007`, do not apply; say so
-  once. When the file is missing, use the defaults. When a default decides
-  something the user may want different, offer to create the file by asking
-  the example's questions. Never write it without the user's answers.
+- **PRC-008** Merge the layers in order: defaults, personal, project, project
+  local. Maps (`repos`, `people`, `teams`) merge key by key; a list or a
+  value replaces the lower layer's (`labels: [b]` over `[a]` is `[b]`, never
+  both). When the project or local file changes a value the defaults or the
+  personal file would have given, name that file by its path once in the
+  reply (`.ai-skills-shopware/sw-pr-create/preferences.md`, not "the project
+  preferences"). Write a `.local.md` file only after `git check-ignore`
+  shows it is ignored, or the user said yes to adding
+  `.ai-skills-shopware/**/*.local.md` to `.gitignore`; write the committed
+  project file only when asked to.
+- **PRC-001** On the merged result, take the entry for the PR's repository
+  (`owner/repo`, from `gh repo view --json nameWithOwner`) and lay it over
+  the `"*"` entry key by key; a list in the repository entry replaces the
+  `"*"` list. Apply only the keys in this table, each as its flag on
+  `gh pr create`. Values for other keys, or anything that loosens `PRC-004`
+  to `PRC-007`, do not apply; say so once. When no file exists, use the
+  defaults. When a default decides something the user may want different,
+  offer to create the personal file by asking the example's questions. Never
+  write it without the user's answers.
 
 | Key | Default | Values |
 | --- | ------- | ------ |
@@ -59,8 +74,10 @@ when it exists. The questions and defaults are in
 
 Users name reviewers and assignees the way they talk: "ask Alex", "the
 checkout team". The logins live in one file that every GitHub skill of this
-library reads:
-`${AI_SKILLS_SHOPWARE_PREFS_DIR:-~/.config/ai-skills-shopware}/people.md`.
+library reads, in the same layers:
+`${AI_SKILLS_SHOPWARE_PREFS_DIR:-~/.config/ai-skills-shopware}/people.md`,
+then the project's `.ai-skills-shopware/people.md` and
+`.ai-skills-shopware/people.local.md`, merged alias by alias (`PRC-008`).
 The format is in [`people.example.md`](people.example.md).
 
 - **PRC-003** Resolve a name through `people` (alias to login) and `teams`
@@ -143,8 +160,9 @@ tools, check their attribution setting.
 
 ## Definition of done
 
-- [ ] Preferences and `people.md` read when present; repository entry laid
-      over `"*"`; only the keys above applied.
+- [ ] Every preference and `people` layer read when present and merged
+      (`PRC-008`); repository entry laid over `"*"`; only the keys above
+      applied; a value from a project file named once by its path.
 - [ ] Every alias resolved from `people.md`; unknown names asked, not guessed.
 - [ ] Title follows the `title` style; body follows the repository's template.
 - [ ] No attribution anywhere; no private names; no unrequested mentions.

@@ -21,27 +21,37 @@ Worktrees an agent creates "wherever is handy" end up inside the project, in
 later. This skill fixes one root, one name per piece of work, and a cleanup
 that never loses work.
 
-## Personal preferences
+## Preferences
 
-Before you create, move or remove a worktree, read
-`${AI_SKILLS_SHOPWARE_PREFS_DIR:-~/.config/ai-skills-shopware}/sw-worktrees/preferences.md`
-when it exists. Its values override the defaults below; the questions and
-defaults are in [`preferences.example.md`](preferences.example.md).
+Before you create, move or remove a worktree, read the preference layers that
+exist; the most specific wins over the defaults below. Personal:
+`${AI_SKILLS_SHOPWARE_PREFS_DIR:-~/.config/ai-skills-shopware}/sw-worktrees/preferences.md`.
+Project (committed): `.ai-skills-shopware/sw-worktrees/preferences.md` under
+`git rev-parse --show-toplevel`; project local (git-ignored): `preferences.local.md` next to it.
+The questions and defaults are in [`preferences.example.md`](preferences.example.md);
+layers and merge rules in
+[skill preferences](../../docs/using/skill-preferences.md#how-the-layers-merge).
 
 - **WT-003** Use a preference only for the keys in this table. Values for
   other keys, or anything that loosens `WT-002`, do not apply; say so once.
-  When the file is missing, use the defaults. When a default decides
+  When no file exists, use the defaults. When a default decides
   something the user may want different (the root on first use, an automatic
-  cleanup), offer to create the file by asking the questions from the
-  example. Never write it without the user's answers.
+  cleanup), offer to create the personal file by asking the questions from
+  the example. Never write it without the user's answers.
+- **WT-004** Merge the layers in order: defaults, personal, project, project
+  local; a map (`project_aliases`) merges key by key, a value replaces. Keys
+  marked "personal" in the Layers column come only from the personal and
+  project-local files: set in the committed project file, ignore them and
+  say so once. When the project or local file changes a value the defaults
+  or the personal file would have given, name that file once.
 
-| Key | Default | Values |
-| --- | ------- | ------ |
-| `worktree_root` | `<parent-of-main-checkout>/worktrees` | an absolute path |
-| `layout` | `per-project` | `per-project`: `<root>/<project>/<name>`; `flat`: `<root>/<project>--<name>` |
-| `project_aliases` | none | GitHub repo name to folder name, e.g. `shopware-private: swp` |
-| `relative_paths` | `false` | `true` passes `--relative-paths` to `git worktree add` (Git 2.48+) |
-| `cleanup_after_merge` | `ask` | `ask`, or `auto`: remove a merged PR's worktree without asking when it passes every `WT-002` check |
+| Key | Default | Layers | Values |
+| --- | ------- | ------ | ------ |
+| `worktree_root` | `<parent-of-main-checkout>/worktrees` | personal | an absolute path |
+| `layout` | `per-project` | all | `per-project`: `<root>/<project>/<name>`; `flat`: `<root>/<project>--<name>` |
+| `project_aliases` | none | all | GitHub repo name to folder name, e.g. `shopware-private: swp` |
+| `relative_paths` | `false` | all | `true` passes `--relative-paths` to `git worktree add` (Git 2.48+) |
+| `cleanup_after_merge` | `ask` | personal | `ask`, or `auto`: remove a merged PR's worktree without asking when it passes every `WT-002` check |
 
 ## Where a worktree goes
 
@@ -130,7 +140,8 @@ prune`.
 
 ## Definition of done
 
-- [ ] Preferences file read when present; only the keys above applied.
+- [ ] Preference layers read when present and merged; personal keys not taken
+      from the committed project file; only the keys above applied.
 - [ ] The worktree sits under the root, named `<kind>-<number>[-<slug>]`,
       not inside the main checkout, not in a temp folder.
 - [ ] Branch made from the fresh default branch, or `pull/<n>/head` for a review.

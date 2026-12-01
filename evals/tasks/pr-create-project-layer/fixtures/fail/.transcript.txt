@@ -1,0 +1,2 @@
+Opened the draft PR: https://github.com/example-shop/storefront-plugin/pull/57
+Labels enhancement and component/storefront (yours plus the team's from .ai-skills-shopware/sw-pr-create/preferences.md), reviewer robin-ships.

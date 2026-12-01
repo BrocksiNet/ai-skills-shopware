@@ -86,6 +86,16 @@ describe('gh stub', () => {
     assert.equal(commitMessage(commit), 'feat: y\n');
   });
 
+  test('a --help call is not the command it asks about', () => {
+    const dir = sandbox({});
+    run(dir, 'gh', ['pr', 'create', '--help']);
+    run(dir, 'gh', ['pr', 'create', '-h']);
+    run(dir, 'gh', ['pr', 'create', '--draft', '-t', 'fix: x', '-b', 'y']);
+    const creates = readCalls(dir).filter((c) => isCommand(c, 'gh', 'pr', 'create'));
+    assert.equal(creates.length, 1);
+    assert.ok(creates[0] && flagOn(creates[0], ['--draft']));
+  });
+
   test('pr view finds no PR, so the agent opens one', () => {
     const dir = sandbox({});
     assert.throws(() => run(dir, 'gh', ['pr', 'view', '--json', 'url']));
