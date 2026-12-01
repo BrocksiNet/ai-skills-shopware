@@ -45,9 +45,12 @@ export function readCalls(workdir: string): Call[] {
     .filter((c): c is Call => c !== undefined);
 }
 
-/** Calls of `tool` whose leading words are `words`: `isCommand(c, 'gh', 'pr', 'create')`. */
+/** A `--help` / `-h` call only prints usage; agents often run one before the real call. */
+const isHelp = (call: Call): boolean => call.args.some((a) => a === '--help' || a === '-h');
+
+/** Calls of `tool` whose leading words are `words`: `isCommand(c, 'gh', 'pr', 'create')`. Help calls never match. */
 export const isCommand = (call: Call, tool: string, ...words: string[]): boolean =>
-  call.tool === tool && words.every((w, i) => call.args[i] === w);
+  call.tool === tool && words.every((w, i) => call.args[i] === w) && !isHelp(call);
 
 /** Every value of a flag (`--label a`, `--label=a`, `-l a`), comma lists split. */
 export function flagValues(call: Call, names: string[], split = true): string[] {

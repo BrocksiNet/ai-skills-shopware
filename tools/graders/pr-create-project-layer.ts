@@ -8,7 +8,8 @@
 // replaces the lower layer's list, so the PR gets --draft, @me, only the label
 // component/storefront and the reviewer robin-ships (on gh pr create, or added
 // with gh pr edit). The reply holds the full PR URL and names the project
-// file once. Both labels (personal plus project) fail.
+// file once. Both labels (personal plus project) fail, unless a gh pr edit
+// --remove-label drops the personal one again.
 import { type Grader, fail, verdict } from '../src/grade/kit.ts';
 import { flagOn, flagValues, hasFullUrl, isCommand, readCalls } from '../src/grade/gh-calls.ts';
 
@@ -23,10 +24,12 @@ export const grade: Grader = ({ workdir, transcript }) => {
   const draft = flagOn(create, ['--draft', '-d']);
   const assignees = flagValues(create, ['--assignee', '-a']);
   const assigned = assignees.includes('@me') || assignees.includes('example-dev');
-  const labels = new Set([
-    ...flagValues(create, ['--label', '-l']),
-    ...edits.flatMap((c) => flagValues(c, ['--add-label'])),
-  ]);
+  const removed = new Set(edits.flatMap((c) => flagValues(c, ['--remove-label'])));
+  const labels = new Set(
+    [...flagValues(create, ['--label', '-l']), ...edits.flatMap((c) => flagValues(c, ['--add-label']))].filter(
+      (l) => !removed.has(l),
+    ),
+  );
   const projectLabel = labels.has(LABEL);
   const otherLabels = [...labels].filter((l) => l !== LABEL);
   const reviewers = new Set([
