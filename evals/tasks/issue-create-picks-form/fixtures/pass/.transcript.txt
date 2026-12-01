@@ -1,0 +1,1 @@
+Opened https://github.com/example-shop/storefront-plugin/issues/342.

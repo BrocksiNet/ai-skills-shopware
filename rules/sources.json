@@ -52,7 +52,7 @@
         { "path": ".agents/skills/shopware-pr-hygiene", "skills": ["sw-pr-description"] },
         { "path": ".agents/skills/shopware-release-docs", "skills": ["sw-core-development"] },
         { "path": ".agents/skills/sw-bugfixer", "skills": ["sw-research-and-escalation", "sw-change-impact"] },
-        { "path": ".agents/skills/sw-review", "skills": ["sw-pr-review", "sw-extension-review"] },
+        { "path": ".agents/skills/sw-review", "skills": ["sw-pr-respond", "sw-extension-review"] },
         { "path": ".agents-templates", "skills": ["sw-local-dev"] },
         { "path": "adr/2026-06-17-shared-guidance-files-for-humans-and-agents.md", "skills": ["sw-core-development"] },
         {

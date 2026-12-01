@@ -7,7 +7,7 @@ description: >-
   worktree, or to "clean up worktrees". One root, one naming layout, safe
   removal, personal preferences honored. Do NOT use for running commands
   inside a worktree (sw-local-dev) or replying to review threads
-  (sw-pr-review).
+  (sw-pr-respond).
 license: MIT
 metadata:
   contexts: core plugin app project

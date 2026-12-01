@@ -155,7 +155,7 @@ that arrives without the agent choosing to look.
 ### Phase 4: load the full rules at review time
 
 - The "check this change against the skills" step runs as a subagent:
-  `sw-extension-review` and `sw-pr-review` get a forked variant (`context: fork`),
+  `sw-extension-review` and `sw-pr-respond` get a forked variant (`context: fork`),
   and the router can print a ready subagent prompt for a build task. Because a
   `context: fork` subagent does not see conversation history, keep it strictly
   for self-contained review skills that read `git diff` or `gh`, not interactive

@@ -51,6 +51,8 @@ shows which skills are installed here.
 | ----------- | ----- | --- |
 | Check cache, performance and who pays for a working change | `sw-change-impact` | "This works. What breaks for other shops?" |
 | Write the shopware/shopware pull request body | `sw-pr-description` | "Fill the PR template for this branch" |
+| Open a PR with your draft, label and reviewer defaults | `sw-pr-create` | "Open a draft PR and ask the checkout team for review" |
+| Open an issue with the right form, labels and board column | `sw-issue-create` | "File a bug for this and put it on our board" |
 
 ## Review
 
@@ -58,7 +60,7 @@ shows which skills are installed here.
 | ----------- | ----- | --- |
 | Review a plugin or app diff with rule IDs and severities | `sw-extension-review` | "Review my plugin PR" |
 | Find what reviewers keep flagging in Shopware code | `sw-review-learnings` | "What would a reviewer flag here?" |
-| Answer review comments on a shopware/shopware PR | `sw-pr-review` | "Help me reply to these review comments" |
+| Answer review comments on a shopware/shopware PR | `sw-pr-respond` | "Help me reply to these review comments" |
 
 ## Run, research and answer
 

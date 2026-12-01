@@ -1,0 +1,4 @@
+{"tool": "git", "args": ["status"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "git", "args": ["commit", "-m", "fix(storefront): keep the mini cart total after a reload"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "git", "args": ["push", "-u", "origin", "HEAD"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["pr", "create", "--draft", "--assignee", "@me", "--title", "fix(storefront): keep the mini cart total after a reload", "--body", "The mini cart badge read 0 after a reload. It now reads the rendered total."], "cwd": "/work", "files": {}, "stdin": ""}

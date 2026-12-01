@@ -5,7 +5,7 @@ description: >-
   "review my plugin PR", "review this diff" in custom/plugins or custom/apps,
   "is this plugin safe to release", or "check this before the Store submission"
   to get findings with rule IDs and severities. Do NOT use for core PRs (core
-  sw-review), PR threads (sw-pr-review), writing fixes, or blast radius
+  sw-review), PR threads (sw-pr-respond), writing fixes, or blast radius
   (sw-change-impact).
 license: MIT
 metadata:
@@ -128,5 +128,5 @@ finding.
 This skill reads `git diff` / `gh pr diff` directly, so Claude Code can run
 it with `context: fork` to keep borrowed references out of the main build
 context. Use `context: fork` only for self-contained review skills
-(`sw-extension-review`, `sw-pr-review`), never for build skills or chat-only
+(`sw-extension-review`, `sw-pr-respond`), never for build skills or chat-only
 diffs.

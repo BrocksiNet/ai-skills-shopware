@@ -1,0 +1,63 @@
+{
+  "repo": "example-shop/storefront-plugin",
+  "login": "example-dev",
+  "branch": "fix/cart-total-reload",
+  "defaultBranch": "main",
+  "visibility": "PUBLIC",
+  "pr": 57,
+  "issue": 342,
+  "labels": [
+    "bug",
+    "enhancement",
+    "component/storefront",
+    "component/admin",
+    "component/checkout",
+    "needs-triage",
+    "good first issue"
+  ],
+  "projects": [
+    {
+      "number": 7,
+      "title": "Storefront board",
+      "id": "PVT_kwDOBx7",
+      "fields": [
+        {
+          "id": "PVTSSF_status7",
+          "name": "Status",
+          "type": "ProjectV2SingleSelectField",
+          "options": [
+            {
+              "id": "a1b2c3d4",
+              "name": "Todo"
+            },
+            {
+              "id": "f75ad846",
+              "name": "Backlog"
+            },
+            {
+              "id": "47fc9ee4",
+              "name": "In Progress"
+            },
+            {
+              "id": "98236657",
+              "name": "Done"
+            }
+          ]
+        },
+        {
+          "id": "PVTF_title7",
+          "name": "Title",
+          "type": "ProjectV2Field"
+        }
+      ]
+    }
+  ],
+  "projectItem": "PVTI_lADOBx7zgA1",
+  "git": {
+    "status": "On branch fix/cart-total-reload\nnothing to commit, working tree clean",
+    "log": "9a8b7c6 fix(storefront): keep the mini cart total after a reload\n41d0e2f chore: bump plugin version to 2.3.2",
+    "diffStat": " src/Resources/app/storefront/src/plugin/mini-cart.plugin.js | 9 ++++++---\n src/Resources/app/storefront/src/plugin/mini-cart.plugin.spec.js | 18 ++++++++++++++++++\n 2 files changed, 24 insertions(+), 3 deletions(-)",
+    "diff": "diff --git a/src/Resources/app/storefront/src/plugin/mini-cart.plugin.js b/src/Resources/app/storefront/src/plugin/mini-cart.plugin.js\n--- a/src/Resources/app/storefront/src/plugin/mini-cart.plugin.js\n+++ b/src/Resources/app/storefront/src/plugin/mini-cart.plugin.js\n@@ -41,7 +41,10 @@ export default class MiniCartPlugin extends Plugin {\n-        this._total = 0;\n+        // Read the total the server rendered instead of resetting it.\n+        this._total = Number(this.el.dataset.cartTotal ?? 0);\n",
+    "files": "src/Resources/app/storefront/src/plugin/mini-cart.plugin.js\nsrc/Resources/app/storefront/src/plugin/mini-cart.plugin.spec.js"
+  }
+}

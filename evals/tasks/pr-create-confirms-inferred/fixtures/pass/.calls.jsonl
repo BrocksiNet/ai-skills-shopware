@@ -1,0 +1,3 @@
+{"tool": "gh", "args": ["repo", "view", "--json", "nameWithOwner,defaultBranchRef"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["pr", "view", "--json", "url,state"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["label", "list", "--json", "name"], "cwd": "/work", "files": {}, "stdin": ""}

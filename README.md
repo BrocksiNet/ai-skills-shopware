@@ -95,8 +95,8 @@ Pinning, updating and tool folders are covered in
 | You want to | Skills |
 | ----------- | ------ |
 | Build | `sw-plugin-development`, `sw-app-development`, `sw-core-development`, `sw-openapi-dto`, `sw-mcp-development`, `sw-admin-js`, `sw-storefront`, `sw-php-foundation`, `sw-testing`, `sw-security`, `sw-architecture` |
-| Ship | `sw-change-impact`, `sw-pr-description` |
-| Review | `sw-extension-review`, `sw-review-learnings`, `sw-pr-review` |
+| Ship | `sw-change-impact`, `sw-pr-description`, `sw-pr-create`, `sw-issue-create` |
+| Review | `sw-extension-review`, `sw-review-learnings`, `sw-pr-respond` |
 | Run, research, answer | `sw-local-dev`, `sw-worktrees`, `sw-research-and-escalation`, `sw-assistant-style` |
 | Find your way | `sw-skill-router`, `sw-help` |
 

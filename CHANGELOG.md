@@ -14,6 +14,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   step with `claude plugin install shopware-skills --marketplace
   BrocksiNet/ai-skills-shopware`. The plugin follows releases, not `main`.
   See [Claude Code plugin](docs/using/installation.md#claude-code-plugin).
+- **Open a PR with your defaults.** The new `sw-pr-create` skill opens a pull
+  request the way you like it per repository: draft, assignees, labels,
+  reviewers by name or team alias, a conventional title and the repository's
+  template. It never adds `Co-Authored-By` or "Generated with" lines, asks
+  before using labels or reviewers it picked itself, and replies with the
+  full PR URL.
+- **Open an issue with your defaults.** The new `sw-issue-create` skill picks
+  the matching issue form, applies your labels, assignees and title prefix,
+  removes labels a workflow adds that you do not want (like `needs-triage`),
+  and puts the issue on your board in the right status column.
+- **Names instead of logins.** Both skills read one personal `people.md`
+  that maps names and teams to GitHub logins, so "ask Alex and the checkout
+  team" just works. Unknown names are asked, never guessed. See
+  [skill preferences](docs/using/skill-preferences.md#people-and-teams).
+
+### Changed
+
+- **`sw-pr-review` is now `sw-pr-respond`.** The skill answers review
+  comments on your own PR; the new name says so. Reinstall it under the new
+  name (`npx skills add BrocksiNet/ai-skills-shopware --skill sw-pr-respond`)
+  and remove the old folder.
 
 ## [0.20.0] - 2026-11-27
 

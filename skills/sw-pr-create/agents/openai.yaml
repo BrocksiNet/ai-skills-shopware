@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopware PR Create"
+  short_description: "Open pull requests with your saved defaults for draft, labels and reviewers."
+  default_prompt: "Use $sw-pr-create to open a draft pull request for this branch."

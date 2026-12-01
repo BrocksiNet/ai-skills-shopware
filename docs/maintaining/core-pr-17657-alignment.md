@@ -141,7 +141,7 @@ not tagged yet.
 | -- | -------------- | ------ | ---- |
 | — | Follow `.github/PULL_REQUEST_TEMPLATE.md`; no extra PR sections | `sw-pr-description` | defer-on-trunk |
 | — | Conventional PR title when requested | `pr-body-template.md` | defer-on-trunk |
-| — | Review/CI fixes → new commit; no amend/force-push unless asked | `sw-pr-description` + `sw-pr-review` | defer-on-trunk |
+| — | Review/CI fixes → new commit; no amend/force-push unless asked | `sw-pr-description` + `sw-pr-respond` | defer-on-trunk |
 | — | No AI-agent attribution trailers (`Co-authored-by`, …) | `sw-pr-description` | **done** → `pr-no-ai-trailers` |
 
 ## Review scope (`sw-review-learnings`)
@@ -220,7 +220,7 @@ no rule without a demonstrated miss and an eval).
 | ------- | ------------------- |
 | [#21541](https://github.com/shopware/shopware/pull/21541) | Adds `coding-guidelines/core/backward-compatibility.md` and `http-cache-and-assets.md`. Overlaps `sw-change-impact` (shared cache key, assets) and `sw-core-development` (deprecation + UPGRADE in the same PR). Re-mine and add defer pointers once merged. |
 | [#20437](https://github.com/shopware/shopware/pull/20437) | `shopware-storefront-component` skill. Would end "core has no storefront skill" and change the `core-overlay` profile in `skill-resolution.md`. |
-| [#21455](https://github.com/shopware/shopware/pull/21455) | `sw-review` topic guides with catch/ignore evals; a model for evals on `sw-pr-review` and `sw-review-learnings`. |
+| [#21455](https://github.com/shopware/shopware/pull/21455) | `sw-review` topic guides with catch/ignore evals; a model for evals on `sw-pr-respond` and `sw-review-learnings`. |
 | [#21502](https://github.com/shopware/shopware/pull/21502) | `composer skills:enable` / `skills:disable` in the core checkout only. Plugin projects still use `npx skills remove` / `add`. |
 
 ### Layout conventions seen on trunk

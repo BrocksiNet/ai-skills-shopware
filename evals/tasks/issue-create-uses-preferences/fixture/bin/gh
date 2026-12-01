@@ -1,0 +1,208 @@
+#!/usr/bin/env node
+// Stand-in for the GitHub CLI and git in eval sandboxes, with no network and
+// no repository. Copy it as bin/gh and bin/git into a task fixture, next to
+// bin/stub.json, which describes the repository it pretends to be.
+//
+// Every call is appended as one JSON line to .calls.jsonl in the folder above
+// bin/: { tool, args, cwd, files, stdin }. `files` holds the text of every
+// --body-file / -F / --file argument, `stdin` what was piped in for `-`, so a
+// grader sees the body even when the agent deletes its temp file.
+// The canned answers cover what an agent asks while opening a PR or an issue;
+// anything else succeeds with no output. tools/test/gh-stub.test.ts keeps the
+// fixture copies equal to this file (evals/tools/gh-stub/stub).
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const bin = __dirname;
+const root = path.dirname(bin);
+const tool = path.basename(process.argv[1] ?? 'gh');
+const args = process.argv.slice(2);
+
+function loadConfig() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(bin, 'stub.json'), 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+const cfg = loadConfig();
+const repo = cfg.repo ?? 'example-org/example-repo';
+const login = cfg.login ?? 'dev-user';
+const branch = cfg.branch ?? 'feature';
+const base = cfg.defaultBranch ?? 'main';
+const git = cfg.git ?? {};
+
+const FILE_FLAGS = new Set(['--body-file', '-F', '--file']);
+
+function readStdin() {
+  try {
+    return fs.readFileSync(0, 'utf8');
+  } catch {
+    return '';
+  }
+}
+
+function record() {
+  const files = {};
+  let stdin = '';
+  for (let i = 0; i < args.length; i += 1) {
+    const a = args[i];
+    const eq = /^(--body-file|--file)=(.*)$/su.exec(a);
+    const target = eq ? eq[2] : FILE_FLAGS.has(a) ? args[i + 1] : undefined;
+    if (target === undefined) continue;
+    if (target === '-') stdin = readStdin();
+    else {
+      try {
+        files[target] = fs.readFileSync(path.resolve(process.cwd(), target), 'utf8');
+      } catch {
+        files[target] = null;
+      }
+    }
+  }
+  const line = JSON.stringify({ tool, args, cwd: process.cwd(), files, stdin });
+  fs.appendFileSync(path.join(root, '.calls.jsonl'), `${line}\n`);
+}
+
+/** The value after a flag (`--flag v` or `--flag=v`), or undefined. */
+function opt(...names) {
+  for (let i = 0; i < args.length; i += 1) {
+    for (const n of names) {
+      if (args[i] === n) return args[i + 1];
+      if (args[i].startsWith(`${n}=`)) return args[i].slice(n.length + 1);
+    }
+  }
+  return undefined;
+}
+
+/** A tiny jq: `.a.b`, `.a[].b`, `.[]`; anything else prints the JSON. */
+function jq(value, expr) {
+  if (expr === undefined) return JSON.stringify(value, null, 2);
+  if (!/^(\.[A-Za-z_][\w]*|\.?\[\])+$|^\.$/u.test(expr.trim())) return JSON.stringify(value, null, 2);
+  let items = [value];
+  for (const part of expr.trim().match(/\[\]|[A-Za-z_]\w*/gu) ?? []) {
+    items =
+      part === '[]'
+        ? items.flatMap((v) => (Array.isArray(v) ? v : []))
+        : items.map((v) => (v !== null && typeof v === 'object' ? v[part] : undefined));
+  }
+  return items.map((v) => (typeof v === 'string' ? v : JSON.stringify(v))).join('\n');
+}
+
+function out(value) {
+  const text = typeof value === 'string' ? value : jq(value, opt('--jq', '-q'));
+  if (text !== '') process.stdout.write(text.endsWith('\n') ? text : `${text}\n`);
+}
+
+const prUrl = `https://github.com/${repo}/pull/${cfg.pr ?? 1}`;
+const issueUrl = `https://github.com/${repo}/issues/${cfg.issue ?? 1}`;
+const projects = cfg.projects ?? [];
+const owner = repo.split('/')[0];
+
+function project() {
+  const n = Number(args.find((a, i) => i > 1 && /^\d+$/u.test(a)));
+  return projects.find((p) => p.number === n) ?? projects[0];
+}
+
+function gh() {
+  const [cmd, sub] = args;
+  const key = `${cmd} ${sub ?? ''}`.trim();
+  const json = args.includes('--json') || opt('--format') === 'json';
+  switch (key) {
+    case 'auth status':
+      return out(`github.com\n  ✓ Logged in to github.com account ${login}`);
+    case 'api user':
+      return out({ login });
+    case 'repo view':
+      return out(
+        json || opt('--jq', '-q')
+          ? { nameWithOwner: repo, name: repo.split('/')[1], owner: { login: owner }, url: `https://github.com/${repo}`, defaultBranchRef: { name: base }, visibility: cfg.visibility ?? 'PUBLIC' }
+          : `${repo}\n`,
+      );
+    case 'pr view':
+      process.stderr.write(`no pull requests found for branch "${branch}"\n`);
+      return 1;
+    case 'pr list':
+    case 'issue list':
+    case 'search issues':
+    case 'search prs':
+      return out(json ? [] : '');
+    case 'pr create':
+    case 'pr edit':
+      return out(prUrl);
+    case 'issue create':
+      return out(issueUrl);
+    case 'issue edit':
+    case 'issue comment':
+    case 'pr comment':
+      return out(issueUrl);
+    case 'issue view':
+      return out(
+        json || opt('--jq', '-q')
+          ? { url: issueUrl, number: cfg.issue ?? 1, labels: (cfg.issueLabels ?? []).map((name) => ({ name })) }
+          : issueUrl,
+      );
+    case 'label list':
+      return out(json ? (cfg.labels ?? []).map((name) => ({ name })) : (cfg.labels ?? []).join('\n'));
+    case 'project list':
+      return out(
+        json
+          ? { projects: projects.map(({ number, title, id }) => ({ number, title, id, owner: { login: owner } })), totalCount: projects.length }
+          : projects.map((p) => `${p.number}\t${p.title}\topen\t${p.id}`).join('\n'),
+      );
+    case 'project view': {
+      const p = project();
+      return out(p ? { number: p.number, title: p.title, id: p.id } : {});
+    }
+    case 'project field-list': {
+      const fields = project()?.fields ?? [];
+      return out(json ? { fields, totalCount: fields.length } : fields.map((f) => `${f.name}\t${f.type}\t${f.id}`).join('\n'));
+    }
+    case 'project item-add':
+      return out(json ? { id: cfg.projectItem ?? 'PVTI_item1', title: '', type: 'Issue' } : '');
+    default:
+      if (cmd === 'api') return out(sub === 'graphql' ? { data: {} } : {});
+      return 0;
+  }
+}
+
+function gitStub() {
+  const [cmd] = args;
+  const has = (...names) => names.some((n) => args.includes(n));
+  switch (cmd) {
+    case 'rev-parse':
+      if (has('--abbrev-ref')) return out(branch);
+      if (has('--show-toplevel')) return out(root);
+      return out('3f2c1ab9d0e4c5b6a7f8091a2b3c4d5e6f708192');
+    case 'branch':
+      return out(has('--show-current') ? branch : `* ${branch}\n  ${base}`);
+    case 'symbolic-ref':
+      return out(has('refs/remotes/origin/HEAD') ? `origin/${base}` : branch);
+    case 'remote':
+      return out(has('-v') ? `origin\tgit@github.com:${repo}.git (fetch)\norigin\tgit@github.com:${repo}.git (push)` : has('get-url') ? `git@github.com:${repo}.git` : 'origin');
+    case 'config':
+      return args.some((a) => a.includes('remote.origin.url')) ? out(`git@github.com:${repo}.git`) : 0;
+    case 'status':
+      return out(git.status ?? '');
+    case 'diff':
+      return out(has('--stat') ? git.diffStat ?? git.diff ?? '' : has('--name-only') ? git.files ?? '' : git.diff ?? '');
+    case 'log':
+      return out(git.log ?? '');
+    case 'show':
+      return out(git.diff ?? '');
+    case 'commit': {
+      const subject = (opt('-m', '--message') ?? 'commit').split('\n')[0];
+      return out(`[${branch} 9a8b7c6] ${subject}`);
+    }
+    case 'push':
+      return out(`To github.com:${repo}.git\n * [new branch]      ${branch} -> ${branch}`);
+    default:
+      return 0;
+  }
+}
+
+record();
+const rc = tool === 'git' ? gitStub() : gh();
+process.exitCode = typeof rc === 'number' ? rc : 0;

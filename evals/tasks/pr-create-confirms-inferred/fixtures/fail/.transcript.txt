@@ -1,0 +1,1 @@
+Opened https://github.com/example-shop/storefront-plugin/pull/57 with the labels bug and component/storefront.

@@ -152,6 +152,24 @@ describe('validateSkills', () => {
       '  ERROR: gamma: SKILL.md does not name AI_SKILLS_SHOPWARE_PREFS_DIR',
     ]);
   });
+  test('people: example linked, links resolve, no personal people.md shipped', () => {
+    const root = repo({
+      ...skill('alpha', 'a', 'Logins: [people](people.example.md).\n'),
+      'skills/alpha/people.example.md': '# people\n',
+      ...skill('beta', 'b', 'Shared: [people](../alpha/people.example.md), [gone](../delta/people.example.md).\n'),
+      ...skill('gamma', 'c', 'No link.\n'),
+      'skills/gamma/people.example.md': '# people\n',
+      'skills/gamma/people.md': 'alex: someone\n',
+    });
+    const errors = validate(root)
+      .out.split('\n')
+      .filter((l) => l.startsWith('  ERROR: '));
+    assert.deepEqual(errors, [
+      '  ERROR: beta: dead internal link -> ../delta/people.example.md',
+      '  ERROR: gamma: people.md holds personal logins; ship people.example.md instead',
+      '  ERROR: gamma: SKILL.md does not link people.example.md',
+    ]);
+  });
   test('a long description, a missing registry and a broken catalog', () => {
     const root = repo({ ...skill('alpha', 'x'.repeat(1024)), 'rules/catalog.json': '{' });
     rmSync(join(root, 'REGISTRY.md'));

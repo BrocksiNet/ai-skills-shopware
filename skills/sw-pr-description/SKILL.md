@@ -4,7 +4,8 @@ description: >-
   Fill the shopware/shopware PR template sections when required or when
   shopware-pr-hygiene is absent. On trunk, shopware-pr-hygiene decides when to
   write the PR. Do NOT use for plugin PRs, RELEASE_INFO files
-  (sw-core-development), or just opening a PR after green tests.
+  (sw-core-development), or just opening a PR after green tests
+  (sw-pr-create).
 license: MIT
 metadata:
   contexts: core

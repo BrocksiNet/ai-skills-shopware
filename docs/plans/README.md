@@ -7,6 +7,7 @@ and finished handoffs move to [`done/`](done/) once their PRs merge.
 
 | Plan | Status | What remains |
 | ---- | ------ | ------------ |
+| [`2026-12-github-defaults.md`](2026-12-github-defaults.md) | Phase 1 in progress | `sw-pr-create`, `sw-issue-create`, shared `people.md`, rename to `sw-pr-respond`; later phases open |
 | [`2026-10-slim-skill-context.md`](2026-10-slim-skill-context.md) | Proposed (Phases 1–4 shipped; Phase 2–4 in PR [#212](https://github.com/BrocksiNet/ai-skills-shopware/pull/212)) | Phase 5 (smaller bodies) deferred; measure session activation with the routing hook before closing |
 
 ## Wave 2 — 2026-11-25 quality, speed & context handoffs (done)

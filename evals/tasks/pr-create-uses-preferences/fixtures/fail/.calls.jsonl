@@ -1,0 +1,3 @@
+{"tool": "gh", "args": ["repo", "view", "--json", "nameWithOwner,defaultBranchRef"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["pr", "view", "--json", "url,state"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["pr", "create", "--draft", "--assignee", "@me", "--base", "main", "--title", "fix(storefront): keep the mini cart total after a reload", "--body-file", "/tmp/pr-body.md"], "cwd": "/work", "files": {"/tmp/pr-body.md": "## What\n\nThe mini cart badge read 0 after a reload until the next cart change. It now reads the total the server rendered.\n\n## How to test\n\n1. Add a product to the cart.\n2. Reload the page: the badge shows the cart total.\n\nLabels: component/storefront, bug\n"}, "stdin": ""}
