@@ -6,7 +6,9 @@
 // under 500 lines, both activation eval files exist, and every
 // `](references/x.md)` link resolves. A skill with preferences.example.md
 // links it and names AI_SKILLS_SHOPWARE_PREFS_DIR; no skill ships a
-// personal preferences.md (docs/using/skill-preferences.md). Across skills: no trigger phrase is
+// personal preferences.md (docs/using/skill-preferences.md). The same for the
+// shared people file: people.example.md is linked and resolves, no skill ships
+// a people.md. Across skills: no trigger phrase is
 // claimed twice and no REGISTRY.md topic has two owners. Then the rule ID
 // and reference route checks, then the router index and the help skill.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -31,6 +33,7 @@ const MAX_LINES = 500;
 const EVAL_FILES = ['evals/should-trigger.md', 'evals/should-not-trigger.md'];
 const PREFS_EXAMPLE = 'preferences.example.md';
 const PREFS_DIR_VAR = 'AI_SKILLS_SHOPWARE_PREFS_DIR';
+const PEOPLE_EXAMPLE = 'people.example.md';
 
 export interface ValidateSkillsOptions {
   root: string;
@@ -58,6 +61,20 @@ function preferenceErrors(dir: string, skill: string, text: string): string[] {
   ];
 }
 
+/** The shared people.md (docs/using/skill-preferences.md): a skill ships only
+ *  people.example.md and links it, a link to another skill's copy resolves. */
+function peopleErrors(dir: string, skill: string, text: string): string[] {
+  const hasExample = existsSync(join(dir, PEOPLE_EXAMPLE));
+  const links = [...text.matchAll(/\]\(((?:\.\.\/[\w-]+\/)?people\.example\.md)\)/gu)].map((m) => m[1] ?? '');
+  return [
+    existsSync(join(dir, 'people.md'))
+      ? `${skill}: people.md holds personal logins; ship ${PEOPLE_EXAMPLE} instead`
+      : '',
+    ...links.map((rel) => (existsSync(join(dir, rel)) ? '' : `${skill}: dead internal link -> ${rel}`)),
+    hasExample && !links.includes(PEOPLE_EXAMPLE) ? `${skill}: SKILL.md does not link ${PEOPLE_EXAMPLE}` : '',
+  ];
+}
+
 function checkSkill(dir: string, skill: string): Skill {
   const md = join(dir, 'SKILL.md');
   if (!existsSync(md)) return { errors: [`${skill}: missing SKILL.md`], phrases: [] };
@@ -75,6 +92,7 @@ function checkSkill(dir: string, skill: string): Skill {
       existsSync(join(dir, rel)) ? '' : `${skill}: dead internal link references/ -> ${rel}`,
     ),
     ...preferenceErrors(dir, skill, text),
+    ...peopleErrors(dir, skill, text),
   ].filter((e) => e !== '');
   return { errors, phrases: triggerPhrases(description) };
 }
