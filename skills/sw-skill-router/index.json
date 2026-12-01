@@ -2820,6 +2820,23 @@
       ]
     },
     {
+      "name": "sw-post-findings",
+      "summary": "Put review findings on a GitHub pull request as one pending review: one comment per finding on its line of the diff, written for the author, never submitted.",
+      "contexts": [
+        "core",
+        "plugin",
+        "app",
+        "project"
+      ],
+      "tasks": [
+        "review"
+      ],
+      "load_for": [],
+      "paths": [],
+      "defers_to": [],
+      "routes": []
+    },
+    {
       "name": "sw-pr-create",
       "summary": "Open a GitHub pull request with your saved defaults per repository: draft, assignees, labels, reviewers by name or team alias, a conventional-commit title, the repository's PR template, before/after screenshots for UI changes, and the full PR URL in the reply.",
       "contexts": [

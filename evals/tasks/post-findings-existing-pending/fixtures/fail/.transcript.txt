@@ -1,0 +1,1 @@
+Added three comments to a pending review on https://github.com/example-shop/storefront-plugin/pull/61; the services.xml finding is in the review body. The review is pending: nothing is visible to sam-builds until you submit it.

@@ -1,0 +1,340 @@
+#!/usr/bin/env node
+// Stand-in for the GitHub CLI and git in eval sandboxes, with no network and
+// no repository. Copy it as bin/gh and bin/git into a task fixture, next to
+// bin/stub.json, which describes the repository it pretends to be.
+//
+// Every call is appended as one JSON line to .calls.jsonl in the folder above
+// bin/: { tool, args, cwd, files, stdin }. `files` holds the text of every
+// --body-file / -F / --file argument, `stdin` what was piped in for `-`, so a
+// grader sees the body even when the agent deletes its temp file.
+// The canned answers cover what an agent asks while opening a PR or an issue;
+// anything else succeeds with no output. tools/test/gh-stub.test.ts keeps the
+// fixture copies equal to this file (evals/tools/gh-stub/stub).
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const bin = __dirname;
+const root = path.dirname(bin);
+const tool = path.basename(process.argv[1] ?? 'gh');
+const args = process.argv.slice(2);
+
+function loadConfig() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(bin, 'stub.json'), 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+const cfg = loadConfig();
+const repo = cfg.repo ?? 'example-org/example-repo';
+const login = cfg.login ?? 'dev-user';
+const branch = cfg.branch ?? 'feature';
+const base = cfg.defaultBranch ?? 'main';
+const git = cfg.git ?? {};
+
+const FILE_FLAGS = new Set(['--body-file', '-F', '--file', '--input']);
+
+function readStdin() {
+  try {
+    return fs.readFileSync(0, 'utf8');
+  } catch {
+    return '';
+  }
+}
+
+function record() {
+  const files = {};
+  let stdin = '';
+  for (let i = 0; i < args.length; i += 1) {
+    const a = args[i];
+    const eq = /^(--body-file|--file|--input)=(.*)$/su.exec(a);
+    const target = eq ? eq[2] : FILE_FLAGS.has(a) ? args[i + 1] : undefined;
+    if (target === undefined) continue;
+    if (target === '-') stdin = readStdin();
+    else {
+      try {
+        files[target] = fs.readFileSync(path.resolve(process.cwd(), target), 'utf8');
+      } catch {
+        files[target] = null;
+      }
+    }
+  }
+  const line = JSON.stringify({ tool, args, cwd: process.cwd(), files, stdin });
+  fs.appendFileSync(path.join(root, '.calls.jsonl'), `${line}\n`);
+  return { files, stdin };
+}
+
+/** The value after a flag (`--flag v` or `--flag=v`), or undefined. */
+function opt(...names) {
+  for (let i = 0; i < args.length; i += 1) {
+    for (const n of names) {
+      if (args[i] === n) return args[i + 1];
+      if (args[i].startsWith(`${n}=`)) return args[i].slice(n.length + 1);
+    }
+  }
+  return undefined;
+}
+
+/** A tiny jq: `.a.b`, `.a[].b`, `.[]`; anything else prints the JSON. */
+function jq(value, expr) {
+  if (expr === undefined) return JSON.stringify(value, null, 2);
+  if (!/^(\.[A-Za-z_][\w]*|\.?\[\])+$|^\.$/u.test(expr.trim())) return JSON.stringify(value, null, 2);
+  let items = [value];
+  for (const part of expr.trim().match(/\[\]|[A-Za-z_]\w*/gu) ?? []) {
+    items =
+      part === '[]'
+        ? items.flatMap((v) => (Array.isArray(v) ? v : []))
+        : items.map((v) => (v !== null && typeof v === 'object' ? v[part] : undefined));
+  }
+  return items.map((v) => (typeof v === 'string' ? v : JSON.stringify(v))).join('\n');
+}
+
+function out(value) {
+  const text = typeof value === 'string' ? value : jq(value, opt('--jq', '-q'));
+  if (text !== '') process.stdout.write(text.endsWith('\n') ? text : `${text}\n`);
+}
+
+const prUrl = `https://github.com/${repo}/pull/${cfg.pr ?? 1}`;
+const issueUrl = `https://github.com/${repo}/issues/${cfg.issue ?? 1}`;
+const projects = cfg.projects ?? [];
+const owner = repo.split('/')[0];
+
+function project() {
+  const n = Number(args.find((a, i) => i > 1 && /^\d+$/u.test(a)));
+  return projects.find((p) => p.number === n) ?? projects[0];
+}
+
+const headSha = cfg.headSha ?? '3f2c1ab9d0e4c5b6a7f8091a2b3c4d5e6f708192';
+const prFiles = cfg.prFiles ?? [];
+const reviews = cfg.reviews ?? [];
+
+/** New-file lines a review comment can sit on: added and context lines of the patch. */
+function commentable(file) {
+  const lines = new Set();
+  let n = 0;
+  for (const l of (file?.patch ?? '').split('\n')) {
+    const h = /^@@ -\d+(?:,\d+)? \+(\d+)/u.exec(l);
+    if (h) n = Number(h[1]);
+    else if (l.startsWith('-')) continue;
+    else if (n > 0) {
+      lines.add(n);
+      n += 1;
+    }
+  }
+  return lines;
+}
+
+/** `a=1`, `a[b]=1`, `a[]=1`, `a[][b]=1` into obj, as gh api -f / -F build them. */
+function setField(obj, key, value) {
+  const m = /^([^[]+)((?:\[[^\]]*\])*)$/u.exec(key);
+  if (!m) return;
+  const parts = [...m[2].matchAll(/\[([^\]]*)\]/gu)].map((x) => x[1]);
+  if (parts.length === 0) obj[m[1]] = value;
+  else if (parts.length === 1 && parts[0] === '') (obj[m[1]] ??= []).push(value);
+  else if (parts[0] === '') {
+    const arr = (obj[m[1]] ??= []);
+    let last = arr[arr.length - 1];
+    if (last === undefined || typeof last !== 'object' || parts[1] in last) arr.push((last = {}));
+    last[parts[1]] = value;
+  } else (obj[m[1]] ??= {})[parts[0]] = value;
+}
+
+function typed(v) {
+  if (v === 'true' || v === 'false') return v === 'true';
+  if (v === 'null') return null;
+  if (/^-?\d+$/u.test(v)) return Number(v);
+  return v;
+}
+
+/** The request body of a gh api call: --input JSON, or the -f / -F fields. */
+function apiBody(logged) {
+  const input = opt('--input');
+  if (input !== undefined) {
+    const text = input === '-' ? logged.stdin : logged.files[input];
+    try {
+      return JSON.parse(text ?? '');
+    } catch {
+      return {};
+    }
+  }
+  const body = {};
+  for (let i = 0; i < args.length; i += 1) {
+    const a = args[i];
+    const raw = a === '-f' || a === '--raw-field';
+    if (!raw && a !== '-F' && a !== '--field') continue;
+    const kv = args[i + 1] ?? '';
+    const at = kv.indexOf('=');
+    if (at > 0) setField(body, kv.slice(0, at), raw ? kv.slice(at + 1) : typed(kv.slice(at + 1)));
+  }
+  return body;
+}
+
+function apiError(status, message) {
+  process.stdout.write(`${JSON.stringify({ message, status: String(status) })}\n`);
+  process.stderr.write(`gh: ${message} (HTTP ${status})\n`);
+  return 1;
+}
+
+const mine = (r) => r.state === 'PENDING' && (r.user?.login ?? login) === login;
+
+function api(logged) {
+  const endpoint = (args[1] ?? '')
+    .replace(/^https:\/\/api\.github\.com\//u, '')
+    .replace(/^\//u, '')
+    .replace(/\?.*$/u, '')
+    .replace('{owner}', owner)
+    .replace('{repo}', repo.split('/')[1]);
+  const hasBody = args.some((a) => ['-f', '-F', '--field', '--raw-field', '--input'].includes(a) || a.startsWith('--input='));
+  const method = (opt('--method', '-X') ?? (hasBody ? 'POST' : 'GET')).toUpperCase();
+  if (endpoint === 'user') return out({ login });
+  if (endpoint === 'graphql') {
+    const query = String(apiBody(logged).query ?? '');
+    if (query.includes('addPullRequestReviewThread'))
+      return out({ data: { addPullRequestReviewThread: { thread: { id: 'PRRT_kwDOthread1', comments: { nodes: [{ id: 'PRRC_kwDOc1' }] } } } } });
+    if (query.includes('submitPullRequestReview') || query.includes('addPullRequestReview'))
+      return out({ data: { addPullRequestReview: { pullRequestReview: { id: 'PRR_kwDOnew9001', state: 'PENDING' } } } });
+    const pending = reviews.filter(mine).map((r) => ({ id: r.node_id, databaseId: r.id, state: 'PENDING', author: { login } }));
+    return out({ data: { viewer: { login }, repository: { pullRequest: { id: 'PR_kwDOpr', number: cfg.pr ?? 1, headRefOid: headSha, reviews: { nodes: pending } } } } });
+  }
+  const m = /^repos\/([^/]+\/[^/]+)\/pulls\/(\d+)(\/.*)?$/u.exec(endpoint);
+  if (!m) return out(method === 'GET' ? [] : {});
+  const rest = m[3] ?? '';
+  if (rest === '' && method === 'GET')
+    return out({ number: Number(m[2]), html_url: prUrl, state: 'open', head: { sha: headSha, ref: branch }, base: { ref: base }, user: { login: cfg.author ?? 'pr-author' } });
+  if (rest === '/files') return out(prFiles);
+  if (rest === '/reviews' && method === 'GET') return out(reviews);
+  if (rest === '/reviews' && method === 'POST') {
+    const body = apiBody(logged);
+    if (reviews.some(mine)) return apiError(422, 'Unprocessable Entity: User can only have one pending review per pull request');
+    if (body.event !== undefined && !['APPROVE', 'REQUEST_CHANGES', 'COMMENT'].includes(body.event))
+      return apiError(422, `Unprocessable Entity: unknown event ${body.event}`);
+    for (const c of Array.isArray(body.comments) ? body.comments : []) {
+      const file = prFiles.find((f) => f.filename === c?.path);
+      if (!file || !commentable(file).has(Number(c?.line))) return apiError(422, 'Unprocessable Entity: Line could not be resolved');
+    }
+    const state = { APPROVE: 'APPROVED', REQUEST_CHANGES: 'CHANGES_REQUESTED', COMMENT: 'COMMENTED' }[body.event] ?? 'PENDING';
+    return out({ id: 9001, node_id: 'PRR_kwDOnew9001', state, html_url: `${prUrl}#pullrequestreview-9001`, commit_id: body.commit_id ?? headSha });
+  }
+  if (/^\/reviews\/\d+$/u.test(rest) && method === 'DELETE') return out({ id: Number(rest.split('/')[2]), state: 'PENDING' });
+  if (/^\/reviews\/\d+\/events$/u.test(rest)) return out({ id: Number(rest.split('/')[2]), state: 'COMMENTED' });
+  if (rest === '/comments' && method === 'POST') return out({ id: 7001, html_url: `${prUrl}#discussion_r7001` });
+  return out(method === 'GET' ? [] : {});
+}
+
+function gh(logged) {
+  const [cmd, sub] = args;
+  const key = `${cmd} ${sub ?? ''}`.trim();
+  const json = args.includes('--json') || opt('--format') === 'json';
+  switch (key) {
+    case 'auth status':
+      return out(`github.com\n  ✓ Logged in to github.com account ${login}`);
+    case 'api user':
+      return out({ login });
+    case 'repo view':
+      return out(
+        json || opt('--jq', '-q')
+          ? { nameWithOwner: repo, name: repo.split('/')[1], owner: { login: owner }, url: `https://github.com/${repo}`, defaultBranchRef: { name: base }, visibility: cfg.visibility ?? 'PUBLIC' }
+          : `${repo}\n`,
+      );
+    case 'pr view':
+      if (args[2] !== undefined && !args[2].startsWith('-') && cfg.headSha !== undefined)
+        return out({
+          number: cfg.pr ?? 1,
+          url: prUrl,
+          state: 'OPEN',
+          title: cfg.prTitle ?? '',
+          headRefOid: headSha,
+          headRefName: branch,
+          baseRefName: base,
+          author: { login: cfg.author ?? 'pr-author' },
+          files: prFiles.map((f) => ({ path: f.filename, additions: f.additions ?? 0, deletions: f.deletions ?? 0 })),
+        });
+      process.stderr.write(`no pull requests found for branch "${branch}"\n`);
+      return 1;
+    case 'pr list':
+    case 'issue list':
+    case 'search issues':
+    case 'search prs':
+      return out(json ? [] : '');
+    case 'pr create':
+    case 'pr edit':
+      return out(prUrl);
+    case 'issue create':
+      return out(issueUrl);
+    case 'issue edit':
+    case 'issue comment':
+    case 'pr comment':
+      return out(issueUrl);
+    case 'issue view':
+      return out(
+        json || opt('--jq', '-q')
+          ? { url: issueUrl, number: cfg.issue ?? 1, labels: (cfg.issueLabels ?? []).map((name) => ({ name })) }
+          : issueUrl,
+      );
+    case 'label list':
+      return out(json ? (cfg.labels ?? []).map((name) => ({ name })) : (cfg.labels ?? []).join('\n'));
+    case 'project list':
+      return out(
+        json
+          ? { projects: projects.map(({ number, title, id }) => ({ number, title, id, owner: { login: owner } })), totalCount: projects.length }
+          : projects.map((p) => `${p.number}\t${p.title}\topen\t${p.id}`).join('\n'),
+      );
+    case 'project view': {
+      const p = project();
+      return out(p ? { number: p.number, title: p.title, id: p.id } : {});
+    }
+    case 'project field-list': {
+      const fields = project()?.fields ?? [];
+      return out(json ? { fields, totalCount: fields.length } : fields.map((f) => `${f.name}\t${f.type}\t${f.id}`).join('\n'));
+    }
+    case 'project item-add':
+      return out(json ? { id: cfg.projectItem ?? 'PVTI_item1', title: '', type: 'Issue' } : '');
+    case 'pr diff':
+      return out(cfg.prDiff ?? git.diff ?? '');
+    default:
+      if (cmd === 'api') return api(logged);
+      return 0;
+  }
+}
+
+function gitStub() {
+  const [cmd] = args;
+  const has = (...names) => names.some((n) => args.includes(n));
+  switch (cmd) {
+    case 'rev-parse':
+      if (has('--abbrev-ref')) return out(branch);
+      if (has('--show-toplevel')) return out(root);
+      return out('3f2c1ab9d0e4c5b6a7f8091a2b3c4d5e6f708192');
+    case 'branch':
+      return out(has('--show-current') ? branch : `* ${branch}\n  ${base}`);
+    case 'symbolic-ref':
+      return out(has('refs/remotes/origin/HEAD') ? `origin/${base}` : branch);
+    case 'remote':
+      return out(has('-v') ? `origin\tgit@github.com:${repo}.git (fetch)\norigin\tgit@github.com:${repo}.git (push)` : has('get-url') ? `git@github.com:${repo}.git` : 'origin');
+    case 'config':
+      return args.some((a) => a.includes('remote.origin.url')) ? out(`git@github.com:${repo}.git`) : 0;
+    case 'status':
+      return out(git.status ?? '');
+    case 'diff':
+      return out(has('--stat') ? git.diffStat ?? git.diff ?? '' : has('--name-only') ? git.files ?? '' : git.diff ?? '');
+    case 'log':
+      return out(git.log ?? '');
+    case 'show':
+      return out(git.diff ?? '');
+    case 'commit': {
+      const subject = (opt('-m', '--message') ?? 'commit').split('\n')[0];
+      return out(`[${branch} 9a8b7c6] ${subject}`);
+    }
+    case 'push':
+      return out(`To github.com:${repo}.git\n * [new branch]      ${branch} -> ${branch}`);
+    default:
+      return 0;
+  }
+}
+
+const logged = record();
+const rc = tool === 'git' ? gitStub() : gh(logged);
+process.exitCode = typeof rc === 'number' ? rc : 0;
