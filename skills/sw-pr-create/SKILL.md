@@ -43,7 +43,8 @@ under `git rev-parse --show-toplevel`; project local (git-ignored, yours):
   reply (`.ai-skills-shopware/sw-pr-create/preferences.md`, not "the project
   preferences"). Write a `.local.md` file only after `git check-ignore`
   shows it is ignored, or the user said yes to adding
-  `.ai-skills-shopware/**/*.local.md` to `.gitignore`; write the committed project file only when asked to.
+  `.ai-skills-shopware/**/*.local.md` to `.gitignore`; write the committed
+  project file only when asked to.
 - **PRC-001** On the merged result, take the entry for the PR's repository
   (`owner/repo`, from `gh repo view --json nameWithOwner`) and lay it over
   the `"*"` entry key by key; a list in the repository entry replaces the
