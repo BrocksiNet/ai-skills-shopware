@@ -64,7 +64,7 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-research-and-escalation \
   --skill sw-review-learnings \
   --skill sw-change-impact \
-  --skill sw-pr-review \
+  --skill sw-pr-respond \
   --skill sw-local-dev \
   --skill sw-storefront \
   -a claude-code -a codex -a cursor

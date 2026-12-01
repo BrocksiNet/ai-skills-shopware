@@ -154,7 +154,7 @@ describe('shopware 2026-10-05..2026-10-11', () => {
   // the review skills learn from; before the replay it went unread.
   test('a changed review persona bullet reaches both review skills', async () => {
     const t = await text;
-    for (const skill of ['sw-pr-review', 'sw-extension-review']) {
+    for (const skill of ['sw-pr-respond', 'sw-extension-review']) {
       const noRule = group(t, skill, 'No rule yet');
       assert.match(
         noRule,

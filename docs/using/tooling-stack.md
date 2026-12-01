@@ -23,7 +23,7 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-change-impact \
   --skill sw-pr-description \
   --skill sw-assistant-style \
-  --skill sw-pr-review \
+  --skill sw-pr-respond \
   --skill sw-local-dev \
   -a cursor
 ```

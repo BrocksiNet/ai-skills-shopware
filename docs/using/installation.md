@@ -202,7 +202,7 @@ so keep full descriptions there.
 ### Isolating review skills (`context: fork`)
 
 In Claude Code, self-contained review skills that read `git diff` or `gh`
-directly (`sw-extension-review` and `sw-pr-review`) can run in a forked
+directly (`sw-extension-review` and `sw-pr-respond`) can run in a forked
 subagent (`context: fork`) so their full borrowed references never bloat the
 main build conversation. Never enable `context: fork` on interactive build
 skills or when the diff exists only in chat history, because a forked subagent

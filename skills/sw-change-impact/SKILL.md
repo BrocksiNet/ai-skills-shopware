@@ -4,7 +4,7 @@ description: >-
   Blast-radius check once a Shopware change works, before commit or PR. Check
   shared HTTP cache, cost when off, asset loading beyond local disk, and
   Symfony container splits. Do NOT use while writing code, for line idioms
-  (sw-review-learnings), PR threads (sw-pr-review), or running tests
+  (sw-review-learnings), PR threads (sw-pr-respond), or running tests
   (sw-local-dev).
 license: MIT
 metadata:

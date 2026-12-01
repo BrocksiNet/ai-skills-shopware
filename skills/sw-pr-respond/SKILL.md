@@ -1,10 +1,11 @@
 ---
-name: sw-pr-review
+name: sw-pr-respond
 description: >-
-  Triage and reply to GitHub PR review comments on shopware/shopware or forks.
-  Use when reacting to a review, deciding fix vs reply vs push back, drafting
-  responses, or turning findings into rules. Do NOT use for PR descriptions
-  (sw-pr-description) or code review without GitHub threads
+  Triage and reply to GitHub review comments on your own PR (shopware/shopware
+  or forks). Use when reacting to a PR review, deciding fix vs reply vs push
+  back, drafting responses, or turning findings into rules. Renamed from
+  sw-pr-review. Do NOT use for opening a PR (sw-pr-create), PR descriptions
+  (sw-pr-description), or code review without GitHub threads
   (sw-review-learnings).
 license: MIT
 metadata:
@@ -12,7 +13,7 @@ metadata:
   tasks: review
 ---
 
-# Shopware PR review reactions
+# Respond to review comments on your PR
 
 Migrated from the former `.cursor/rules/review.mdc` in `shopware-trunk`.
 

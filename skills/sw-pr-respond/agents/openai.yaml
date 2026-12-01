@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopware PR Respond"
+  short_description: "Triage and answer review comments on Shopware pull requests."
+  default_prompt: "Use $sw-pr-respond to go through the review comments on this pull request."

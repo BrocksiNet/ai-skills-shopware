@@ -2,7 +2,7 @@
 
 - Add a CacheTagCollector tag to this product subscriber. (-> sw-plugin-development)
 - Is this DAL query idiomatic? (-> sw-review-learnings)
-- Reply to this GitHub review thread. (-> sw-pr-review)
+- Reply to this GitHub review thread. (-> sw-pr-respond)
 - Write the PHP class that implements the ticket. (-> surface skill)
 - Fix the Twig block for the buy button. (-> sw-storefront)
 - Replace file_put_contents in this core service with Symfony Filesystem. (-> sw-core-development)
