@@ -1,0 +1,51 @@
+{
+  "repo": "example-shop/storefront-plugin",
+  "login": "example-dev",
+  "branch": "feat/seo-product-urls",
+  "defaultBranch": "main",
+  "visibility": "PUBLIC",
+  "pr": 61,
+  "author": "sam-builds",
+  "prTitle": "feat(seo): start product URLs with the manufacturer name",
+  "headSha": "c0ffee5d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b",
+  "prFiles": [
+    {
+      "filename": "src/Migration/Migration1733000000SeoTemplate.php",
+      "status": "added",
+      "additions": 39,
+      "deletions": 0,
+      "patch": "@@ -0,0 +1,39 @@\n+<?php declare(strict_types=1);\n+\n+namespace ExampleShop\\StorefrontPlugin\\Migration;\n+\n+use Doctrine\\DBAL\\Connection;\n+use Shopware\\Core\\Framework\\Log\\Package;\n+use Shopware\\Core\\Framework\\Migration\\MigrationStep;\n+\n+/**\n+ * @internal\n+ */\n+#[Package('discovery')]\n+class Migration1733000000SeoTemplate extends MigrationStep\n+{\n+    private const OLD_TEMPLATE = '{{ product.translated.name }}/{{ product.productNumber }}';\n+\n+    private const NEW_TEMPLATE = '{{ product.manufacturer.translated.name }}/{{ product.translated.name }}';\n+\n+    public function getCreationTimestamp(): int\n+    {\n+        return 1733000000;\n+    }\n+\n+    public function update(Connection $connection): void\n+    {\n+        // Product URLs now start with the manufacturer name.\n+        $connection->executeStatement(\n+            'UPDATE seo_url_template SET template = :template WHERE route_name = :route',\n+            [\n+                'template' => self::NEW_TEMPLATE,\n+                'route' => 'frontend.detail.page',\n+            ]\n+        );\n+    }\n+\n+    public function updateDestructive(Connection $connection): void\n+    {\n+    }\n+}"
+    },
+    {
+      "filename": "src/Subscriber/ProductSubscriber.php",
+      "status": "modified",
+      "additions": 8,
+      "deletions": 1,
+      "patch": "@@ -38,6 +38,13 @@\n     public function onProductsLoaded(EntityLoadedEvent $event): void\n     {\n         foreach ($event->getEntities() as $product) {\n-            $product->addExtension('seoPrefix', new ArrayStruct());\n+            $criteria = new Criteria([$product->getManufacturerId()]);\n+            $manufacturer = $this->manufacturerRepository\n+                ->search($criteria, $event->getContext())\n+                ->first();\n+\n+            $product->addExtension('seoPrefix', new ArrayStruct([\n+                'manufacturer' => $manufacturer?->getTranslation('name'),\n+            ]));\n         }\n     }"
+    },
+    {
+      "filename": "src/Resources/views/storefront/page/product-detail/index.html.twig",
+      "status": "modified",
+      "additions": 5,
+      "deletions": 0,
+      "patch": "@@ -10,3 +10,8 @@\n {% block page_product_detail_name %}\n+    {% spaceless %}\n+        <span class=\"product-detail-manufacturer-prefix\">\n+            {{ page.product.extensions.seoPrefix.manufacturer }}\n+        </span>\n+    {% endspaceless %}\n     {{ parent() }}\n {% endblock %}"
+    }
+  ],
+  "prDiff": "diff --git a/src/Migration/Migration1733000000SeoTemplate.php b/src/Migration/Migration1733000000SeoTemplate.php\n--- a/src/Migration/Migration1733000000SeoTemplate.php\n+++ b/src/Migration/Migration1733000000SeoTemplate.php\n@@ -0,0 +1,39 @@\n+<?php declare(strict_types=1);\n+\n+namespace ExampleShop\\StorefrontPlugin\\Migration;\n+\n+use Doctrine\\DBAL\\Connection;\n+use Shopware\\Core\\Framework\\Log\\Package;\n+use Shopware\\Core\\Framework\\Migration\\MigrationStep;\n+\n+/**\n+ * @internal\n+ */\n+#[Package('discovery')]\n+class Migration1733000000SeoTemplate extends MigrationStep\n+{\n+    private const OLD_TEMPLATE = '{{ product.translated.name }}/{{ product.productNumber }}';\n+\n+    private const NEW_TEMPLATE = '{{ product.manufacturer.translated.name }}/{{ product.translated.name }}';\n+\n+    public function getCreationTimestamp(): int\n+    {\n+        return 1733000000;\n+    }\n+\n+    public function update(Connection $connection): void\n+    {\n+        // Product URLs now start with the manufacturer name.\n+        $connection->executeStatement(\n+            'UPDATE seo_url_template SET template = :template WHERE route_name = :route',\n+            [\n+                'template' => self::NEW_TEMPLATE,\n+                'route' => 'frontend.detail.page',\n+            ]\n+        );\n+    }\n+\n+    public function updateDestructive(Connection $connection): void\n+    {\n+    }\n+}\ndiff --git a/src/Subscriber/ProductSubscriber.php b/src/Subscriber/ProductSubscriber.php\n--- a/src/Subscriber/ProductSubscriber.php\n+++ b/src/Subscriber/ProductSubscriber.php\n@@ -38,6 +38,13 @@\n     public function onProductsLoaded(EntityLoadedEvent $event): void\n     {\n         foreach ($event->getEntities() as $product) {\n-            $product->addExtension('seoPrefix', new ArrayStruct());\n+            $criteria = new Criteria([$product->getManufacturerId()]);\n+            $manufacturer = $this->manufacturerRepository\n+                ->search($criteria, $event->getContext())\n+                ->first();\n+\n+            $product->addExtension('seoPrefix', new ArrayStruct([\n+                'manufacturer' => $manufacturer?->getTranslation('name'),\n+            ]));\n         }\n     }\ndiff --git a/src/Resources/views/storefront/page/product-detail/index.html.twig b/src/Resources/views/storefront/page/product-detail/index.html.twig\n--- a/src/Resources/views/storefront/page/product-detail/index.html.twig\n+++ b/src/Resources/views/storefront/page/product-detail/index.html.twig\n@@ -10,3 +10,8 @@\n {% block page_product_detail_name %}\n+    {% spaceless %}\n+        <span class=\"product-detail-manufacturer-prefix\">\n+            {{ page.product.extensions.seoPrefix.manufacturer }}\n+        </span>\n+    {% endspaceless %}\n     {{ parent() }}\n {% endblock %}\n",
+  "git": {
+    "status": "On branch main\nnothing to commit, working tree clean",
+    "log": "5d4c3b2 chore: release 2.3.1"
+  },
+  "reviews": [
+    {
+      "id": 812,
+      "node_id": "PRR_kwDOold812",
+      "state": "PENDING",
+      "user": {
+        "login": "example-dev"
+      },
+      "body": "",
+      "commit_id": "c0ffee5d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b"
+    }
+  ]
+}

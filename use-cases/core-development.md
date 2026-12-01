@@ -60,6 +60,7 @@ Full platform skill set — core in-repo skills are **not** present:
 | `sw-pr-description` | GitHub PR body for shopware/shopware. |
 | `sw-pr-create` | Opens the PR with your draft, label and reviewer defaults. |
 | `sw-issue-create` | Opens an issue with the right form, labels and board column. |
+| `sw-post-findings` | Puts review findings on a PR as one pending review. |
 | `sw-assistant-style` | Communication style. |
 | `sw-pr-respond` | Review comment triage. |
 | `sw-local-dev` | Runs commands in your local environment (DDEV, Docker, Vagrant, native, Podman). |
@@ -79,6 +80,7 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-pr-description \
   --skill sw-pr-create \
   --skill sw-issue-create \
+  --skill sw-post-findings \
   --skill sw-assistant-style \
   --skill sw-pr-respond \
   --skill sw-local-dev \

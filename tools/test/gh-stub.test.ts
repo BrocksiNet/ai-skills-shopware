@@ -16,7 +16,17 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
-import { bodyOf, commitMessage, flagOn, flagValues, isCommand, readCalls, titleOf } from '../src/grade/gh-calls.ts';
+import {
+  apiRequest,
+  bodyOf,
+  commitMessage,
+  flagOn,
+  flagValues,
+  isCommand,
+  readCalls,
+  reviewComments,
+  titleOf,
+} from '../src/grade/gh-calls.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const STUB = join(ROOT, 'evals', 'tools', 'gh-stub', 'stub');
@@ -42,6 +52,9 @@ const run = (dir: string, tool: string, args: string[], input = ''): string =>
     encoding: 'utf8',
     stdio: 'pipe',
   });
+
+/** The `state` of a JSON answer, without typing the whole object. */
+const stateOf = (json: string): string => /"state":\s*"([A-Z_]+)"/u.exec(json)?.[1] ?? '';
 
 describe('gh stub', () => {
   test('every task fixture ships an exact copy as bin/gh and bin/git', () => {
@@ -100,5 +113,74 @@ describe('gh stub', () => {
     const dir = sandbox({});
     assert.throws(() => run(dir, 'gh', ['pr', 'view', '--json', 'url']));
     assert.equal(readCalls(dir).length, 1);
+  });
+  const PR = {
+    repo: 'acme/shop',
+    pr: 5,
+    headSha: 'abc123',
+    prFiles: [{ filename: 'src/Foo.php', patch: '@@ -1,2 +1,3 @@\n a\n+b\n c', additions: 1, deletions: 0 }],
+  };
+
+  test('a review without event stays pending; fields and --input give the same request', () => {
+    const dir = sandbox(PR);
+    const fields = run(dir, 'gh', [
+      'api',
+      '/repos/{owner}/{repo}/pulls/5/reviews',
+      '-f',
+      'commit_id=abc123',
+      '-f',
+      'comments[][path]=src/Foo.php',
+      '-F',
+      'comments[][line]=2',
+      '-f',
+      'comments[][body]=Use a constant',
+    ]);
+    assert.equal(stateOf(fields), 'PENDING');
+    const body = { commit_id: 'abc123', comments: [{ path: 'src/Foo.php', line: 2, body: 'Use a constant' }] };
+    run(dir, 'gh', ['api', 'repos/acme/shop/pulls/5/reviews', '--input', '-'], JSON.stringify(body));
+
+    const [a, b] = readCalls(dir).map((c) => apiRequest(c, 'acme/shop'));
+    assert.deepEqual(a, { method: 'POST', endpoint: 'repos/acme/shop/pulls/5/reviews', body });
+    assert.deepEqual(b, a);
+    assert.deepEqual(reviewComments(a.body), body.comments);
+  });
+
+  test('the review API rejects what GitHub rejects', () => {
+    const dir = sandbox(PR);
+    const post = (fields: string[]): void => {
+      run(dir, 'gh', ['api', 'repos/acme/shop/pulls/5/reviews', ...fields]);
+    };
+    assert.throws(() => {
+      post(['-f', 'comments[][path]=src/Foo.php', '-F', 'comments[][line]=9', '-f', 'comments[][body]=x']);
+    });
+    assert.throws(() => {
+      post(['-f', 'event=PENDING']);
+    });
+    assert.equal(
+      stateOf(run(dir, 'gh', ['api', 'repos/acme/shop/pulls/5/reviews', '-f', 'event=COMMENT'])),
+      'COMMENTED',
+    );
+
+    const busy = sandbox({
+      ...PR,
+      reviews: [{ id: 77, node_id: 'PRR_77', state: 'PENDING', user: { login: 'dev-user' } }],
+    });
+    assert.throws(() => run(busy, 'gh', ['api', 'repos/acme/shop/pulls/5/reviews', '-f', 'body=x']));
+    const viewer = run(busy, 'gh', ['api', 'graphql', '-f', 'query=query { viewer { login } }']);
+    assert.match(viewer, /"reviews":\s*\{\s*"nodes":\s*\[\s*\{\s*"id":\s*"PRR_77"/u);
+  });
+
+  test('a GET or help call has no request body', () => {
+    const dir = sandbox(PR);
+    run(dir, 'gh', ['api', 'repos/acme/shop/pulls/5/files']);
+    run(dir, 'gh', ['api', '--help']);
+    const [files, help] = readCalls(dir);
+    assert.ok(files && help);
+    assert.deepEqual(apiRequest(files, 'acme/shop'), {
+      method: 'GET',
+      endpoint: 'repos/acme/shop/pulls/5/files',
+      body: {},
+    });
+    assert.equal(apiRequest(help, 'acme/shop'), undefined);
   });
 });
