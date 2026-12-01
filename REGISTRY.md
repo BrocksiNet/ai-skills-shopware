@@ -30,7 +30,9 @@ the surface skills can all be installed together without contradicting (see
 | `sw-research-and-escalation` | maintainer | any | Uncertainty about Shopware behavior/symbols, "should I research", being stuck | Tasks the model is confident about |
 | `sw-pr-description` | maintainer | core PR workflow | The shopware/shopware PR template sections. Opening the PR stays with shopware-pr-hygiene on trunk | Plugin PRs, RELEASE_INFO files, "tests are green, open the PR" |
 | `sw-assistant-style` | maintainer | any communication | Support ticket replies, short/plain answers, copy-ready customer text | Code rules, PR templates, release notes |
-| `sw-pr-review` | maintainer | PR review threads | Reacting to GitHub review comments, fix vs reply vs push back | Initial PR body, generic idiomatic review |
+| `sw-pr-respond` | maintainer | PR review threads | Reacting to GitHub review comments on your own PR, fix vs reply vs push back (renamed from `sw-pr-review`) | Initial PR body, opening the PR, generic idiomatic review |
+| `sw-pr-create` | maintainer + contributors | any GitHub repository of Shopware work | Opening a pull request with your saved defaults per repository: draft, assignees, labels, reviewers by alias, conventional title, the repo's template, the full PR URL. Shared people and team aliases (`people.md`). No agent attribution | The shopware/shopware template sections (`sw-pr-description`), review replies (`sw-pr-respond`), issues (`sw-issue-create`) |
+| `sw-issue-create` | maintainer + contributors | any GitHub repository of Shopware work | Opening an issue with your saved defaults per repository: the matching issue form, labels, assignees, title prefix, removing unwanted automatic labels, project and status, the full issue URL | Pull requests (`sw-pr-create`), triaging existing issues |
 | `sw-extension-review` | maintainer | plugin / app review (`custom/plugins`, `custom/apps`) | Reviewing a whole plugin or app diff before merge, release or Store submission; findings with rule IDs and severities | Core PRs (core `sw-review`), review thread replies, writing the code, feature blast radius |
 | `sw-local-dev` | maintainer | local environment: DDEV, Docker Compose, Vagrant, native, linked Podman checkout, or Shopware CLI project | Running php/composer/phpunit/console/npm where the project runs, or shopware-cli project/extension validate | Test structure, PR text, release notes |
 | `sw-worktrees` | maintainer | any git repository of Shopware work (core, plugins, apps, related repos) | Creating, naming, finding, renaming and cleaning up git worktrees; a separate checkout to review a PR; personal root and layout via preferences | Running commands inside a worktree (`sw-local-dev`), review thread replies, rebases and merges |
@@ -99,10 +101,14 @@ the surface skills can all be installed together without contradicting (see
 | Visibility checks that bypass restrictions on loaded entities (Dynamic Access) | `sw-review-learnings` |
 | When to research vs proceed; docs map; Context7 | `sw-research-and-escalation` |
 | What to do when stuck (escalation ladder) | `sw-research-and-escalation` |
-| shopware/shopware PR body format (GitHub template, copy-paste output, no AI attribution trailers) | `sw-pr-description` |
+| shopware/shopware PR body format (GitHub template, copy-paste output) | `sw-pr-description` |
+| Opening a PR with saved defaults per repository (draft, assignees, labels, reviewers, conventional title, full PR URL) | `sw-pr-create` |
+| No agent attribution (`Co-Authored-By`, "Generated with") in commits, PR and issue text, comments | `sw-pr-create` |
+| People and team aliases for GitHub logins (`people.md`), shared by the GitHub skills | `sw-pr-create` |
+| Opening an issue with saved defaults per repository (issue form, labels, removing automatic labels, project status) | `sw-issue-create` |
 | PR follow-up commits after review (no amend unless asked) | `sw-pr-description` |
 | Assistant tone: plain language, concise answers, support-ticket copy blocks | `sw-assistant-style` |
-| Reacting to GitHub PR review comments (fix / reply / push back, confidence %) | `sw-pr-review` |
+| Reacting to GitHub PR review comments (fix / reply / push back, confidence %) | `sw-pr-respond` |
 | Reviewing plugin and app diffs as a whole: route rules by changed paths, rule-tagged findings (workflow only; each rule stays with its topic skill) | `sw-extension-review` |
 | Migration tests, Codecov `#[CoversClass]`, core platform test placement | `sw-testing` |
 | Local execution per environment (DDEV, Docker Compose, Vagrant, native, Podman on shopware-dev; shopware-cli on CLI projects; MCP never blocking) | `sw-local-dev` |

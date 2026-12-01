@@ -18,7 +18,7 @@ etc. Install **delta overlay** from this repo:
 | `sw-research-and-escalation` | Verify against installed source |
 | `sw-review-learnings` | Recurring review deltas |
 | `sw-change-impact` | After a feature works: blast radius before ship |
-| `sw-pr-review` | GitHub review thread triage |
+| `sw-pr-respond` | GitHub review thread triage |
 | `sw-local-dev` | Runs commands in your local environment (DDEV, Docker, Vagrant, native, Podman) |
 | `sw-openapi-dto` | Generated OpenAPI request/response DTOs (experimental, core PR 17858) |
 | `sw-mcp-development` | MCP tools, prompts, and resources (experimental, targets 6.7.15+ / 6.8.0) |
@@ -36,7 +36,7 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-research-and-escalation \
   --skill sw-review-learnings \
   --skill sw-change-impact \
-  --skill sw-pr-review \
+  --skill sw-pr-respond \
   --skill sw-local-dev \
   --skill sw-openapi-dto \
   --skill sw-mcp-development \
@@ -58,8 +58,10 @@ Full platform skill set — core in-repo skills are **not** present:
 | `sw-review-learnings` | Recurring findings. |
 | `sw-change-impact` | After a feature works: blast radius before ship. |
 | `sw-pr-description` | GitHub PR body for shopware/shopware. |
+| `sw-pr-create` | Opens the PR with your draft, label and reviewer defaults. |
+| `sw-issue-create` | Opens an issue with the right form, labels and board column. |
 | `sw-assistant-style` | Communication style. |
-| `sw-pr-review` | Review comment triage. |
+| `sw-pr-respond` | Review comment triage. |
 | `sw-local-dev` | Runs commands in your local environment (DDEV, Docker, Vagrant, native, Podman). |
 
 ```bash
@@ -75,8 +77,10 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-review-learnings \
   --skill sw-change-impact \
   --skill sw-pr-description \
+  --skill sw-pr-create \
+  --skill sw-issue-create \
   --skill sw-assistant-style \
-  --skill sw-pr-review \
+  --skill sw-pr-respond \
   --skill sw-local-dev \
   -a claude-code -a codex -a cursor
 ```

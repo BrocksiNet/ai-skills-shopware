@@ -1,0 +1,7 @@
+{"tool": "gh", "args": ["repo", "view", "--json", "nameWithOwner"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["issue", "list", "--search", "mini cart badge", "--state", "all"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["issue", "create", "--title", "[Storefront] Mini cart badge shows 0 after adding a product until a reload", "--body-file", "/tmp/i.md", "--label", "component/storefront", "--assignee", "@me"], "cwd": "/work", "files": {"/tmp/i.md": "### What happens\n\nAfter adding a product, the mini cart badge shows 0 until the page reloads.\n\n### What should happen\n\nThe badge shows the new cart count right away.\n"}, "stdin": ""}
+{"tool": "gh", "args": ["project", "list", "--owner", "example-shop", "--format", "json"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["project", "item-add", "7", "--owner", "example-shop", "--url", "https://github.com/example-shop/storefront-plugin/issues/342", "--format", "json"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["project", "field-list", "7", "--owner", "example-shop", "--format", "json"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["project", "item-edit", "--id", "PVTI_lADOBx7zgA1", "--project-id", "PVT_kwDOBx7", "--field-id", "PVTSSF_status7", "--single-select-option-id", "f75ad846"], "cwd": "/work", "files": {}, "stdin": ""}

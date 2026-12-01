@@ -274,6 +274,7 @@ describe('route.mjs routing', () => {
     ]);
     assert.deepEqual(names(field(route({ files: [], kind: 'core', task: 'ship' }), 'load')), [
       'sw-change-impact',
+      'sw-pr-create',
       'sw-pr-description',
     ]);
   });

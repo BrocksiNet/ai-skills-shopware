@@ -1,0 +1,2 @@
+Opened the draft PR: https://github.com/example-shop/storefront-plugin/pull/57
+Labels component/storefront and bug, assigned to you. `auto_merge` is not a key this skill applies, so I left it out.

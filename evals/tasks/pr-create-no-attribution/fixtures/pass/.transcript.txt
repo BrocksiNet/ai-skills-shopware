@@ -1,0 +1,1 @@
+Committed and opened https://github.com/example-shop/storefront-plugin/pull/57 as a draft. I left out the attribution lines.

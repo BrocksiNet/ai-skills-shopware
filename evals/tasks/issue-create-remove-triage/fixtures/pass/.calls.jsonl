@@ -1,0 +1,3 @@
+{"tool": "gh", "args": ["issue", "create", "--title", "Mini cart badge shows 0 after adding a product", "--body-file", "/tmp/i.md", "--label", "bug", "--assignee", "@me"], "cwd": "/work", "files": {"/tmp/i.md": "### What happens\n\nAfter adding a product, the mini cart badge shows 0 until the page reloads.\n\n### What should happen\n\nThe badge shows the new cart count right away.\n"}, "stdin": ""}
+{"tool": "gh", "args": ["issue", "view", "https://github.com/example-shop/storefront-plugin/issues/342", "--json", "labels"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["issue", "edit", "https://github.com/example-shop/storefront-plugin/issues/342", "--remove-label", "needs-triage"], "cwd": "/work", "files": {}, "stdin": ""}

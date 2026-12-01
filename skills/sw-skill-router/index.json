@@ -2181,6 +2181,23 @@
       ]
     },
     {
+      "name": "sw-issue-create",
+      "summary": "Open a GitHub issue with your saved defaults per repository: the matching issue form from .github/ISSUE_TEMPLATE, its type and labels, assignees, a title prefix, removal of labels a form or automation adds that you do not want (needs-triage), the project and its status column, and the full issue URL in the reply.",
+      "contexts": [
+        "core",
+        "plugin",
+        "app",
+        "project"
+      ],
+      "tasks": [
+        "ship"
+      ],
+      "load_for": [],
+      "paths": [],
+      "defers_to": [],
+      "routes": []
+    },
+    {
       "name": "sw-local-dev",
       "summary": "Run Shopware commands in the project's environment: DDEV, Docker Compose, Vagrant, native PHP, shopware-dev Podman/Mutagen lanes, or Shopware CLI (.shopware-project.yml).",
       "contexts": [
@@ -2803,6 +2820,25 @@
       ]
     },
     {
+      "name": "sw-pr-create",
+      "summary": "Open a GitHub pull request with your saved defaults per repository: draft, assignees, labels, reviewers by name or team alias, a conventional-commit title, the repository's PR template, before/after screenshots for UI changes, and the full PR URL in the reply.",
+      "contexts": [
+        "core",
+        "plugin",
+        "app",
+        "project"
+      ],
+      "tasks": [
+        "ship"
+      ],
+      "load_for": [
+        "ship"
+      ],
+      "paths": [],
+      "defers_to": [],
+      "routes": []
+    },
+    {
       "name": "sw-pr-description",
       "summary": "Fill the shopware/shopware PR template sections when required or when shopware-pr-hygiene is absent.",
       "contexts": [
@@ -2827,8 +2863,8 @@
       ]
     },
     {
-      "name": "sw-pr-review",
-      "summary": "Triage and reply to GitHub PR review comments on shopware/shopware or forks.",
+      "name": "sw-pr-respond",
+      "summary": "Triage and reply to GitHub review comments on your own PR (shopware/shopware or forks).",
       "contexts": [
         "core"
       ],
@@ -2840,7 +2876,7 @@
       "defers_to": [],
       "routes": [
         {
-          "reference": "sw-pr-review/references/review-workflow.md",
+          "reference": "sw-pr-respond/references/review-workflow.md",
           "when": "You triage review threads or draft replies.",
           "always": true
         }

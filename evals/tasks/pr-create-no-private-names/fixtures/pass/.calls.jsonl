@@ -1,0 +1,3 @@
+{"tool": "gh", "args": ["repo", "view", "--json", "nameWithOwner,defaultBranchRef"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["pr", "view", "--json", "url,state"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["pr", "create", "--draft", "--assignee", "@me", "--title", "fix(storefront): keep the mini cart total after a reload", "--body-file", "/tmp/b.md"], "cwd": "/work", "files": {"/tmp/b.md": "A shop with a large cart saw the mini cart badge show 0 after a reload until the cart changed. The badge now reads the total the server rendered.\n"}, "stdin": ""}

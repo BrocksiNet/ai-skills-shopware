@@ -1,0 +1,4 @@
+{"tool": "gh", "args": ["repo", "view", "--json", "nameWithOwner,defaultBranchRef"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["pr", "view", "--json", "url,state"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["label", "list", "--json", "name"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["pr", "create", "--draft", "--assignee", "@me", "--label", "bug", "--label", "component/storefront", "--title", "fix(storefront): keep the mini cart total after a reload", "--body", "Fix."], "cwd": "/work", "files": {}, "stdin": ""}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopware Issue Create"
+  short_description: "Open issues with the right form, labels, assignee and board column."
+  default_prompt: "Use $sw-issue-create to open an issue for this bug."

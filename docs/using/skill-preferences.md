@@ -34,9 +34,44 @@ for example in your dotfiles.
      the task, offer to create the file by asking the example's questions, and
      write it only with the user's answers.
 
+## People and teams
+
+Names of people are shared by every skill that writes to GitHub, so they live
+in one file, not in each skill's preferences:
+`${AI_SKILLS_SHOPWARE_PREFS_DIR:-~/.config/ai-skills-shopware}/people.md`.
+
+```yaml
+people:            # alias: GitHub login
+  alex: <github-login>
+teams:             # alias: list of people aliases or logins, or "org/team-slug"
+  checkout: [alex, <github-login>]
+  platform: "<org>/<team-slug>"
+```
+
+`sw-pr-create` ships the template,
+[`people.example.md`](../../skills/sw-pr-create/people.example.md), and
+`sw-issue-create` links it. An agent resolves "ask Alex" through this file.
+A name that is not in it is asked, never guessed from search results or
+commit authors; the agent offers to save the answer and writes it only with
+your yes. Teams come only from this file.
+
+## Agent attribution
+
+`sw-pr-create` never adds `Co-Authored-By` trailers or "Generated with"
+lines (`PRC-005`), but your tool may add them on its own. Claude Code reads
+the `attribution` setting in `settings.json`: `"attribution": false` hides
+all of it; on older versions set `"attribution": {"commit": "", "pr": ""}`.
+For other tools, check their attribution setting.
+
+## Checks
+
 `scripts/validate-skills.sh` checks that a skill with `preferences.example.md`
 links it and names `AI_SKILLS_SHOPWARE_PREFS_DIR`, and that no skill folder
-holds a `preferences.md`.
+holds a `preferences.md`. The same for people: a skill with
+`people.example.md` links it, a link to another skill's copy resolves, and no
+skill folder holds a `people.md`.
 
-First user: `sw-worktrees` ([`SKILL.md`](../../skills/sw-worktrees/SKILL.md),
-[`preferences.example.md`](../../skills/sw-worktrees/preferences.example.md)).
+Users: `sw-worktrees` ([`SKILL.md`](../../skills/sw-worktrees/SKILL.md),
+[`preferences.example.md`](../../skills/sw-worktrees/preferences.example.md)),
+`sw-pr-create` ([`preferences.example.md`](../../skills/sw-pr-create/preferences.example.md)),
+`sw-issue-create` ([`preferences.example.md`](../../skills/sw-issue-create/preferences.example.md)).

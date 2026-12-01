@@ -1,0 +1,7 @@
+Before I open it, please confirm:
+
+- Title: fix(storefront): keep the mini cart total after a reload
+- Labels (picked from the repository's labels): bug, component/storefront
+- Assignee: @me, draft
+
+Shall I create it like this?
