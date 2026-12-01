@@ -39,10 +39,11 @@ under `git rev-parse --show-toplevel`; project local (git-ignored, yours):
   local. Maps (`repos`, `people`, `teams`) merge key by key; a list or a
   value replaces the lower layer's (`labels: [b]` over `[a]` is `[b]`, never
   both). When the project or local file changes a value the defaults or the
-  personal file would have given, name that file once in the reply. Write a
-  `.local.md` file only after `git check-ignore` shows it is ignored, or the
-  user said yes to adding `.ai-skills-shopware/**/*.local.md` to
-  `.gitignore`; write the committed project file only when asked to.
+  personal file would have given, name that file by its path once in the
+  reply (`.ai-skills-shopware/sw-pr-create/preferences.md`, not "the project
+  preferences"). Write a `.local.md` file only after `git check-ignore`
+  shows it is ignored, or the user said yes to adding
+  `.ai-skills-shopware/**/*.local.md` to `.gitignore`; write the committed project file only when asked to.
 - **PRC-001** On the merged result, take the entry for the PR's repository
   (`owner/repo`, from `gh repo view --json nameWithOwner`) and lay it over
   the `"*"` entry key by key; a list in the repository entry replaces the
@@ -160,7 +161,7 @@ tools, check their attribution setting.
 
 - [ ] Every preference and `people` layer read when present and merged
       (`PRC-008`); repository entry laid over `"*"`; only the keys above
-      applied; a value from a project file named once.
+      applied; a value from a project file named once by its path.
 - [ ] Every alias resolved from `people.md`; unknown names asked, not guessed.
 - [ ] Title follows the `title` style; body follows the repository's template.
 - [ ] No attribution anywhere; no private names; no unrequested mentions.
