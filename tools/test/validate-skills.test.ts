@@ -133,7 +133,8 @@ describe('validateSkills', () => {
     assert.match(r.out, /\nvalidate-skills: 9 error\(s\)\n$/u);
   });
   test('preferences: example linked and path named, no personal file shipped', () => {
-    const ok = 'Read `$AI_SKILLS_SHOPWARE_PREFS_DIR/x/preferences.md`; see [ex](preferences.example.md).\n';
+    const ok =
+      'Read `$AI_SKILLS_SHOPWARE_PREFS_DIR/x/preferences.md` and `.ai-skills-shopware/x/`; see [ex](preferences.example.md).\n';
     const root = repo({
       ...skill('alpha', 'a', ok),
       'skills/alpha/preferences.example.md': '# q\n',
@@ -141,15 +142,27 @@ describe('validateSkills', () => {
       ...skill('gamma', 'c', 'No preferences mentioned.\n'),
       'skills/gamma/preferences.example.md': '# q\n',
       'skills/gamma/preferences.md': 'mine\n',
+      'skills/gamma/preferences.local.md': 'mine too\n',
+      ...skill('delta', 'd', 'Read `$AI_SKILLS_SHOPWARE_PREFS_DIR`, see [ex](preferences.example.md).\n'),
+      'skills/delta/preferences.example.md': '# q\n',
+      ...skill(
+        'eps',
+        'e',
+        'Layers: `$AI_SKILLS_SHOPWARE_PREFS_DIR`, [docs](../../docs/using/skill-preferences.md), [ex](preferences.example.md).\n',
+      ),
+      'skills/eps/preferences.example.md': '# q\n',
     });
     const errors = validate(root)
       .out.split('\n')
       .filter((l) => l.startsWith('  ERROR: '));
     assert.deepEqual(errors, [
       '  ERROR: beta: dead internal link -> preferences.example.md',
+      '  ERROR: delta: SKILL.md names neither the project layer .ai-skills-shopware/ nor skill-preferences.md',
       '  ERROR: gamma: preferences.md holds personal answers; ship preferences.example.md instead',
+      '  ERROR: gamma: preferences.local.md holds personal answers; ship preferences.example.md instead',
       '  ERROR: gamma: SKILL.md does not link preferences.example.md',
       '  ERROR: gamma: SKILL.md does not name AI_SKILLS_SHOPWARE_PREFS_DIR',
+      '  ERROR: gamma: SKILL.md names neither the project layer .ai-skills-shopware/ nor skill-preferences.md',
     ]);
   });
   test('people: example linked, links resolve, no personal people.md shipped', () => {
@@ -160,6 +173,7 @@ describe('validateSkills', () => {
       ...skill('gamma', 'c', 'No link.\n'),
       'skills/gamma/people.example.md': '# people\n',
       'skills/gamma/people.md': 'alex: someone\n',
+      'skills/gamma/people.local.md': 'sam: someone\n',
     });
     const errors = validate(root)
       .out.split('\n')
@@ -167,6 +181,7 @@ describe('validateSkills', () => {
     assert.deepEqual(errors, [
       '  ERROR: beta: dead internal link -> ../delta/people.example.md',
       '  ERROR: gamma: people.md holds personal logins; ship people.example.md instead',
+      '  ERROR: gamma: people.local.md holds personal logins; ship people.example.md instead',
       '  ERROR: gamma: SKILL.md does not link people.example.md',
     ]);
   });

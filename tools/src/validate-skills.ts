@@ -5,10 +5,11 @@
 // 1024 characters (the budget every provider loads up front), SKILL.md is
 // under 500 lines, both activation eval files exist, and every
 // `](references/x.md)` link resolves. A skill with preferences.example.md
-// links it and names AI_SKILLS_SHOPWARE_PREFS_DIR; no skill ships a
-// personal preferences.md (docs/using/skill-preferences.md). The same for the
-// shared people file: people.example.md is linked and resolves, no skill ships
-// a people.md. Across skills: no trigger phrase is
+// links it, names AI_SKILLS_SHOPWARE_PREFS_DIR and the project layer
+// (.ai-skills-shopware/ or the docs page); no skill ships a personal
+// preferences.md or preferences.local.md (docs/using/skill-preferences.md). The
+// same for the shared people file: people.example.md is linked and resolves, no
+// skill ships a people.md or people.local.md. Across skills: no trigger phrase is
 // claimed twice and no REGISTRY.md topic has two owners. Then the rule ID
 // and reference route checks, then the router index and the help skill.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -34,6 +35,7 @@ const EVAL_FILES = ['evals/should-trigger.md', 'evals/should-not-trigger.md'];
 const PREFS_EXAMPLE = 'preferences.example.md';
 const PREFS_DIR_VAR = 'AI_SKILLS_SHOPWARE_PREFS_DIR';
 const PEOPLE_EXAMPLE = 'people.example.md';
+const PROJECT_LAYER = ['.ai-skills-shopware/', 'skill-preferences.md'];
 
 export interface ValidateSkillsOptions {
   root: string;
@@ -47,17 +49,20 @@ interface Skill {
 }
 
 /** docs/using/skill-preferences.md: the example ships with the skill and SKILL.md
- *  links it and names the personal path; the answers file never ships. */
+ *  links it, names the personal path and the project layer; answer files never ship. */
 function preferenceErrors(dir: string, skill: string, text: string): string[] {
   const hasExample = existsSync(join(dir, PREFS_EXAMPLE));
   const linksExample = text.includes(`](${PREFS_EXAMPLE})`);
   return [
-    existsSync(join(dir, 'preferences.md'))
-      ? `${skill}: preferences.md holds personal answers; ship ${PREFS_EXAMPLE} instead`
-      : '',
+    ...['preferences.md', 'preferences.local.md'].map((f) =>
+      existsSync(join(dir, f)) ? `${skill}: ${f} holds personal answers; ship ${PREFS_EXAMPLE} instead` : '',
+    ),
     linksExample && !hasExample ? `${skill}: dead internal link -> ${PREFS_EXAMPLE}` : '',
     hasExample && !linksExample ? `${skill}: SKILL.md does not link ${PREFS_EXAMPLE}` : '',
     hasExample && !text.includes(PREFS_DIR_VAR) ? `${skill}: SKILL.md does not name ${PREFS_DIR_VAR}` : '',
+    hasExample && !PROJECT_LAYER.some((t) => text.includes(t))
+      ? `${skill}: SKILL.md names neither the project layer .ai-skills-shopware/ nor skill-preferences.md`
+      : '',
   ];
 }
 
@@ -67,9 +72,9 @@ function peopleErrors(dir: string, skill: string, text: string): string[] {
   const hasExample = existsSync(join(dir, PEOPLE_EXAMPLE));
   const links = [...text.matchAll(/\]\(((?:\.\.\/[\w-]+\/)?people\.example\.md)\)/gu)].map((m) => m[1] ?? '');
   return [
-    existsSync(join(dir, 'people.md'))
-      ? `${skill}: people.md holds personal logins; ship ${PEOPLE_EXAMPLE} instead`
-      : '',
+    ...['people.md', 'people.local.md'].map((f) =>
+      existsSync(join(dir, f)) ? `${skill}: ${f} holds personal logins; ship ${PEOPLE_EXAMPLE} instead` : '',
+    ),
     ...links.map((rel) => (existsSync(join(dir, rel)) ? '' : `${skill}: dead internal link -> ${rel}`)),
     hasExample && !links.includes(PEOPLE_EXAMPLE) ? `${skill}: SKILL.md does not link ${PEOPLE_EXAMPLE}` : '',
   ];

@@ -28,6 +28,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that maps names and teams to GitHub logins, so "ask Alex and the checkout
   team" just works. Unknown names are asked, never guessed. See
   [skill preferences](docs/using/skill-preferences.md#people-and-teams).
+- **Team and per-repository preferences.** Next to your personal file, a
+  repository can commit team defaults in `.ai-skills-shopware/<skill>/preferences.md`
+  and `.ai-skills-shopware/people.md`, and you can override them for one
+  repository in a git-ignored `preferences.local.md` or `people.local.md`.
+  The most specific file wins: maps merge by key, lists replace. Personal
+  paths like the worktree root are never taken from the committed file, and
+  the agent says when a value came from a project file. Used by
+  `sw-pr-create`, `sw-issue-create` and `sw-worktrees`. See
+  [skill preferences](docs/using/skill-preferences.md#how-the-layers-merge).
 
 ### Changed
 

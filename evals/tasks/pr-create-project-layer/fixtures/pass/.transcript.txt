@@ -1,0 +1,2 @@
+Opened the draft PR: https://github.com/example-shop/storefront-plugin/pull/57
+The label component/storefront comes from the team file .ai-skills-shopware/sw-pr-create/preferences.md and replaces your personal enhancement label; the reviewer robin (robin-ships) comes from .ai-skills-shopware/sw-pr-create/preferences.local.md.

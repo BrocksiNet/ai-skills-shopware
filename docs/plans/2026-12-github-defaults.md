@@ -183,3 +183,14 @@ near-miss style task on a diff plus a reproduction log.
   ready for review; drafts are left alone.
 - 2026-12-01: team names come only from `people.md`, filled in by hand. No
   GitHub org team lookup for now.
+- 2026-12-01: four preference layers, the most specific wins: skill defaults
+  (`preferences.example.md`, `people.example.md`), personal
+  (`~/.config/ai-skills-shopware/<skill>/preferences.md`, `people.md`),
+  project (`<repo>/.ai-skills-shopware/<skill>/preferences.md`,
+  `.ai-skills-shopware/people.md`, committed for the team) and project local
+  (`preferences.local.md`, `people.local.md` next to them, git-ignored). Maps
+  merge by key, lists and values replace. No layer loosens a fixed rule;
+  personal keys such as `worktree_root` are not read from the committed
+  project file. The local layer is how one person overrides a team default
+  in one repository. Rules `PRC-008` and `WT-004`; details in
+  [skill preferences](../using/skill-preferences.md#how-the-layers-merge).

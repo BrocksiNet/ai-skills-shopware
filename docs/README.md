@@ -8,7 +8,7 @@ install it. The pages here go deeper, grouped by what you want to do.
 | Page | What it covers |
 | ---- | -------------- |
 | [Installation](using/installation.md) | Install, pin, update, the `sw-` rename, where each tool loads skills, the routing hook |
-| [Skill preferences](using/skill-preferences.md) | Personal settings for a skill, kept outside the repository |
+| [Skill preferences](using/skill-preferences.md) | Personal and team settings for a skill: defaults, personal, project and project-local files |
 | [Skill resolution](using/skill-resolution.md) | Core trunk's own skills next to ours, and which one leads |
 | [Tooling stack](using/tooling-stack.md) | Skills, Shopware CLI and MCP servers, and when to use which |
 | [Local validation](using/local-validation.md) | Try the skills on your own shop and send feedback |

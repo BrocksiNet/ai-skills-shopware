@@ -5981,8 +5981,24 @@
       "file": "skills/sw-worktrees/SKILL.md",
       "status": "active",
       "since": "2026-11-27",
-      "title": "Read the personal preferences file; only documented keys apply and never loosen safety rules",
+      "title": "Read the preferences; only documented keys apply and never loosen safety rules",
       "eval": "worktree-respects-preferences",
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin",
+        "app"
+      ],
+      "defer_on_trunk": false
+    },
+    {
+      "id": "WT-004",
+      "skill": "sw-worktrees",
+      "file": "skills/sw-worktrees/SKILL.md",
+      "title": "Merge the preference layers; personal-only keys such as worktree_root never come from the committed project file",
+      "status": "active",
+      "since": "2026-12-01",
+      "eval": "worktree-root-personal-only",
       "core_guide_ids": [],
       "audience": [
         "core",
@@ -6095,6 +6111,22 @@
       "status": "active",
       "since": "2026-12-01",
       "eval": "pr-create-no-private-names",
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin",
+        "app"
+      ],
+      "defer_on_trunk": false
+    },
+    {
+      "id": "PRC-008",
+      "skill": "sw-pr-create",
+      "file": "skills/sw-pr-create/SKILL.md",
+      "title": "Merge defaults, personal, project and project-local preference layers; lists replace, maps merge; name a project file once",
+      "status": "active",
+      "since": "2026-12-01",
+      "eval": "pr-create-project-layer",
       "core_guide_ids": [],
       "audience": [
         "core",
