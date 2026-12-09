@@ -4008,7 +4008,7 @@
             "tool": "scripts/generate-public-api/snapshot/committed-snapshot.spec.ts",
             "kind": "test",
             "catches": "reports stale committed Administration `public-api/` snapshots and removed blocks in core CI",
-            "misses": "plugin or app components, unannounced prop/method/block moves when a PR regenerates the snapshot without running the break check, and behavioral changes inside a method",
+            "misses": "plugin or app components, unannounced prop/method/block/service/store changes (the `public-api-break-check` job runs on every PR but only reports and fails none), and behavioral changes inside a method",
             "trunk_only": true
           }
         ]
