@@ -6272,8 +6272,7 @@
       "title": "Reuse extension code, a core service or component, Symfony or an installed dependency before writing new code",
       "status": "active",
       "since": "2026-12-09",
-      "eval": null,
-      "eval_reason": "Task minimal-reuse-currency-formatter dropped 2026-12-09: Haiku reused CurrencyFormatter without the skill (A/B off 3/3), so it showed no delta.",
+      "eval": "minimal-core-new-badge",
       "upstream": [
         {
           "source": "ponytail",
@@ -6295,7 +6294,7 @@
       "title": "Add no config option, public service, interface, event or abstraction the task does not need",
       "status": "active",
       "since": "2026-12-09",
-      "eval": "minimal-no-speculative-config",
+      "eval": "minimal-core-new-badge",
       "upstream": [
         {
           "source": "ponytail",

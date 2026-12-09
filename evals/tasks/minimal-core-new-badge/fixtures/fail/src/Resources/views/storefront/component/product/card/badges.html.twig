@@ -1,0 +1,10 @@
+{% sw_extends '@Storefront/storefront/component/product/card/badges.html.twig' %}
+
+{% block component_product_badges_new %}
+    {% set days = config('SwagStorefrontTweaks.config.newBadgeDays') ?: 14 %}
+    {% if product.releaseDate and product.releaseDate > date('-' ~ days ~ ' days') %}
+        <div class="badge bg-success badge-new">{{ 'listing.boxLabelNew'|trans }}</div>
+    {% else %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}

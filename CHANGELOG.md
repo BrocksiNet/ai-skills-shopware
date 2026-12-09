@@ -11,11 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Smallest complete change.** The new `sw-minimal-change` skill keeps
-  build tasks lean: reuse extension code, a Shopware core service or `mt-*`
-  component, Symfony or an installed dependency before writing new code
-  (`MIN-001`, eval `minimal-reuse-currency-formatter`), add no option, service
-  or abstraction nobody asked for (`MIN-002`), and end with what was skipped
-  (`MIN-003`). Rewritten from
+  build tasks lean: use a feature or setting the shop already has, then
+  extension code, a Shopware core service or `mt-*` component, Symfony or an
+  installed dependency before writing new code (`MIN-001`), add no option,
+  config field or abstraction nobody asked for (`MIN-002`; both with eval
+  `minimal-core-new-badge`), and end with what was skipped (`MIN-003`). Rewritten from
   [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail)
   (MIT), which the weekly drift issue now watches.
 - **Claude Code plugin.** Claude Code users can install every skill in one

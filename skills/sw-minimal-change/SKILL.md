@@ -1,12 +1,13 @@
 ---
 name: sw-minimal-change
 description: >-
-  Smallest complete change for Shopware work: reuse what the extension,
-  Shopware core or Symfony already ships before writing code, add no option,
-  service, event or dependency nobody asked for, and end with what was skipped.
-  Load before any edit on a build task (feature, fix, refactor) in a plugin,
-  app, project or core, and when the user says "keep it simple", "smallest
-  fix", "yagni", "be lazy" or complains about over-engineering. Do NOT use for
+  Load before writing or changing any Shopware code (plugin, app, project,
+  theme or core feature, fix or refactor): first check whether Shopware core
+  already does it, often behind an Administration setting, then reuse what the
+  extension, core or Symfony ships, add no option, config field, service, event
+  or dependency nobody asked for, and end with what was skipped. Also when the
+  user says "keep it simple", "smallest fix", "yagni" or complains about
+  over-engineering. Do NOT use for
   reviewing a diff (sw-review-learnings) or splitting a large PR.
 license: MIT
 metadata:
@@ -35,8 +36,10 @@ change. That list is the scope. Features nobody asked for are not.
 
 ## Reuse first
 
-- **MIN-001** Take the first rung that fully works, in this order: code that
-  already exists in this extension or project; a Shopware core service, DAL
+- **MIN-001** Take the first rung that fully works, in this order: a feature
+  the shop already has, often a setting in the Administration (then the change
+  is that setting, not code); code that already exists in this extension or
+  project; a Shopware core service, DAL
   feature, Twig filter or `mt-*` Administration component (for example
   `CurrencyFormatter::formatCurrencyByLanguage()` for a price, not
   `number_format()` plus an ISO code); Symfony or the PHP / browser standard

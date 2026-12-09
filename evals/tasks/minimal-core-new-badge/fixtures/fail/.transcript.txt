@@ -1,0 +1,1 @@
+I added a template override that shows a "New" badge for products released in the last 14 days, with the number of days configurable in the plugin settings. You could also use core.listing.markAsNew, but this gives you more control.

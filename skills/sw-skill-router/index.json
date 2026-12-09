@@ -2427,7 +2427,7 @@
     },
     {
       "name": "sw-minimal-change",
-      "summary": "Smallest complete change for Shopware work: reuse what the extension, Shopware core or Symfony already ships before writing code, add no option, service, event or dependency nobody asked for, and end with what was skipped.",
+      "summary": "Load before writing or changing any Shopware code (plugin, app, project, theme or core feature, fix or refactor): first check whether Shopware core already does it, often behind an Administration setting, then reuse what the extension, core or Symfony ships, add no option, config field, service, event or dependency nobody asked for, and end with what was skipped.",
       "contexts": [
         "core",
         "plugin",

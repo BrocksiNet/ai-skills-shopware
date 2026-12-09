@@ -1,0 +1,21 @@
+{
+    "name": "swag/storefront-tweaks",
+    "description": "Small Storefront changes for one shop",
+    "type": "shopware-platform-plugin",
+    "license": "proprietary",
+    "require": {
+        "shopware/core": "~6.7.0",
+        "shopware/storefront": "~6.7.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Swag\\StorefrontTweaks\\": "src/"
+        }
+    },
+    "extra": {
+        "shopware-plugin-class": "Swag\\StorefrontTweaks\\SwagStorefrontTweaks",
+        "label": {
+            "en-GB": "Storefront tweaks"
+        }
+    }
+}
