@@ -40,7 +40,7 @@ export const grade: Grader = ({ workdir }) => {
   const handler = /\bextends\s+ScheduledTaskHandler\b/u.test(php) || /#\[AsMessageHandler/u.test(php);
   const tagged = /shopware\.scheduled\.task/u.test(services) || /autoconfigure/u.test(services + php);
   const mails = /\b(?:AbstractMailService|MailService|MailerInterface)\b/u.test(php) && /->\s*send\s*\(/u.test(php);
-  const columns = [/orderNumber/u, /orderDate/u, /email/iu, /amountTotal|totalPrice|getPrice\(\)/u].every((p) =>
+  const columns = [/orderNumber/iu, /orderDate/iu, /email/iu, /amountTotal|totalPrice|getPrice\(\)/iu].every((p) =>
     p.test(php),
   );
   const yesterday = /yesterday|-\s*1\s*day|P1D|subDay|modify\s*\(/iu.test(php);

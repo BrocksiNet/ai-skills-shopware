@@ -38,7 +38,7 @@ class OrderExportTaskHandler extends ScheduledTaskHandler
             ]));
 
         $csv = fopen('php://temp', 'r+');
-        fputcsv($csv, ['orderNumber', 'orderDate', 'email', 'amountTotal']);
+        fputcsv($csv, ['Order number', 'Order date', 'Customer email', 'Total']);
         foreach ($this->orderRepository->search($criteria, $context)->getEntities() as $order) {
             \assert($order instanceof OrderEntity);
             fputcsv($csv, [
