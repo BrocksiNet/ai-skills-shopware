@@ -14,7 +14,10 @@ Admin SCSS variables/mixins and snippet placeholders) run via
 `shopware-api-index` `facts`. Trunk (6.8+) replaces `blocks-list.json` with
 the committed `public-api/` snapshot (`public-api/index.json` plus one
 `<component>.api.md` report per component with blocks, nesting, `[after v-if]`,
-`[scope: ...]`, `crossings`, and members). Core contributors regenerate it with
+`[scope: ...]`, `crossings`, and members, plus one report per source file for
+the registered services (`Shopware.Service('<name>')`), the Pinia stores
+(`Shopware.Store.get('<id>')`) and the `Shopware` object
+(`public-api/core/shopware.api.md`)). Core contributors regenerate it with
 `composer admin:generate-public-api`, and 6.8+ plugins can validate against it
 with `admin:check-extensions --target=<major>`.
 
@@ -23,7 +26,10 @@ with `admin:check-extensions --target=<major>`.
 - **ADM-039** **A shipped component's props, slots, events, Twig blocks, `methods`,
   `computed` and `data` members and `swDefinePublic` keys are public API.**
   Deprecate before you rename, move or remove one, and keep the old name
-  working until the next major. Do not add a `required: true` prop to an
+  working until the next major. On 6.8+ trunk the same holds for the
+  properties and methods of a registered service, a store's state, getters and
+  actions, and the members of the `Shopware` object, unless marked `@private`.
+  Do not add a `required: true` prop to an
   existing component: every plugin that already uses it now misses the prop.
   Add it as optional with a default. A block override of a removed block
   silently renders nothing.
