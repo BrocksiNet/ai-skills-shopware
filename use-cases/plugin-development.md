@@ -35,7 +35,7 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-research-and-escalation \
   --skill sw-review-learnings \
   --skill sw-change-impact \
-  -a claude-code -a codex -a cursor
+  -a claude-code -a codex -a cursor -a antigravity
 ```
 
 Install at **project level** (the default). Pin with `BrocksiNet/ai-skills-shopware@vX.Y.Z`.

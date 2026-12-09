@@ -40,7 +40,7 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-local-dev \
   --skill sw-openapi-dto \
   --skill sw-mcp-development \
-  -a claude-code -a codex -a cursor
+  -a claude-code -a codex -a cursor -a antigravity
 ```
 
 ## Non-trunk core (6.5 / 6.6 / no in-repo skills)
@@ -84,7 +84,7 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-assistant-style \
   --skill sw-pr-respond \
   --skill sw-local-dev \
-  -a claude-code -a codex -a cursor
+  -a claude-code -a codex -a cursor -a antigravity
 ```
 
 Install at **project level** (the default). Pin with `BrocksiNet/ai-skills-shopware@vX.Y.Z`.

@@ -59,7 +59,7 @@ Start with the two skills that help you find the rest:
 ```bash
 npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-skill-router --skill sw-help \
-  -a claude-code -a cursor -a codex
+  -a claude-code -a cursor -a codex -a antigravity
 ```
 
 In Claude Code you can install all skills as one plugin instead (see
