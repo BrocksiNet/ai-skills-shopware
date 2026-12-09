@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopware Minimal Change"
+  short_description: "Smallest complete change: reuse core before writing code."
+  default_prompt: "Use $sw-minimal-change to add this feature to our Shopware plugin with the least new code."

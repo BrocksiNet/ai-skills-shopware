@@ -27,6 +27,7 @@ the surface skills can all be installed together without contradicting (see
 | `sw-testing` | maintainer | any test | PHPUnit in a plugin or project; on trunk, wrong suite, missing Package, flaky, or Codecov. A plain add-a-test on trunk stays with shopware-phpunit-tests | Storefront E2E, Jest, running the suite |
 | `sw-review-learnings` | maintainer + contributors | any review | Reviewing Shopware code, "is this idiomatic", recurring pitfalls | Greenfield generic PHP, non-Shopware review |
 | `sw-change-impact` | maintainer | after a feature works | The change works and the next step is a commit or PR: shared cache, who pays, remote assets, one container | Still writing the fix, running phpunit, GitHub thread triage |
+| `sw-minimal-change` | maintainer | any build task | The smallest complete change: reuse extension code, a core service or `mt-*` component, Symfony or an installed dependency before new code; no option, service or abstraction nobody asked for; a closing line on what was skipped | Reviewing a diff for oversized fixes or PR size (`sw-review-learnings`), event vs decoration (`sw-architecture`) |
 | `sw-research-and-escalation` | maintainer | any | Uncertainty about Shopware behavior/symbols, "should I research", being stuck | Tasks the model is confident about |
 | `sw-pr-description` | maintainer | core PR workflow | The shopware/shopware PR template sections. Opening the PR stays with shopware-pr-hygiene on trunk | Plugin PRs, RELEASE_INFO files, "tests are green, open the PR" |
 | `sw-assistant-style` | maintainer | any communication | Support ticket replies, short/plain answers, copy-ready customer text | Code rules, PR templates, release notes |
@@ -100,6 +101,7 @@ the surface skills can all be installed together without contradicting (see
 | Bug-fix scope and boyscouting (root cause vs drive-by refactors) | `sw-review-learnings` |
 | Comments and docblocks that narrate the change's history | `sw-review-learnings` |
 | Visibility checks that bypass restrictions on loaded entities (Dynamic Access) | `sw-review-learnings` |
+| Build-time scope: reuse ladder before new code, no speculative surface, what was skipped | `sw-minimal-change` |
 | When to research vs proceed; docs map; Context7 | `sw-research-and-escalation` |
 | What to do when stuck (escalation ladder) | `sw-research-and-escalation` |
 | shopware/shopware PR body format (GitHub template, copy-paste output) | `sw-pr-description` |
@@ -168,6 +170,7 @@ the right one activates. There is no project-level "core vs plugin" choice.
 | FriendsOfShopware/agent-skills `shopware-phpunit` | Plugin/integration patterns, fixtures, mocks | link in `sw-testing/references/external-inspiration.md` |
 | brocksi.net blog (API-aware guidelines, PHPStan+ECS) | Review learnings + Shopware static analysis | own content |
 | Shopware `coding-guidelines/administration/` + Admin `AGENTS.md` | Admin JS/TS/Vue/Jest deltas | rewrite |
+| [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Smallest-complete-change discipline behind `sw-minimal-change` | MIT (rewrite, credited) |
 | [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) | Default companion skill and CLI for generic web-platform APIs | install as companion, do not vendor (Apache-2.0 code, CC-BY-4.0 guides) |
 
 ## Adding a skill or rule

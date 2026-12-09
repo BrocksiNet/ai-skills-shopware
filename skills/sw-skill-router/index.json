@@ -2426,6 +2426,23 @@
       ]
     },
     {
+      "name": "sw-minimal-change",
+      "summary": "Smallest complete change for Shopware work: reuse what the extension, Shopware core or Symfony already ships before writing code, add no option, service, event or dependency nobody asked for, and end with what was skipped.",
+      "contexts": [
+        "core",
+        "plugin",
+        "app",
+        "project"
+      ],
+      "tasks": [
+        "build"
+      ],
+      "load_for": [],
+      "paths": [],
+      "defers_to": [],
+      "routes": []
+    },
+    {
       "name": "sw-openapi-dto",
       "summary": "Rules for PHP DTOs generated from shopware/shopware OpenAPI JSON.",
       "contexts": [

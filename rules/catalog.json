@@ -22,7 +22,8 @@
     "WT": "sw-worktrees",
     "PRC": "sw-pr-create",
     "ISC": "sw-issue-create",
-    "PF": "sw-post-findings"
+    "PF": "sw-post-findings",
+    "MIN": "sw-minimal-change"
   },
   "rules": [
     {
@@ -6256,6 +6257,74 @@
       "status": "active",
       "since": "2026-12-01",
       "eval": "post-findings-existing-pending",
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin",
+        "app"
+      ],
+      "defer_on_trunk": false
+    },
+    {
+      "id": "MIN-001",
+      "skill": "sw-minimal-change",
+      "file": "skills/sw-minimal-change/SKILL.md",
+      "title": "Reuse extension code, a core service or component, Symfony or an installed dependency before writing new code",
+      "status": "active",
+      "since": "2026-12-09",
+      "eval": null,
+      "eval_reason": "Task minimal-reuse-currency-formatter dropped 2026-12-09: Haiku reused CurrencyFormatter without the skill (A/B off 3/3), so it showed no delta.",
+      "upstream": [
+        {
+          "source": "ponytail",
+          "path": "skills/ponytail/SKILL.md#the-smallest-complete-change"
+        }
+      ],
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin",
+        "app"
+      ],
+      "defer_on_trunk": false
+    },
+    {
+      "id": "MIN-002",
+      "skill": "sw-minimal-change",
+      "file": "skills/sw-minimal-change/SKILL.md",
+      "title": "Add no config option, public service, interface, event or abstraction the task does not need",
+      "status": "active",
+      "since": "2026-12-09",
+      "eval": "minimal-no-speculative-config",
+      "upstream": [
+        {
+          "source": "ponytail",
+          "path": "skills/ponytail/SKILL.md#the-smallest-complete-change"
+        }
+      ],
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin",
+        "app"
+      ],
+      "defer_on_trunk": false
+    },
+    {
+      "id": "MIN-003",
+      "skill": "sw-minimal-change",
+      "file": "skills/sw-minimal-change/SKILL.md",
+      "title": "End the reply with what was left out or not checked, and any risk",
+      "status": "active",
+      "since": "2026-12-09",
+      "eval": null,
+      "eval_reason": "Documented only; no eval yet. Transcript-graded task possible.",
+      "upstream": [
+        {
+          "source": "ponytail",
+          "path": "skills/ponytail/SKILL.md"
+        }
+      ],
       "core_guide_ids": [],
       "audience": [
         "core",

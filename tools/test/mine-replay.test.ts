@@ -420,6 +420,8 @@ describe('every source over 2026-10-13..2026-10-19', () => {
     'shopware-dto-contract-2026-10-13..2026-10-19.json',
     // Registered after this historical window: synthetic no-change coverage only.
     'modern-web-guidance-synthetic-no-changes.json',
+    // Registered after this historical window: synthetic no-change coverage only.
+    'ponytail-synthetic-no-changes.json',
   ];
   const repo = 'acme/skills-library';
   // Last week's issue, read up to 2026-10-12 in two sources: covered.
@@ -467,6 +469,7 @@ describe('every source over 2026-10-13..2026-10-19', () => {
       'humanizer',
       'shopware-dto-contract',
       'modern-web-guidance',
+      'ponytail',
     ]) {
       assert.match(out, new RegExp(`^\\| \`${id}\` \\| 2026-10-13 \\|`, 'mu'), id);
     }

@@ -14,6 +14,7 @@ and customer-project code. In-repo core skills are usually **absent** — use th
 | `sw-plugin-development` | DAL, cache tags, migrations, decoration, 6.6/6.7 compat, OpenAPI. |
 | `sw-mcp-development` | MCP tools, prompts, and resources in plugins (experimental, 6.7.15+ / 6.8.0). |
 | `sw-testing` | PHPUnit unit/integration standards. |
+| `sw-minimal-change` | Smallest complete change: reuse core before new code. |
 | `sw-research-and-escalation` | Verify against installed source. |
 | `sw-review-learnings` | Recurring real-world findings. |
 | `sw-change-impact` | After a feature works: blast radius, who pays, easier vs more complex. |
@@ -32,6 +33,7 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-plugin-development \
   --skill sw-mcp-development \
   --skill sw-testing \
+  --skill sw-minimal-change \
   --skill sw-research-and-escalation \
   --skill sw-review-learnings \
   --skill sw-change-impact \

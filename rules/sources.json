@@ -172,6 +172,14 @@
           "skills": ["sw-research-and-escalation", "sw-storefront", "sw-admin-js"]
         }
       ]
+    },
+    {
+      "id": "ponytail",
+      "repo": "DietrichGebert/ponytail",
+      "branch": "main",
+      "extractor": "markdown",
+      "paths": ["skills/ponytail/SKILL.md"],
+      "skills": [{ "path": "skills/ponytail/SKILL.md", "skills": ["sw-minimal-change"] }]
     }
   ],
   "reviews": [

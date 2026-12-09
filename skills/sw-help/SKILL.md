@@ -44,6 +44,7 @@ shows which skills are installed here.
 | Write or fix PHPUnit tests | `sw-testing` | "Write a unit test for this service" |
 | Handle routes, ACL, secrets and webhooks safely | `sw-security` | "Is this Store-API route safe?" |
 | Choose an architecture: event, decorator, new entity | `sw-architecture` | "Event or decorator for this change?" |
+| Make the smallest complete change: reuse core, add nothing nobody asked for | `sw-minimal-change` | "Add this with the least new code" |
 
 ## Before you ship
 

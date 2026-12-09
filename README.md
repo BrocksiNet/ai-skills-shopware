@@ -94,7 +94,7 @@ Pinning, updating and tool folders are covered in
 
 | You want to | Skills |
 | ----------- | ------ |
-| Build | `sw-plugin-development`, `sw-app-development`, `sw-core-development`, `sw-openapi-dto`, `sw-mcp-development`, `sw-admin-js`, `sw-storefront`, `sw-php-foundation`, `sw-testing`, `sw-security`, `sw-architecture` |
+| Build | `sw-plugin-development`, `sw-app-development`, `sw-core-development`, `sw-openapi-dto`, `sw-mcp-development`, `sw-admin-js`, `sw-storefront`, `sw-php-foundation`, `sw-testing`, `sw-security`, `sw-architecture`, `sw-minimal-change` |
 | Ship | `sw-change-impact`, `sw-pr-description`, `sw-pr-create`, `sw-issue-create` |
 | Review | `sw-extension-review`, `sw-review-learnings`, `sw-pr-respond`, `sw-post-findings` |
 | Run, research, answer | `sw-local-dev`, `sw-worktrees`, `sw-research-and-escalation`, `sw-assistant-style` |
@@ -124,10 +124,10 @@ and its rule cannot drift apart. Diagrams and the eval layers are in
 ## Staying current
 
 A weekly job reads Shopware trunk (agent skills, guidelines, PHPStan rules)
-and seven upstream skill sets: `shopwareLabs/ai-coding-tools`,
+and eight upstream skill sets: `shopwareLabs/ai-coding-tools`,
 `netresearch/php-modernization-skill`, `shopware/shopware-cli`,
 `FriendsOfShopware/shopware-rector`, `FriendsOfShopware/agent-skills`,
-`blader/humanizer` and `GoogleChrome/modern-web-guidance`. It opens one
+`blader/humanizer`, `GoogleChrome/modern-web-guidance` and `DietrichGebert/ponytail`. It opens one
 issue that maps each change to the skill and rule it touches. A daily job collects review comments from
 merged core PRs into the `review-signals` release. The API index rebuilds
 weekly, and model evals run monthly and before releases. See
@@ -176,7 +176,9 @@ Built on, and rewritten from:
 [`netresearch/php-modernization-skill`](https://github.com/netresearch/php-modernization-skill),
 the [LambdaTest PHPUnit skill](https://github.com/LambdaTest/agent-skills),
 [`blader/humanizer`](https://github.com/blader/humanizer) for the prose
-read-through in `sw-assistant-style`, and Shopware's own [`coding-guidelines`](https://github.com/shopware/shopware/tree/trunk/coding-guidelines).
+read-through in `sw-assistant-style`,
+[`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) for the smallest-change
+discipline in `sw-minimal-change`, and Shopware's own [`coding-guidelines`](https://github.com/shopware/shopware/tree/trunk/coding-guidelines).
 Authoring follows [Anthropic's skill guide](https://www.anthropic.com/news/skills)
 and the [skills.sh](https://github.com/vercel-labs/skills) ecosystem.
 
