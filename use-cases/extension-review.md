@@ -24,6 +24,7 @@ reviews those on trunk.
 | `sw-review-learnings` | API-aware and DAL performance findings. |
 | `sw-testing` | Test shape, integration tests, exception assertions. |
 | `sw-change-impact` | The blast radius hand-off after the review. |
+| `sw-post-findings` | Puts the findings on the PR as one pending review. |
 | `sw-skill-router` | Lists the skills and references a diff or plan needs (`/sw-skill-router`). |
 | `sw-help` | What every skill is for, with example prompts (`/sw-help`). |
 
@@ -43,6 +44,7 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-architecture \
   --skill sw-review-learnings \
   --skill sw-testing \
+  --skill sw-post-findings \
   --skill sw-change-impact \
   -a claude-code -a codex -a cursor
 ```

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopware Post Findings"
+  short_description: "Put review findings on a PR as one pending review, never submitted."
+  default_prompt: "Use $sw-post-findings to put these review findings on the PR."

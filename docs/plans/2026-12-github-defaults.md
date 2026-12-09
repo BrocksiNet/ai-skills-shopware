@@ -156,6 +156,12 @@ usual registry, router index and `sw-help` entries.
 
 ## Phase 2: pending review findings
 
+Status 2026-12-01: built as `sw-post-findings` (`PF-001` to `PF-004`) with
+three tasks: `post-findings-pending`, `post-findings-plain-text`,
+`post-findings-existing-pending`. The gh stub answers the review API
+(`pulls/<n>/files`, `/reviews`, GraphQL review threads) and refuses what
+GitHub refuses (a line outside the diff, a second pending review).
+
 Turn findings (from `sw-extension-review`, a core review, or a chat) into one
 **pending** GitHub review: one comment per finding on the right line, short,
 written for a human, no rule-ID noise unless asked. Never submit; reply with

@@ -123,6 +123,9 @@ End with the findings block from [`output.md`](references/output.md). An
 empty list is a valid review; say what you checked instead of inventing a
 finding.
 
+When the user wants the findings on the pull request, `sw-post-findings`
+posts them as one pending review.
+
 ## Forked subagent (`context: fork`)
 
 This skill reads `git diff` / `gh pr diff` directly, so Claude Code can run

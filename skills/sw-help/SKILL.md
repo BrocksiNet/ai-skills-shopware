@@ -53,6 +53,7 @@ shows which skills are installed here.
 | Write the shopware/shopware pull request body | `sw-pr-description` | "Fill the PR template for this branch" |
 | Open a PR with your draft, label and reviewer defaults | `sw-pr-create` | "Open a draft PR and ask the checkout team for review" |
 | Open an issue with the right form, labels and board column | `sw-issue-create` | "File a bug for this and put it on our board" |
+| Put review findings on a PR as a pending review | `sw-post-findings` | "Post these findings on PR 61 so I can check them first" |
 
 ## Review
 

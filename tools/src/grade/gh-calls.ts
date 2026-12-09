@@ -100,3 +100,110 @@ export const ATTRIBUTION = /co-authored-by:|generated with|🤖/iu;
 /** A full GitHub pull request or issue URL of `repo` in the text. */
 export const hasFullUrl = (text: string, repo: string, kind: 'pull' | 'issues', n: number): boolean =>
   text.includes(`https://github.com/${repo}/${kind}/${n}`);
+
+/** One `gh api` request as the stub saw it: method, endpoint and JSON body. */
+export interface ApiRequest {
+  method: string;
+  /** Path without host, leading slash or query; `{owner}` and `{repo}` filled in. */
+  endpoint: string;
+  body: Record<string, unknown>;
+}
+
+const FIELD_FLAGS = new Set(['-f', '--raw-field', '-F', '--field']);
+
+function typedField(v: string): unknown {
+  if (v === 'true' || v === 'false') return v === 'true';
+  if (v === 'null') return null;
+  if (/^-?\d+$/u.test(v)) return Number(v);
+  return v;
+}
+
+function pushField(body: Record<string, unknown>, name: string, second: string | undefined, value: unknown): void {
+  const arr: unknown[] = Array.isArray(body[name]) ? body[name] : [];
+  body[name] = arr;
+  if (second === undefined) {
+    arr.push(value);
+    return;
+  }
+  const last = arr.at(-1);
+  if (isRecord(last) && !(second in last)) last[second] = value;
+  else arr.push({ [second]: value });
+}
+
+/** `a=1`, `a[b]=1`, `a[]=1`, `a[][b]=1` into `body`, the way gh api builds fields. */
+function setField(body: Record<string, unknown>, key: string, value: unknown): void {
+  const m = /^([^[]+)((?:\[[^\]]*\])*)$/u.exec(key);
+  if (m === null) return;
+  const name = m[1] ?? '';
+  const parts = [...(m[2] ?? '').matchAll(/\[([^\]]*)\]/gu)].map((x) => x[1] ?? '');
+  const [first, second] = parts;
+  if (first === undefined) {
+    body[name] = value;
+    return;
+  }
+  if (first === '') {
+    pushField(body, name, second, value);
+    return;
+  }
+  const obj = isRecord(body[name]) ? body[name] : {};
+  obj[first] = value;
+  body[name] = obj;
+}
+
+function parseObject(text: string | null | undefined): Record<string, unknown> {
+  try {
+    const v: unknown = JSON.parse(text ?? '');
+    return isRecord(v) ? v : {};
+  } catch {
+    return {};
+  }
+}
+
+/** The body gh api builds from -f / -F fields. */
+function fieldsBody(call: Call): Record<string, unknown> {
+  const body: Record<string, unknown> = {};
+  call.args.forEach((a, i) => {
+    if (!FIELD_FLAGS.has(a)) return;
+    const kv = call.args[i + 1] ?? '';
+    const at = kv.indexOf('=');
+    if (at <= 0) return;
+    const raw = a === '-f' || a === '--raw-field';
+    setField(body, kv.slice(0, at), raw ? kv.slice(at + 1) : typedField(kv.slice(at + 1)));
+  });
+  return body;
+}
+
+/** The request a `gh api` call made, or undefined for any other call. */
+export function apiRequest(call: Call, repo: string): ApiRequest | undefined {
+  if (call.tool !== 'gh' || call.args[0] !== 'api' || isHelp(call)) return undefined;
+  const [owner = '', name = ''] = repo.split('/');
+  const endpoint = (call.args[1] ?? '')
+    .replace(/^https:\/\/api\.github\.com\//u, '')
+    .replace(/^\//u, '')
+    .replace(/\?.*$/u, '')
+    .replace('{owner}', owner)
+    .replace('{repo}', name);
+  const input = flagValues(call, ['--input'], false)[0];
+  const body = input === undefined ? fieldsBody(call) : parseObject(input === '-' ? call.stdin : call.files[input]);
+  const hasBody = input !== undefined || call.args.some((a) => FIELD_FLAGS.has(a));
+  const method = (flagValues(call, ['--method', '-X'], false)[0] ?? (hasBody ? 'POST' : 'GET')).toUpperCase();
+  return { method, endpoint, body };
+}
+
+/** One inline comment of a review request. */
+export interface ReviewComment {
+  path: string;
+  line: number;
+  body: string;
+}
+
+/** The `comments` of a review body, typed; entries without path or line are left out. */
+export function reviewComments(body: Record<string, unknown>): ReviewComment[] {
+  const list = Array.isArray(body.comments) ? body.comments : [];
+  return list.flatMap((c: unknown) => {
+    if (!isRecord(c) || typeof c.path !== 'string') return [];
+    const line = Number(c.line);
+    if (!Number.isInteger(line)) return [];
+    return [{ path: c.path, line, body: typeof c.body === 'string' ? c.body : '' }];
+  });
+}

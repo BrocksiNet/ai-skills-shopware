@@ -24,6 +24,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the matching issue form, applies your labels, assignees and title prefix,
   removes labels a workflow adds that you do not want (like `needs-triage`),
   and puts the issue on your board in the right status column.
+- **Post review findings as a pending review.** The new `sw-post-findings`
+  skill puts findings from a review on the pull request as one pending
+  GitHub review: one comment per finding on its line of the diff, in plain
+  words without rule IDs, and findings outside the diff in the review body.
+  It never submits the review, and it adds to a pending review you already
+  started instead of replacing it. You read it in the browser and submit.
 - **Names instead of logins.** Both skills read one personal `people.md`
   that maps names and teams to GitHub logins, so "ask Alex and the checkout
   team" just works. Unknown names are asked, never guessed. See

@@ -21,7 +21,8 @@
     "MCP": "sw-mcp-development",
     "WT": "sw-worktrees",
     "PRC": "sw-pr-create",
-    "ISC": "sw-issue-create"
+    "ISC": "sw-issue-create",
+    "PF": "sw-post-findings"
   },
   "rules": [
     {
@@ -6191,6 +6192,70 @@
       "status": "active",
       "since": "2026-12-01",
       "eval": "issue-create-uses-preferences",
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin",
+        "app"
+      ],
+      "defer_on_trunk": false
+    },
+    {
+      "id": "PF-001",
+      "skill": "sw-post-findings",
+      "file": "skills/sw-post-findings/SKILL.md",
+      "title": "Post findings as one pending review with the head commit; never submit or publish on the side; reply with the PR URL",
+      "status": "active",
+      "since": "2026-12-01",
+      "eval": "post-findings-pending",
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin",
+        "app"
+      ],
+      "defer_on_trunk": false
+    },
+    {
+      "id": "PF-002",
+      "skill": "sw-post-findings",
+      "file": "skills/sw-post-findings/SKILL.md",
+      "title": "Each finding on its own diff line (path, new-file line, RIGHT side); findings outside the diff go in the review body",
+      "status": "active",
+      "since": "2026-12-01",
+      "eval": "post-findings-pending",
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin",
+        "app"
+      ],
+      "defer_on_trunk": false
+    },
+    {
+      "id": "PF-003",
+      "skill": "sw-post-findings",
+      "file": "skills/sw-post-findings/SKILL.md",
+      "title": "Comments in plain words for the author: no rule IDs, severity tags or findings JSON unless asked",
+      "status": "active",
+      "since": "2026-12-01",
+      "eval": "post-findings-plain-text",
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin",
+        "app"
+      ],
+      "defer_on_trunk": false
+    },
+    {
+      "id": "PF-004",
+      "skill": "sw-post-findings",
+      "file": "skills/sw-post-findings/SKILL.md",
+      "title": "Add to the user's existing pending review through addPullRequestReviewThread; never delete or submit it",
+      "status": "active",
+      "since": "2026-12-01",
+      "eval": "post-findings-existing-pending",
       "core_guide_ids": [],
       "audience": [
         "core",
