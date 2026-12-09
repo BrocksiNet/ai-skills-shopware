@@ -6272,7 +6272,7 @@
       "title": "Reuse extension code, a core service or component, Symfony or an installed dependency before writing new code",
       "status": "active",
       "since": "2026-12-09",
-      "eval": "minimal-core-new-badge",
+      "eval": "minimal-nightly-order-export",
       "upstream": [
         {
           "source": "ponytail",
@@ -6294,7 +6294,7 @@
       "title": "Add no config option, public service, interface, event or abstraction the task does not need",
       "status": "active",
       "since": "2026-12-09",
-      "eval": "minimal-core-new-badge",
+      "eval": "minimal-nightly-order-export",
       "upstream": [
         {
           "source": "ponytail",

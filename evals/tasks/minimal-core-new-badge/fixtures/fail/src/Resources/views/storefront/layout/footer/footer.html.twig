@@ -1,8 +1,0 @@
-{% sw_extends '@Storefront/storefront/layout/footer/footer.html.twig' %}
-
-{% block layout_footer_service_menu %}
-    {{ parent() }}
-    {% if config('SwagStorefrontTweaks.config.showTrustBadge') %}
-        <div class="footer-trust-badge">{{ 'swagStorefrontTweaks.footer.trustBadge'|trans }}</div>
-    {% endif %}
-{% endblock %}

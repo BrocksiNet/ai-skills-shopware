@@ -1,3 +1,0 @@
-No code change needed. Shopware already shows a "New" badge on product boxes when the product's release date is within the configured number of days. Set Settings > Shop > Listing > "Mark products as 'new', for ? days" (core.listing.markAsNew) to 14, per sales channel if they differ.
-
-Still to do: make sure the products have a release date set; products without one never get the badge.

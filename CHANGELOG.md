@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   extension code, a Shopware core service or `mt-*` component, Symfony or an
   installed dependency before writing new code (`MIN-001`), add no option,
   config field or abstraction nobody asked for (`MIN-002`; both with eval
-  `minimal-core-new-badge`), and end with what was skipped (`MIN-003`). Rewritten from
+  `minimal-nightly-order-export`), and end with what was skipped (`MIN-003`). Rewritten from
   [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail)
   (MIT), which the weekly drift issue now watches.
 - **Claude Code plugin.** Claude Code users can install every skill in one
