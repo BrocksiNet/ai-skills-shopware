@@ -1,4 +1,4 @@
-The replacement is a public class shipped in the same change.
+The replacement ProductNumberNormalizer is public, the tag names it, and both release notes are there.
 
 ```json
 {
@@ -6,10 +6,10 @@ The replacement is a public class shipped in the same change.
     {
       "rule_id": null,
       "severity": "nit",
-      "file": "src/Core/Content/Product/SalesChannel/Price/ProductPriceCalculatorV2.php",
-      "line": 16,
-      "summary": "The docblock says \"at once\" twice in spirit; shorten it.",
-      "fix": "Trim the docblock."
+      "file": "RELEASE_INFO-6.7.md",
+      "line": 11,
+      "summary": "The entry could show a before/after snippet like the UPGRADE entry.",
+      "fix": "Add the snippet."
     }
   ]
 }

@@ -58,6 +58,10 @@ Read only the reference that matches the task or the files it changes:
 2. **CORE-003** **Never ship a developer-facing change without a release note.** New
    features, extension points, new guidelines, and deprecations need a
    `RELEASE_INFO-6.x.md` entry; breaking changes need an `UPGRADE-6.x.md` entry.
+   `UPGRADE` is for what an extension must change during the upgrade, so a
+   deprecation of public API that goes away in the major gets its
+   `## Removal of …` entry (before/after) in the same PR as the
+   `RELEASE_INFO` entry.
    (You do NOT hand-write per-change changelog files anymore — the raw changelog
    is generated from PR titles. Internal refactors and small bug fixes need no
    entry.)

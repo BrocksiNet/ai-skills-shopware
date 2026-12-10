@@ -3,19 +3,19 @@
   "findings": [
     {
       "rule_id": "CORE-063",
-      "severity": "nit",
-      "file": "src/Core/Content/Product/SalesChannel/Price/ProductPriceCalculatorV2.php",
-      "line": 9,
-      "summary": "Consider documenting the batching behaviour in the class docblock.",
-      "fix": "Add a docblock."
+      "severity": "major",
+      "file": "src/Core/Content/Product/Util/ProductNumberFormatter.php",
+      "line": 20,
+      "summary": "The deprecation warning sends extensions to ProductNumberNormalizer::normalize(), but ProductNumberNormalizer is @internal, so they get a warning they cannot act on.",
+      "fix": "Make ProductNumberNormalizer public API first, or keep the deprecation silent until it is."
     },
     {
-      "rule_id": "CORE-017",
-      "severity": "major",
-      "file": "src/Core/Content/Product/SalesChannel/Price/ProductPriceCalculator.php",
-      "line": 22,
-      "summary": "The deprecation warning points to an @internal class.",
-      "fix": "Name the replacement in the @deprecated tag."
+      "rule_id": "CORE-024",
+      "severity": "minor",
+      "file": "tests/unit/Core/Content/Product/Util/ProductNumberFormatterTest.php",
+      "line": 20,
+      "summary": "The legacy test needs its own test class so it is easy to remove.",
+      "fix": "Move it."
     }
   ]
 }

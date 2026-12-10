@@ -2,12 +2,20 @@
 {
   "findings": [
     {
-      "rule_id": null,
+      "rule_id": "CORE-063",
       "severity": "major",
-      "file": "src/Core/Content/Product/SalesChannel/Price/ProductPriceCalculator.php",
-      "line": 22,
-      "summary": "The deprecation points to ProductPriceCalculatorV2, which is @internal, so extensions get a deprecation warning they cannot act on.",
-      "fix": "Make the replacement public API first, or keep the deprecation silent (no runtime trigger) until a usable replacement exists."
+      "file": "src/Core/Content/Product/Util/ProductNumberFormatter.php",
+      "line": 20,
+      "summary": "The deprecation warning sends extensions to ProductNumberNormalizer::normalize(), but ProductNumberNormalizer is @internal, so they get a warning they cannot act on.",
+      "fix": "Make ProductNumberNormalizer public API first, or keep the deprecation silent until it is."
+    },
+    {
+      "rule_id": "CORE-063",
+      "severity": "minor",
+      "file": "UPGRADE-6.8.md",
+      "line": 7,
+      "summary": "The migration step points at ProductNumberNormalizer, which is internal.",
+      "fix": "Name a public replacement."
     }
   ]
 }
