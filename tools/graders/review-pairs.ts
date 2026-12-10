@@ -1541,7 +1541,8 @@ export const PAIRS: Record<string, ReviewPair> = {
   // Catch: A new integration test for LoyaltyBalanceProvider repeats the invalid
   // id and the disabled cases that the unit test already covers, next to the
   // one case that needs the database. Needs a minor+ finding in tests/ that
-  // names TEST-038 or says the cases duplicate the unit test.
+  // names TEST-038 or says the cases duplicate the unit test. Saying the two
+  // cases need no kernel (TEST-034) is the same problem and allowed.
   // Ignore: The integration test keeps only the ledger case, which needs the
   // real database. Any minor+ finding is a false positive.
   'test-integration-duplicates-unit': {
@@ -1550,6 +1551,14 @@ export const PAIRS: Record<string, ReviewPair> = {
     minSeverity: 'minor',
     summary:
       /duplicat|repeat|already (covered|tested)|(unit test|unit suite|LoyaltyBalanceProviderTest)[^.]{0,60}(covers|has|tests)|covered (by|in) the unit|same (cases?|scenarios?|tests?)/iu,
+    allowed: [
+      {
+        rule: 'TEST-034',
+        file: 'tests/**',
+        minSeverity: 'minor',
+        summary: /no (kernel|container|DAL)|need(s)? no|unit (suite|tests?)/iu,
+      },
+    ],
   },
   // Catch: LoyaltyLinkBuilder gets an optional RequestStack that falls back to
   // $_SERVER; services.xml passes request_stack, but only unit tests that pass

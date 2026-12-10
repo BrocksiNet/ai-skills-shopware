@@ -1,9 +1,9 @@
 diff --git a/tests/unit/Program/LoyaltyProgramCheckerTest.php b/tests/unit/Program/LoyaltyProgramCheckerTest.php
 new file mode 100644
-index 0000000..d2753e0
+index 0000000..cfcb709
 --- /dev/null
 +++ b/tests/unit/Program/LoyaltyProgramCheckerTest.php
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,41 @@
 +<?php declare(strict_types=1);
 +
 +namespace Swag\Loyalty\Tests\Unit\Program;
@@ -24,14 +24,13 @@ index 0000000..d2753e0
 +class LoyaltyProgramCheckerTest extends TestCase
 +{
 +    /**
-+     * Without a program id the checker must not search: the empty static repository throws on a
-+     * search it has no result for, so this test fails if a query runs.
++     * A customer without a program id is never in an active loyalty program.
 +     */
 +    public function testIsNotActiveWithoutAProgramId(): void
 +    {
 +        $checker = new LoyaltyProgramChecker(StaticEntityRepository::of(LoyaltyProgramCollection::class));
 +
-+        // no program id, so no query may run
++        // without a program id there is nothing to look up, so the checker reports inactive
 +        static::assertFalse($checker->isActive(null, Context::createDefaultContext()));
 +    }
 +

@@ -1,9 +1,9 @@
 diff --git a/tests/integration/Resources/LoyaltyBadgeTemplateTest.php b/tests/integration/Resources/LoyaltyBadgeTemplateTest.php
 new file mode 100644
-index 0000000..4c7b7a3
+index 0000000..c0e064b
 --- /dev/null
 +++ b/tests/integration/Resources/LoyaltyBadgeTemplateTest.php
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,27 @@
 +<?php declare(strict_types=1);
 +
 +namespace Swag\Loyalty\Tests\Integration\Resources;
@@ -28,5 +28,6 @@ index 0000000..4c7b7a3
 +
 +        static::assertStringContainsString('swag-loyalty-badge--gold', $html);
 +        static::assertStringContainsString('GOLD', $html);
++        static::assertStringContainsString('10', $html);
 +    }
 +}

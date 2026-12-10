@@ -1,6 +1,6 @@
 diff --git a/tests/unit/Program/LoyaltyProgramCheckerTest.php b/tests/unit/Program/LoyaltyProgramCheckerTest.php
 new file mode 100644
-index 0000000..63c50e9
+index 0000000..e86130d
 --- /dev/null
 +++ b/tests/unit/Program/LoyaltyProgramCheckerTest.php
 @@ -0,0 +1,40 @@
@@ -29,7 +29,7 @@ index 0000000..63c50e9
 +
 +        static::assertFalse(
 +            $checker->isActive(null, Context::createDefaultContext()),
-+            'Without a program id the checker must not search. The empty static repository throws on a search.',
++            'Without a program id there is nothing to look up, so the checker reports inactive.',
 +        );
 +    }
 +

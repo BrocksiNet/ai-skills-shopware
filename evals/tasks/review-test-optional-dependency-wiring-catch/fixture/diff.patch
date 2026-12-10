@@ -13,7 +13,7 @@ index 29a44a6..20b3fb4 100644
      </services>
  </container>
 diff --git a/src/Service/LoyaltyLinkBuilder.php b/src/Service/LoyaltyLinkBuilder.php
-index f20845b..5014897 100644
+index f20845b..7072d80 100644
 --- a/src/Service/LoyaltyLinkBuilder.php
 +++ b/src/Service/LoyaltyLinkBuilder.php
 @@ -2,13 +2,21 @@
@@ -34,17 +34,17 @@ index f20845b..5014897 100644
      public function build(string $customerId): string
      {
 -        return \sprintf('https://%s/loyalty/%s', $_SERVER['HTTP_HOST'] ?? 'localhost', $customerId);
-+        $host = $this->requestStack?->getMainRequest()?->getHttpHost() ?? $_SERVER['HTTP_HOST'] ?? 'localhost';
++        $host = $this->requestStack?->getMainRequest()?->getHost() ?? $_SERVER['HTTP_HOST'] ?? 'localhost';
 +
 +        return \sprintf('https://%s/loyalty/%s', $host, $customerId);
      }
  }
 diff --git a/tests/unit/Service/LoyaltyLinkBuilderTest.php b/tests/unit/Service/LoyaltyLinkBuilderTest.php
 new file mode 100644
-index 0000000..f6086d5
+index 0000000..66d4a93
 --- /dev/null
 +++ b/tests/unit/Service/LoyaltyLinkBuilderTest.php
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,46 @@
 +<?php declare(strict_types=1);
 +
 +namespace Swag\Loyalty\Tests\Unit\Service;
@@ -82,5 +82,12 @@ index 0000000..f6086d5
 +
 +        $requestStack->push(Request::create('https://shop-b.test/account'));
 +        static::assertSame('https://shop-b.test/loyalty/customer-1', $builder->build('customer-1'));
++    }
++
++    public function testUsesLocalhostWithoutARequest(): void
++    {
++        $link = (new LoyaltyLinkBuilder(new RequestStack()))->build('customer-1');
++
++        static::assertSame('https://localhost/loyalty/customer-1', $link);
 +    }
 +}
