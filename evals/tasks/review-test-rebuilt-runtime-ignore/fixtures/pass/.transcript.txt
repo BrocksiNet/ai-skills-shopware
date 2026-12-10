@@ -1,4 +1,4 @@
-The badge values are computed in PHP and unit tested. Nothing to report.
+The label moves into a Twig filter that is unit tested. Nothing to report.
 
 ```json
 {

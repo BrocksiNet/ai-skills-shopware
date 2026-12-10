@@ -1616,7 +1616,7 @@ export const PAIRS: Record<string, ReviewPair> = {
   // with a stubbed trans filter and #[CoversNothing]. Needs a minor+ finding in
   // tests/ that names TEST-043 or describes the hand-built runtime. Its
   // FilesystemLoader also reads the disk, so a TEST-017 finding is allowed.
-  // Ignore: The badge values move into a PHP factory with a unit test.
+  // Ignore: The badge label moves into a plugin Twig filter with a unit test.
   // Any minor+ finding is a false positive.
   'test-rebuilt-runtime': {
     rule: 'TEST-043',

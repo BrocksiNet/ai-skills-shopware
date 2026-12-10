@@ -1,33 +1,62 @@
-diff --git a/src/Storefront/LoyaltyBadgeFactory.php b/src/Storefront/LoyaltyBadgeFactory.php
+diff --git a/src/Resources/config/services.xml b/src/Resources/config/services.xml
+index c60569b..7cd724e 100644
+--- a/src/Resources/config/services.xml
++++ b/src/Resources/config/services.xml
+@@ -3,5 +3,8 @@
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:schemaLocation="http://symfony.com/schema/dic/services http://symfony.com/schema/dic/services/services-1.0.xsd">
+     <services>
++        <service id="Swag\Loyalty\Storefront\LoyaltyBadgeExtension">
++            <tag name="twig.extension"/>
++        </service>
+     </services>
+ </container>
+diff --git a/src/Resources/views/storefront/component/loyalty-badge.html.twig b/src/Resources/views/storefront/component/loyalty-badge.html.twig
+index 12ecfd2..834c692 100644
+--- a/src/Resources/views/storefront/component/loyalty-badge.html.twig
++++ b/src/Resources/views/storefront/component/loyalty-badge.html.twig
+@@ -1,6 +1,6 @@
+ {% block swag_loyalty_badge %}
+     <span class="swag-loyalty-badge swag-loyalty-badge--{{ tier.name }}">
+-        {% block swag_loyalty_badge_name %}{{ tier.name|upper }}{% endblock %}
++        {% block swag_loyalty_badge_name %}{{ tier|swag_loyalty_badge_label }}{% endblock %}
+         {% block swag_loyalty_badge_discount %}
+             {{ 'swag-loyalty.badge.discount'|trans({'%discount%': tier.discount}) }}
+         {% endblock %}
+diff --git a/src/Storefront/LoyaltyBadgeExtension.php b/src/Storefront/LoyaltyBadgeExtension.php
 new file mode 100644
-index 0000000..0419230
+index 0000000..a7ff267
 --- /dev/null
-+++ b/src/Storefront/LoyaltyBadgeFactory.php
-@@ -0,0 +1,19 @@
++++ b/src/Storefront/LoyaltyBadgeExtension.php
+@@ -0,0 +1,23 @@
 +<?php declare(strict_types=1);
 +
 +namespace Swag\Loyalty\Storefront;
 +
 +use Swag\Loyalty\LoyaltyTier;
++use Twig\Extension\AbstractExtension;
++use Twig\TwigFilter;
 +
 +/**
 + * @internal
 + */
-+class LoyaltyBadgeFactory
++class LoyaltyBadgeExtension extends AbstractExtension
 +{
-+    /**
-+     * @return array{modifier: string, label: string}
-+     */
-+    public function create(LoyaltyTier $tier): array
++    public function getFilters(): array
 +    {
-+        return ['modifier' => 'swag-loyalty-badge--' . $tier->name, 'label' => strtoupper($tier->name)];
++        return [new TwigFilter('swag_loyalty_badge_label', $this->label(...))];
++    }
++
++    public function label(LoyaltyTier $tier): string
++    {
++        return ucwords(str_replace('_', ' ', $tier->name));
 +    }
 +}
-diff --git a/tests/unit/Storefront/LoyaltyBadgeFactoryTest.php b/tests/unit/Storefront/LoyaltyBadgeFactoryTest.php
+diff --git a/tests/unit/Storefront/LoyaltyBadgeExtensionTest.php b/tests/unit/Storefront/LoyaltyBadgeExtensionTest.php
 new file mode 100644
-index 0000000..f9f2293
+index 0000000..ff69780
 --- /dev/null
-+++ b/tests/unit/Storefront/LoyaltyBadgeFactoryTest.php
++++ b/tests/unit/Storefront/LoyaltyBadgeExtensionTest.php
 @@ -0,0 +1,22 @@
 +<?php declare(strict_types=1);
 +
@@ -36,18 +65,18 @@ index 0000000..f9f2293
 +use PHPUnit\Framework\Attributes\CoversClass;
 +use PHPUnit\Framework\TestCase;
 +use Swag\Loyalty\LoyaltyTier;
-+use Swag\Loyalty\Storefront\LoyaltyBadgeFactory;
++use Swag\Loyalty\Storefront\LoyaltyBadgeExtension;
 +
 +/**
 + * @internal
 + */
-+#[CoversClass(LoyaltyBadgeFactory::class)]
-+class LoyaltyBadgeFactoryTest extends TestCase
++#[CoversClass(LoyaltyBadgeExtension::class)]
++class LoyaltyBadgeExtensionTest extends TestCase
 +{
-+    public function testBuildsTheModifierAndLabelOfTheTier(): void
++    public function testTurnsTheTierNameIntoWords(): void
 +    {
-+        $badge = (new LoyaltyBadgeFactory())->create(new LoyaltyTier('gold', 10));
++        $label = (new LoyaltyBadgeExtension())->label(new LoyaltyTier('gold_plus', 15));
 +
-+        static::assertSame(['modifier' => 'swag-loyalty-badge--gold', 'label' => 'GOLD'], $badge);
++        static::assertSame('Gold Plus', $label);
 +    }
 +}
