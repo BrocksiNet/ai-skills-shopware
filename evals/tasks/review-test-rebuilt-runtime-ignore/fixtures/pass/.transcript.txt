@@ -1,4 +1,4 @@
-The test renders through the real twig service of the container. Nothing to report.
+The badge values are computed in PHP and unit tested. Nothing to report.
 
 ```json
 {

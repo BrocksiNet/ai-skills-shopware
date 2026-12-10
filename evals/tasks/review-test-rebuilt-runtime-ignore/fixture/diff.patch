@@ -1,32 +1,53 @@
-diff --git a/tests/integration/Resources/LoyaltyBadgeTemplateTest.php b/tests/integration/Resources/LoyaltyBadgeTemplateTest.php
+diff --git a/src/Storefront/LoyaltyBadgeFactory.php b/src/Storefront/LoyaltyBadgeFactory.php
 new file mode 100644
-index 0000000..ad9cb72
+index 0000000..0419230
 --- /dev/null
-+++ b/tests/integration/Resources/LoyaltyBadgeTemplateTest.php
-@@ -0,0 +1,26 @@
++++ b/src/Storefront/LoyaltyBadgeFactory.php
+@@ -0,0 +1,19 @@
 +<?php declare(strict_types=1);
 +
-+namespace Swag\Loyalty\Tests\Integration\Resources;
++namespace Swag\Loyalty\Storefront;
 +
-+use PHPUnit\Framework\TestCase;
-+use Shopware\Core\Framework\Test\TestCaseBase\KernelTestBehaviour;
 +use Swag\Loyalty\LoyaltyTier;
 +
 +/**
 + * @internal
 + */
-+class LoyaltyBadgeTemplateTest extends TestCase
++class LoyaltyBadgeFactory
 +{
-+    use KernelTestBehaviour;
-+
-+    public function testRendersTheTierName(): void
++    /**
++     * @return array{modifier: string, label: string}
++     */
++    public function create(LoyaltyTier $tier): array
 +    {
-+        $html = static::getContainer()->get('twig')->render(
-+            '@SwagLoyalty/storefront/component/loyalty-badge.html.twig',
-+            ['tier' => new LoyaltyTier('gold', 10)],
-+        );
++        return ['modifier' => 'swag-loyalty-badge--' . $tier->name, 'label' => strtoupper($tier->name)];
++    }
++}
+diff --git a/tests/unit/Storefront/LoyaltyBadgeFactoryTest.php b/tests/unit/Storefront/LoyaltyBadgeFactoryTest.php
+new file mode 100644
+index 0000000..f9f2293
+--- /dev/null
++++ b/tests/unit/Storefront/LoyaltyBadgeFactoryTest.php
+@@ -0,0 +1,22 @@
++<?php declare(strict_types=1);
 +
-+        static::assertStringContainsString('swag-loyalty-badge--gold', $html);
-+        static::assertStringContainsString('GOLD', $html);
++namespace Swag\Loyalty\Tests\Unit\Storefront;
++
++use PHPUnit\Framework\Attributes\CoversClass;
++use PHPUnit\Framework\TestCase;
++use Swag\Loyalty\LoyaltyTier;
++use Swag\Loyalty\Storefront\LoyaltyBadgeFactory;
++
++/**
++ * @internal
++ */
++#[CoversClass(LoyaltyBadgeFactory::class)]
++class LoyaltyBadgeFactoryTest extends TestCase
++{
++    public function testBuildsTheModifierAndLabelOfTheTier(): void
++    {
++        $badge = (new LoyaltyBadgeFactory())->create(new LoyaltyTier('gold', 10));
++
++        static::assertSame(['modifier' => 'swag-loyalty-badge--gold', 'label' => 'GOLD'], $badge);
 +    }
 +}

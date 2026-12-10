@@ -9,7 +9,7 @@ The test renders through a Twig environment it builds itself.
       "file": "tests/unit/Resources/LoyaltyBadgeTemplateTest.php",
       "line": 18,
       "summary": "The test builds its own Twig Environment with a stubbed trans filter, so it stays green when the real Storefront runtime renders differently, and with #[CoversNothing] it adds no coverage.",
-      "fix": "Render through the container twig service in an integration test, or cover the badge with an acceptance test."
+      "fix": "Compute the modifier and label in PHP and unit test that, and cover the rendered badge with an acceptance test."
     }
   ]
 }

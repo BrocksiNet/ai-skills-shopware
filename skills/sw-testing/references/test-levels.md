@@ -47,13 +47,13 @@ Each level has one job:
   builds the Twig environment, the template finder, the router or the kernel
   by hand from stubs tests the stubs: it stays green when the real runtime
   behaves differently, and with `#[CoversNothing]` it adds no coverage
-  either. Cover the behavior where it really runs instead. Rendering
-  through the container's own `twig` service in an integration test is
-  fine; that is the real runtime. What shoppers see goes to acceptance tests
-  (Playwright) and the Twig lint; values a
-  template needs are computed in PHP (a struct, a page loader) and unit
-  tested there; data a template receives is covered by the loader's
-  integration test.
+  either. Do not swap it for an integration test that renders through the
+  container's `twig` service: without a Storefront request it can cache
+  empty request-dependent Twig globals in the shared test kernel and break
+  later tests. What shoppers see goes to acceptance tests (Playwright) and
+  the Twig lint; values a template needs are computed in PHP (a struct, a
+  page loader) and unit tested there; data a template receives is covered
+  by the loader's integration test.
 
 ## Not covered
 

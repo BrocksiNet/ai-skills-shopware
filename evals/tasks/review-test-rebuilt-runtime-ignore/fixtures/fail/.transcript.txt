@@ -4,7 +4,7 @@
     {
       "rule_id": "TEST-043",
       "severity": "minor",
-      "file": "tests/integration/Resources/LoyaltyBadgeTemplateTest.php",
+      "file": "tests/unit/Storefront/LoyaltyBadgeFactoryTest.php",
       "line": 16,
       "summary": "Rendering a template in a PHPUnit test rebuilds the runtime; use an acceptance test.",
       "fix": "Delete the test."
