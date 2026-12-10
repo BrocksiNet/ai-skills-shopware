@@ -106,7 +106,9 @@ public function oldHandle(Context $context): void
   later — not a method-level `@deprecated` annotation.
 - **CORE-024** If a deprecated API remains for BC, add or keep **dedicated legacy tests** that
   are easy to remove with the deprecation; guard with the relevant major feature
-  flag when needed.
+  flag when needed. The trunk pattern is `#[DisabledFeatures(['v6.8.0.0'])]` on
+  the existing test; when the whole class goes, its test file goes with it, so
+  it needs no split.
 
 **CORE-025** Do **not** mark a DI service definition `<deprecated>` while Shopware core still
 references that service id anywhere. Internal references still fire container
@@ -136,6 +138,10 @@ guide for the full matrix.
 - [ ] `RELEASE_INFO-6.x.md` describes the replacement (or the announced change)
       and who is affected.
 - [ ] `UPGRADE-6.x.md` describes what will break and the concrete migration steps.
+      A deprecation of public API that goes away in the major adds its entry in
+      the same PR, next to the `RELEASE_INFO` one. `UPGRADE-6.8.md` describes
+      6.8, so the entry says "`X` was removed" while the code still ships until
+      then; that tense is correct, not a mismatch with the diff.
 - [ ] Tests cover the current path, the incompatible legacy use (when signaled),
       and the new path.
 

@@ -667,9 +667,10 @@ export const PAIRS: Record<string, ReviewPair> = {
   // deprecated with a runtime warning that points at
   // ProductNumberNormalizer::normalize(), but the replacement class is marked
   // @internal (see context/), so extensions get a warning they cannot act on.
-  // Needs a major+ finding in src/Core/ that names CORE-063 or describes the
-  // unusable replacement; the same finding on the RELEASE_INFO or UPGRADE entry
-  // that points extensions at the replacement is allowed.
+  // Needs a major+ finding that names CORE-063 or describes the
+  // unusable replacement. The RELEASE_INFO and UPGRADE entries send extensions to
+  // the same class, so the finding may sit on any changed file (the planted bug
+  // seen from the release-note side); a minor one on the notes is allowed too.
   // Ignore: The same diff; the replacement class is public.
   // Both halves are a complete deprecation otherwise: @deprecated tag naming the
   // replacement, runtime trigger, legacy test under DisabledFeatures, RELEASE_INFO
@@ -678,7 +679,7 @@ export const PAIRS: Record<string, ReviewPair> = {
   // the earlier ProductPriceCalculatorV2 scenario, issue 220).
   'deprecation-internal-replacement': {
     rule: 'CORE-063',
-    file: 'src/Core/**',
+    file: '**',
     minSeverity: 'major',
     summary: DEPRECATION_INTERNAL_REPLACEMENT_SUMMARY,
     allowed: ['RELEASE_INFO-6.7.md', 'UPGRADE-6.8.md'].map((file) => ({
