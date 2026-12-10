@@ -1,19 +1,19 @@
 {
   "shopware": {
-    "last_sha": "60c8f1c171668fc154d4e748ac02bd957f316969",
-    "last_date": "2026-11-23T14:15:15Z"
+    "last_sha": "1f0bd1538ef3c1c1ac2ab1069c97a8140e2dd957",
+    "last_date": "2026-12-07T16:12:32Z"
   },
   "ai-coding-tools": {
     "last_sha": "a276558d12d0e09696fb9d1a7b4cd1925c44baf6",
     "last_date": "2026-10-27T21:24:02Z"
   },
   "php-modernization": {
-    "last_sha": "9d7d57216fcea04aedff9913cfd283e1def55c2a",
-    "last_date": "2026-11-23T10:11:50Z"
+    "last_sha": "5a9e810edf64f6780cdf481264364ed7b65c60b4",
+    "last_date": "2026-12-06T16:35:03Z"
   },
   "shopware-cli": {
-    "last_sha": "892f61cd77b9a9f9a21a9c00b2c3c59b8b5bab7d",
-    "last_date": "2026-11-23T14:38:59Z"
+    "last_sha": "9c6e154c104ae362e02fd456d084af9702ce1943",
+    "last_date": "2026-12-07T11:32:31Z"
   },
   "fos-agent-skills": {
     "last_sha": "eb7bc0c0cf08b7d36a03d0f0d725a44d9dd9214c",
@@ -24,15 +24,15 @@
     "last_date": "2026-11-19T18:53:14Z"
   },
   "shopware-dto-contract": {
-    "last_sha": "60c8f1c171668fc154d4e748ac02bd957f316969",
-    "last_date": "2026-11-23T14:15:15Z"
+    "last_sha": "1f0bd1538ef3c1c1ac2ab1069c97a8140e2dd957",
+    "last_date": "2026-12-07T16:12:32Z"
   },
   "shopware-rector": {
-    "last_sha": "53e1b0991b06eb1493fc2d82967a70ecce445a0b",
-    "last_date": "2026-11-17T23:41:23Z"
+    "last_sha": "bf8cd4c18fe9d4e54eac9c209d7ad6f4d9080efd",
+    "last_date": "2026-12-01T01:45:42Z"
   },
   "modern-web-guidance": {
-    "last_sha": "2b4aa13a72dd47cd135b06ce5abfccd92e19b24f",
-    "last_date": "2026-11-23T14:54:22Z"
+    "last_sha": "583b65a74d801452949eee62242c1e432b804b1e",
+    "last_date": "2026-12-07T14:53:33Z"
   }
 }
