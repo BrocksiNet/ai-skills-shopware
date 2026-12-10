@@ -42,7 +42,14 @@ with `admin:check-extensions --target=<major>`.
   `@bc-change ScopeVariableRemoval version:v6.8.0 variable:itemIndex`, or
   `@bc-change ParameterRemoval version:v6.8.0 parameter:itemIndex`), keep the
   old contract working while the major flag is off, and regenerate `public-api/`
-  with `composer admin:generate-public-api`.
+  with `composer admin:generate-public-api`. Component members have kinds of
+  their own: `NewRequiredParameter` and `ParameterDefaultValueChange` (with
+  `parameter`) on a method, `PropBecomesRequired` and `PropDefaultValueChange`
+  (with the new `default`) on a prop, `BecomesPrivate` on any member, and
+  `ReturnTypeNarrowing` / `ReturnTypeWidening` (with the new `type`) on a
+  method or computed property. The break check does not validate the keys yet,
+  so a marker that names a parameter the method does not have only shows up as
+  `bc_change_added`; check the name yourself.
 
 ## Overriding a core component
 
