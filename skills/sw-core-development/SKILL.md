@@ -2,11 +2,11 @@
 name: sw-core-development
 description: >-
   Rules for changing shopware/shopware core that only core review knows. Load
-  before any edit on core trunk (src/Core, src/Storefront, src/Administration,
-  src/Elasticsearch): migrations, Store API routes, public APIs, deprecations,
-  feature flags, PHPStan baseline, or RELEASE_INFO. Do NOT use for plugins
-  (sw-plugin-development), apps (sw-app-development), or generic PHP
-  (sw-php-foundation).
+  before editing or reviewing core trunk (src/Core, src/Storefront,
+  src/Administration, src/Elasticsearch): migrations, Store API routes, public
+  APIs, deprecations, feature flags, PHPStan baseline, RELEASE_INFO, or
+  UPGRADE. Do NOT use for plugins (sw-plugin-development), apps
+  (sw-app-development), or generic PHP (sw-php-foundation).
 license: MIT
 metadata:
   contexts: core
@@ -57,11 +57,12 @@ Read only the reference that matches the task or the files it changes:
    public and check.
 2. **CORE-003** **Never ship a developer-facing change without a release note.** New
    features, extension points, new guidelines, and deprecations need a
-   `RELEASE_INFO-6.x.md` entry; breaking changes need an `UPGRADE-6.x.md` entry.
-   `UPGRADE` is for what an extension must change during the upgrade, so a
-   deprecation of public API that goes away in the major gets its
-   `## Removal of …` entry (before/after) in the same PR as the
-   `RELEASE_INFO` entry.
+   `RELEASE_INFO-6.<current>.md` entry; breaking changes need an
+   `UPGRADE-6.<next>.md` entry. `UPGRADE` is for what an extension must change
+   during the next major upgrade, so a deprecation of public API that goes away
+   in the next major gets its `## Removal of …` entry (past tense,
+   before/after) in the next major's `UPGRADE` file (e.g. `UPGRADE-6.8.md`) in
+   the same PR as the `RELEASE_INFO` entry (e.g. `RELEASE_INFO-6.7.md`).
    (You do NOT hand-write per-change changelog files anymore — the raw changelog
    is generated from PR titles. Internal refactors and small bug fixes need no
    entry.)
@@ -83,8 +84,9 @@ Read only the reference that matches the task or the files it changes:
   See the reference for `Feature::silent()`, DI service tags, and dual paths.
 - **Release notes where they matter.** Add a `RELEASE_INFO-6.x.md` entry for
   developer-facing changes (features, extension points, new best practices,
-  deprecations) and an `UPGRADE-6.x.md` entry for breaking changes. Non-critical
-  bug fixes and internal refactors need nothing. Add an ADR for architectural
+  deprecations) and an `UPGRADE-6.x.md` entry (in past tense) for breaking
+  changes and public API deprecations in the same PR. Non-critical bug fixes
+  and internal refactors need nothing. Add an ADR for architectural
   decisions.
 - **CORE-005** **Conventional commits**, scoped (e.g. `feat(Checkout): ...`,
   `fix(Administration): ...`).
@@ -105,7 +107,7 @@ Read only the reference that matches the task or the files it changes:
 - [ ] `sw-php-foundation` baseline satisfied (strict types, enums/DTOs, PER-CS).
 - [ ] No public-API break without a completed deprecation cycle; `@internal` respected.
 - [ ] Planned breaks use `BCChange` attributes; removals/replacements use `@deprecated tag:` + `Feature::triggerDeprecationOrThrow()`; core BC callers use `Feature::silent()` when required.
-- [ ] Developer-facing change documented in `RELEASE_INFO-6.x.md`; breaking change in `UPGRADE-6.x.md`; ADR added if the decision is architectural. (Internal refactor / small bug fix: nothing needed.)
+- [ ] Developer-facing change documented in `RELEASE_INFO-6.x.md`; breaking change or public API deprecation in `UPGRADE-6.x.md` (past tense, same PR); ADR added if the decision is architectural. (Internal refactor / small bug fix: nothing needed.)
 - [ ] PHPStan passes with no new baseline entries; if the level changed, the baseline was regenerated and committed.
 - [ ] Unit/integration tests added and green; ECS clean; conventional commit message.
 - [ ] Services registered in owning bundle; no cross-bundle boundary violations; listeners/controllers follow platform-architecture reference.

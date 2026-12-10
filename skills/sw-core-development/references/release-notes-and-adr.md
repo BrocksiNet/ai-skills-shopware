@@ -204,6 +204,6 @@ have been added for custom flag implementations.
 ## Done
 
 - [ ] Developer-facing change in `RELEASE_INFO-6.x.md` (Upcoming).
-- [ ] Breaking change in `UPGRADE-6.x.md` with migration steps.
+- [ ] Breaking change or public API deprecation in `UPGRADE-6.x.md` (past tense, same PR) with migration steps.
 - [ ] Internal-only refactor / minor fix: no entry, but a clear PR title.
 - [ ] ADR added if the decision is architectural.

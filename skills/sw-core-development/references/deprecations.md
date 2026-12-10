@@ -143,8 +143,10 @@ guide for the full matrix.
       A deprecation adds its entry in the same PR, next to the `RELEASE_INFO`
       one, in the past tense; see
       [release-notes-and-adr.md](release-notes-and-adr.md#deprecations-across-the-lifecycle).
-- [ ] Tests cover the current path, the incompatible legacy use (when signaled),
-      and the new path.
+- [ ] Legacy tests stay guarded with `#[DisabledFeatures(['v6.8.0.0'])]` (or
+      `Feature::skipTestIfActive()` in integration tests) and the replacement
+      has test coverage; do not add a test that only asserts the deprecation
+      trigger fires (`CORE-024`).
 
 ## What counts as breaking
 
