@@ -1,29 +1,33 @@
 diff --git a/RELEASE_INFO-6.7.md b/RELEASE_INFO-6.7.md
 --- a/RELEASE_INFO-6.7.md
 +++ b/RELEASE_INFO-6.7.md
-@@ -5,3 +5,7 @@
- ### Administration
+@@ -5,3 +5,9 @@
+ ### Technical name in payment method tooltip
  
  The order detail page now shows the technical name of the payment method in its tooltip.
 +
-+### Core
++## Core
++
++### Deprecation of `ProductNumberFormatter`
 +
 +`Shopware\Core\Content\Product\Util\ProductNumberFormatter` is deprecated and will be removed in 6.8.0.0. Core already normalizes product numbers with `Shopware\Core\Content\Product\ProductNumber\ProductNumberNormalizer` and no longer calls the formatter. Call `ProductNumberNormalizer::normalize()` instead; it takes the same argument and returns the same result.
 diff --git a/UPGRADE-6.8.md b/UPGRADE-6.8.md
 --- a/UPGRADE-6.8.md
 +++ b/UPGRADE-6.8.md
-@@ -1,5 +1,17 @@
+@@ -1,5 +1,19 @@
  # 6.8.0.0
  
 +## Removal of `ProductNumberFormatter`
 +
-+`\Shopware\Core\Content\Product\Util\ProductNumberFormatter` was removed. Use `ProductNumberNormalizer::normalize()`, which returns the same result:
++`\Shopware\Core\Content\Product\Util\ProductNumberFormatter` was removed. Use `\Shopware\Core\Content\Product\ProductNumber\ProductNumberNormalizer::normalize()`, which returns the same result:
 +
 +```php
 +// Before
++use Shopware\Core\Content\Product\Util\ProductNumberFormatter;
 +$number = ProductNumberFormatter::normalize($input);
 +
 +// After
++use Shopware\Core\Content\Product\ProductNumber\ProductNumberNormalizer;
 +$number = ProductNumberNormalizer::normalize($input);
 +```
 +
