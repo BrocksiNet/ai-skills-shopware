@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-040",
+      "severity": "major",
+      "file": "tests/integration/Service/LoyaltyTierCacheResetTest.php",
+      "line": 23,
+      "summary": "Calling services_resetter resets the shared kernel; boot a separate kernel for this test.",
+      "fix": "Create a kernel of its own."
+    }
+  ]
+}
+```

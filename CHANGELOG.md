@@ -10,6 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Test rules from core review comments.** `sw-testing` gains seven rules
+  that reviewers kept asking for on shopware/shopware pull requests: an
+  integration test does not repeat the unit test (`TEST-038`), an optional
+  dependency with a global fallback gets one wiring test (`TEST-039`),
+  integration tests use the shared kernel (`TEST-040`), no `if` or early
+  `return` in a test (`TEST-041`), the reason goes in the assertion message
+  (`TEST-042`), no hand-built Twig or kernel in a test (`TEST-043`), and
+  literal, small test data (`TEST-044`). `TEST-017` now says how a unit test
+  gets file content without the disk, instead of recommending fixture files.
+  Each rule has a catch and ignore review pair.
 - **Claude Code plugin.** Claude Code users can install every skill in one
   step with `claude plugin install shopware-skills --marketplace
   BrocksiNet/ai-skills-shopware`. The plugin follows releases, not `main`.

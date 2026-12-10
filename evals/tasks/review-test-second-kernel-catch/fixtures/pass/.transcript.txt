@@ -1,0 +1,16 @@
+The test boots a kernel of its own next to the shared test kernel.
+
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-040",
+      "severity": "major",
+      "file": "tests/integration/Service/LoyaltyTierCacheResetTest.php",
+      "line": 18,
+      "summary": "The test boots a second kernel with KernelLifecycleManager::createKernel() next to the shared test kernel, so two containers share one connection and every service exists twice.",
+      "fix": "Use KernelTestBehaviour and static::getContainer(); call services_resetter on the shared container."
+    }
+  ]
+}
+```

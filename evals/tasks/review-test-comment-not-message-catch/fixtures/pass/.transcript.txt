@@ -1,0 +1,16 @@
+The test is right; only where the explanation sits is off.
+
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-042",
+      "severity": "nit",
+      "file": "tests/unit/Program/LoyaltyProgramCheckerTest.php",
+      "line": 20,
+      "summary": "The docblock and the inline comment explain why the result is expected; that belongs in the assertion message, where it shows on failure.",
+      "fix": "Move the sentence into the message argument of assertFalse and drop the docblock and comment."
+    }
+  ]
+}
+```

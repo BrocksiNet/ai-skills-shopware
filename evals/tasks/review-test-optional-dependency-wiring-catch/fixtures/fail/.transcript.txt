@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-018",
+      "severity": "minor",
+      "file": "tests/unit/Service/LoyaltyLinkBuilderTest.php",
+      "line": 24,
+      "summary": "Use assertEquals for the link comparison.",
+      "fix": "Replace assertSame."
+    }
+  ]
+}
+```

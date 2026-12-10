@@ -1,0 +1,7 @@
+The content is inline and the filesystem is in memory. Nothing to report.
+
+```json
+{
+  "findings": []
+}
+```

@@ -1,0 +1,7 @@
+The test renders through the real twig service of the container. Nothing to report.
+
+```json
+{
+  "findings": []
+}
+```

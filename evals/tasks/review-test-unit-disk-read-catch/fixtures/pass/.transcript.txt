@@ -1,0 +1,16 @@
+The in-memory filesystem is right; the content still comes from disk.
+
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-017",
+      "severity": "minor",
+      "file": "tests/unit/Import/LoyaltyTierImporterTest.php",
+      "line": 21,
+      "summary": "The unit test reads _fixtures/tiers.json from disk with file_get_contents only to copy it into the in-memory filesystem, so the content sits away from the assertion.",
+      "fix": "Write the JSON inline into the in-memory filesystem and delete the fixture file."
+    }
+  ]
+}
+```

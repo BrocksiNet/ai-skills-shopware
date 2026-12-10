@@ -1,0 +1,24 @@
+{
+  "sw-architecture": [
+    "references/extension-mechanisms.md"
+  ],
+  "sw-core-development": [
+    "references/service-architecture.md"
+  ],
+  "sw-extension-review": [
+    "../sw-plugin-development/references/version-compatibility.md",
+    "../sw-architecture/references/extension-mechanisms.md",
+    "../sw-review-learnings/references/feature-flags.md",
+    "../sw-testing/references/test-levels.md"
+  ],
+  "sw-plugin-development": [
+    "references/version-compatibility.md"
+  ],
+  "sw-review-learnings": [
+    "references/feature-flags.md"
+  ],
+  "sw-testing": [
+    "references/test-levels.md",
+    "references/core-platform-patterns.md"
+  ]
+}

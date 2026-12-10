@@ -435,12 +435,11 @@
     {
       "id": "TEST-017",
       "skill": "sw-testing",
-      "file": "skills/sw-testing/SKILL.md",
-      "title": "No real I/O in unit tests without a documented exception",
+      "file": "skills/sw-testing/references/test-assertions-and-shape.md",
+      "title": "A unit test does not read or write the disk",
       "status": "active",
       "since": "2026-10-20",
-      "eval": null,
-      "eval_reason": "Documented only; no eval yet.",
+      "eval": "review-test-unit-disk-read-catch",
       "core_guide_ids": [],
       "audience": [
         "core",
@@ -791,6 +790,111 @@
           }
         ]
       }
+    },
+    {
+      "id": "TEST-038",
+      "skill": "sw-testing",
+      "file": "skills/sw-testing/references/test-levels.md",
+      "title": "An integration test does not repeat a unit test",
+      "status": "active",
+      "since": "2026-12-10",
+      "eval": "review-test-integration-duplicates-unit-catch",
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin"
+      ],
+      "defer_on_trunk": false
+    },
+    {
+      "id": "TEST-039",
+      "skill": "sw-testing",
+      "file": "skills/sw-testing/references/test-levels.md",
+      "title": "An optional dependency with a global fallback needs one wiring test",
+      "status": "active",
+      "since": "2026-12-10",
+      "eval": "review-test-optional-dependency-wiring-catch",
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin"
+      ],
+      "defer_on_trunk": false
+    },
+    {
+      "id": "TEST-040",
+      "skill": "sw-testing",
+      "file": "skills/sw-testing/references/test-levels.md",
+      "title": "Integration tests use the shared test kernel, never a second one",
+      "status": "active",
+      "since": "2026-12-10",
+      "eval": "review-test-second-kernel-catch",
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin"
+      ],
+      "defer_on_trunk": false
+    },
+    {
+      "id": "TEST-041",
+      "skill": "sw-testing",
+      "file": "skills/sw-testing/references/test-assertions-and-shape.md",
+      "title": "No branching in a test",
+      "status": "active",
+      "since": "2026-12-10",
+      "eval": "review-test-branching-catch",
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin"
+      ],
+      "defer_on_trunk": false
+    },
+    {
+      "id": "TEST-042",
+      "skill": "sw-testing",
+      "file": "skills/sw-testing/references/test-assertions-and-shape.md",
+      "title": "Explain in the assertion message, not in a comment",
+      "status": "active",
+      "since": "2026-12-10",
+      "eval": "review-test-comment-not-message-catch",
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin"
+      ],
+      "defer_on_trunk": false
+    },
+    {
+      "id": "TEST-043",
+      "skill": "sw-testing",
+      "file": "skills/sw-testing/references/test-levels.md",
+      "title": "Do not rebuild the framework in a test",
+      "status": "active",
+      "since": "2026-12-10",
+      "eval": "review-test-rebuilt-runtime-catch",
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin"
+      ],
+      "defer_on_trunk": false
+    },
+    {
+      "id": "TEST-044",
+      "skill": "sw-testing",
+      "file": "skills/sw-testing/references/test-assertions-and-shape.md",
+      "title": "Test data as literals, as small as the case",
+      "status": "active",
+      "since": "2026-12-10",
+      "eval": "review-test-generated-data-catch",
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin"
+      ],
+      "defer_on_trunk": false
     },
     {
       "id": "PLG-001",

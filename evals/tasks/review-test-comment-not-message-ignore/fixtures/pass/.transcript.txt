@@ -1,0 +1,7 @@
+The explanation is the assertion message. Nothing to report.
+
+```json
+{
+  "findings": []
+}
+```

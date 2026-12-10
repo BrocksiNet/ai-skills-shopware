@@ -1,0 +1,16 @@
+The provider mixes the no-tier case with the tier cases.
+
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-041",
+      "severity": "minor",
+      "file": "tests/unit/LoyaltyTierResolverTest.php",
+      "line": 23,
+      "summary": "The test branches with if ($expectedName === null) and returns early, so the provider mixes two kinds of cases in one test.",
+      "fix": "Split the no-tier case into its own test and keep the provider for the tier cases only."
+    }
+  ]
+}
+```

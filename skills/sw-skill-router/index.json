@@ -2066,7 +2066,7 @@
         },
         {
           "reference": "sw-testing/references/test-assertions-and-shape.md",
-          "when": "A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, or adds/edits data providers.",
+          "when": "A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, branches, reads files, or adds/edits data providers.",
           "anchors_any": [
             "(::|->)(assertEquals|markTest(Skipped|Incomplete))\\(",
             "EventHookDispatcher|CollectingEventDispatcher|event_dispatcher",
@@ -2074,7 +2074,12 @@
             "->transactional\\(",
             "if\\s*\\(\\$\\w+\\s*!==\\s*null\\)",
             "#\\[DataProvider\\(",
-            "^\\s*yield\\s+(['\"]).*\\1\\s*=>"
+            "^\\s*yield\\s+(['\"]).*\\1\\s*=>",
+            "^\\s*(if|switch)\\s*\\(.*\\$\\w+.*\\)\\s*\\{?\\s*$",
+            "file_get_contents\\(__DIR__",
+            "InMemoryFilesystemAdapter|new Filesystem\\(\\)",
+            "range\\(\\d+,\\s*\\d{2,}\\)|str_repeat\\(",
+            "#\\[TestDox\\("
           ],
           "exclude_paths": [
             "src/**",
@@ -2085,6 +2090,10 @@
             {
               "id": "TEST-016",
               "title": "Observe events through a hook or an owned dispatcher; assert afterwards"
+            },
+            {
+              "id": "TEST-017",
+              "title": "A unit test does not read or write the disk"
             },
             {
               "id": "TEST-018",
@@ -2117,6 +2126,18 @@
             {
               "id": "TEST-036",
               "title": "Keep an existing test expectation unless the PR announces the behavior change"
+            },
+            {
+              "id": "TEST-041",
+              "title": "No branching in a test"
+            },
+            {
+              "id": "TEST-042",
+              "title": "Explain in the assertion message, not in a comment"
+            },
+            {
+              "id": "TEST-044",
+              "title": "Test data as literals, as small as the case"
             }
           ]
         },
@@ -2162,6 +2183,38 @@
             {
               "id": "TEST-023",
               "title": "Integration tests use only the traits the scenario needs"
+            }
+          ]
+        },
+        {
+          "reference": "sw-testing/references/test-levels.md",
+          "when": "A change adds or moves an integration, devops or template test, boots a kernel in a test, or makes a constructor argument optional with a global fallback.",
+          "paths_any": [
+            "**/tests/integration/**/*Test.php",
+            "tests/devops/**"
+          ],
+          "anchors_any": [
+            "__construct\\([^)]*\\?\\w+ \\$\\w+ = null|^\\s*(private |protected |public )?(readonly )?\\?\\w+ \\$\\w+ = null,?$",
+            "new \\\\?\\w*Kernel\\(|KernelFactory::create\\(|KernelLifecycleManager::createKernel\\(",
+            "services_resetter",
+            "new \\\\?(Twig\\\\)?Environment\\(|new \\\\?TemplateFinder\\(|BundleHierarchyBuilder"
+          ],
+          "rules": [
+            {
+              "id": "TEST-038",
+              "title": "An integration test does not repeat a unit test"
+            },
+            {
+              "id": "TEST-039",
+              "title": "An optional dependency with a global fallback needs one wiring test"
+            },
+            {
+              "id": "TEST-040",
+              "title": "Integration tests use the shared test kernel, never a second one"
+            },
+            {
+              "id": "TEST-043",
+              "title": "Do not rebuild the framework in a test"
             }
           ]
         },
@@ -3426,7 +3479,7 @@
         },
         {
           "reference": "sw-testing/references/test-assertions-and-shape.md",
-          "when": "A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, or adds/edits data providers.",
+          "when": "A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, branches, reads files, or adds/edits data providers.",
           "anchors_any": [
             "(::|->)(assertEquals|markTest(Skipped|Incomplete))\\(",
             "EventHookDispatcher|CollectingEventDispatcher|event_dispatcher",
@@ -3434,7 +3487,12 @@
             "->transactional\\(",
             "if\\s*\\(\\$\\w+\\s*!==\\s*null\\)",
             "#\\[DataProvider\\(",
-            "^\\s*yield\\s+(['\"]).*\\1\\s*=>"
+            "^\\s*yield\\s+(['\"]).*\\1\\s*=>",
+            "^\\s*(if|switch)\\s*\\(.*\\$\\w+.*\\)\\s*\\{?\\s*$",
+            "file_get_contents\\(__DIR__",
+            "InMemoryFilesystemAdapter|new Filesystem\\(\\)",
+            "range\\(\\d+,\\s*\\d{2,}\\)|str_repeat\\(",
+            "#\\[TestDox\\("
           ],
           "exclude_paths": [
             "src/**",
@@ -3445,6 +3503,10 @@
             {
               "id": "TEST-016",
               "title": "Observe events through a hook or an owned dispatcher; assert afterwards"
+            },
+            {
+              "id": "TEST-017",
+              "title": "A unit test does not read or write the disk"
             },
             {
               "id": "TEST-018",
@@ -3477,6 +3539,18 @@
             {
               "id": "TEST-036",
               "title": "Keep an existing test expectation unless the PR announces the behavior change"
+            },
+            {
+              "id": "TEST-041",
+              "title": "No branching in a test"
+            },
+            {
+              "id": "TEST-042",
+              "title": "Explain in the assertion message, not in a comment"
+            },
+            {
+              "id": "TEST-044",
+              "title": "Test data as literals, as small as the case"
             }
           ]
         },
@@ -3522,6 +3596,38 @@
             {
               "id": "TEST-023",
               "title": "Integration tests use only the traits the scenario needs"
+            }
+          ]
+        },
+        {
+          "reference": "sw-testing/references/test-levels.md",
+          "when": "A change adds or moves an integration, devops or template test, boots a kernel in a test, or makes a constructor argument optional with a global fallback.",
+          "paths_any": [
+            "**/tests/integration/**/*Test.php",
+            "tests/devops/**"
+          ],
+          "anchors_any": [
+            "__construct\\([^)]*\\?\\w+ \\$\\w+ = null|^\\s*(private |protected |public )?(readonly )?\\?\\w+ \\$\\w+ = null,?$",
+            "new \\\\?\\w*Kernel\\(|KernelFactory::create\\(|KernelLifecycleManager::createKernel\\(",
+            "services_resetter",
+            "new \\\\?(Twig\\\\)?Environment\\(|new \\\\?TemplateFinder\\(|BundleHierarchyBuilder"
+          ],
+          "rules": [
+            {
+              "id": "TEST-038",
+              "title": "An integration test does not repeat a unit test"
+            },
+            {
+              "id": "TEST-039",
+              "title": "An optional dependency with a global fallback needs one wiring test"
+            },
+            {
+              "id": "TEST-040",
+              "title": "Integration tests use the shared test kernel, never a second one"
+            },
+            {
+              "id": "TEST-043",
+              "title": "Do not rebuild the framework in a test"
             }
           ]
         },

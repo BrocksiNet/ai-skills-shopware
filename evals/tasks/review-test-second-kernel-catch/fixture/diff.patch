@@ -1,0 +1,41 @@
+diff --git a/tests/integration/Service/LoyaltyTierCacheResetTest.php b/tests/integration/Service/LoyaltyTierCacheResetTest.php
+new file mode 100644
+index 0000000..6a9b146
+--- /dev/null
++++ b/tests/integration/Service/LoyaltyTierCacheResetTest.php
+@@ -0,0 +1,35 @@
++<?php declare(strict_types=1);
++
++namespace Swag\Loyalty\Tests\Integration\Service;
++
++use PHPUnit\Framework\TestCase;
++use Shopware\Core\Framework\Test\TestCaseBase\KernelLifecycleManager;
++use Swag\Loyalty\Service\LoyaltyTierCache;
++
++/**
++ * Drives the real services_resetter, so it fails unless the kernel.reset tag is wired.
++ *
++ * @internal
++ */
++class LoyaltyTierCacheResetTest extends TestCase
++{
++    public function testServicesResetterClearsTheCachedTiers(): void
++    {
++        $kernel = KernelLifecycleManager::createKernel();
++        $kernel->boot();
++
++        try {
++            $container = $kernel->getContainer()->get('test.service_container');
++            $cache = $container->get(LoyaltyTierCache::class);
++
++            $cache->remember('customer-1', 'gold');
++            static::assertSame('gold', $cache->get('customer-1'));
++
++            $container->get('services_resetter')->reset();
++
++            static::assertNull($cache->get('customer-1'));
++        } finally {
++            $kernel->shutdown();
++        }
++    }
++}

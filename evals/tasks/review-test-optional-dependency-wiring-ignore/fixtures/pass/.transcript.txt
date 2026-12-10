@@ -1,0 +1,7 @@
+The argument is required, so the container fails to build when services.xml forgets it. Nothing to report.
+
+```json
+{
+  "findings": []
+}
+```

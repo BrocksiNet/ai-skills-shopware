@@ -1,0 +1,30 @@
+diff --git a/tests/unit/LoyaltyPointsSummaryTest.php b/tests/unit/LoyaltyPointsSummaryTest.php
+new file mode 100644
+index 0000000..f81bc30
+--- /dev/null
++++ b/tests/unit/LoyaltyPointsSummaryTest.php
+@@ -0,0 +1,24 @@
++<?php declare(strict_types=1);
++
++namespace Swag\Loyalty\Tests\Unit;
++
++use PHPUnit\Framework\Attributes\CoversClass;
++use PHPUnit\Framework\TestCase;
++use Swag\Loyalty\LoyaltyPointsSummary;
++
++/**
++ * @internal
++ */
++#[CoversClass(LoyaltyPointsSummary::class)]
++class LoyaltyPointsSummaryTest extends TestCase
++{
++    public function testSumsThePointsOfAllBookings(): void
++    {
++        $bookings = array_map(
++            static fn (int $id): array => ['id' => \sprintf('booking-%04d-%s', $id, str_repeat('x', 100)), 'points' => $id],
++            range(0, 999),
++        );
++
++        static::assertSame(499500, (new LoyaltyPointsSummary())->total($bookings));
++    }
++}

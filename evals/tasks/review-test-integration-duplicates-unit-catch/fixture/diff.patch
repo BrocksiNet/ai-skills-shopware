@@ -1,0 +1,61 @@
+diff --git a/tests/integration/LoyaltyBalanceProviderTest.php b/tests/integration/LoyaltyBalanceProviderTest.php
+new file mode 100644
+index 0000000..2ee9aac
+--- /dev/null
++++ b/tests/integration/LoyaltyBalanceProviderTest.php
+@@ -0,0 +1,55 @@
++<?php declare(strict_types=1);
++
++namespace Swag\Loyalty\Tests\Integration;
++
++use PHPUnit\Framework\TestCase;
++use Shopware\Core\Framework\Context;
++use Shopware\Core\Framework\Test\TestCaseBase\DatabaseTransactionBehaviour;
++use Shopware\Core\Framework\Test\TestCaseBase\KernelTestBehaviour;
++use Shopware\Core\Framework\Uuid\Uuid;
++use Shopware\Core\System\SystemConfig\SystemConfigService;
++use Shopware\Core\Test\TestDefaults;
++use Swag\Loyalty\LoyaltyBalanceProvider;
++use Swag\Loyalty\LoyaltyException;
++use Swag\Loyalty\LoyaltyLedger;
++
++/**
++ * @internal
++ */
++class LoyaltyBalanceProviderTest extends TestCase
++{
++    use DatabaseTransactionBehaviour;
++    use KernelTestBehaviour;
++
++    public function testReturnsTheBalanceBookedInTheLedger(): void
++    {
++        $context = Context::createDefaultContext();
++        $customerId = Uuid::randomHex();
++        static::getContainer()->get(SystemConfigService::class)->set('SwagLoyalty.config.enabled', true, TestDefaults::SALES_CHANNEL);
++        static::getContainer()->get(LoyaltyLedger::class)->book($customerId, 200, $context);
++        static::getContainer()->get(LoyaltyLedger::class)->book($customerId, 50, $context);
++
++        $balance = static::getContainer()->get(LoyaltyBalanceProvider::class)
++            ->balance($customerId, TestDefaults::SALES_CHANNEL, $context);
++
++        static::assertSame(250, $balance);
++    }
++
++    public function testRejectsAnInvalidCustomerId(): void
++    {
++        $this->expectExceptionObject(LoyaltyException::invalidCustomerId('not-a-uuid'));
++
++        static::getContainer()->get(LoyaltyBalanceProvider::class)
++            ->balance('not-a-uuid', TestDefaults::SALES_CHANNEL, Context::createDefaultContext());
++    }
++
++    public function testIsNullWhenLoyaltyIsDisabled(): void
++    {
++        static::getContainer()->get(SystemConfigService::class)->set('SwagLoyalty.config.enabled', false, TestDefaults::SALES_CHANNEL);
++
++        $balance = static::getContainer()->get(LoyaltyBalanceProvider::class)
++            ->balance(Uuid::randomHex(), TestDefaults::SALES_CHANNEL, Context::createDefaultContext());
++
++        static::assertNull($balance);
++    }
++}

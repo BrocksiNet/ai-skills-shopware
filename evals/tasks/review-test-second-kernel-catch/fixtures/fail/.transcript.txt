@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-040",
+      "severity": "minor",
+      "file": "tests/integration/Service/LoyaltyTierCacheResetTest.php",
+      "line": 18,
+      "summary": "The test should use a data provider.",
+      "fix": "Add a provider."
+    }
+  ]
+}
+```

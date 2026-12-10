@@ -1,0 +1,7 @@
+Three literal bookings, the sum is easy to check. Nothing to report.
+
+```json
+{
+  "findings": []
+}
+```

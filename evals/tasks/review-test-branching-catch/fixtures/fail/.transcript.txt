@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-005",
+      "severity": "minor",
+      "file": "tests/unit/LoyaltyTierResolverTest.php",
+      "line": 37,
+      "summary": "The data provider should use named yield cases.",
+      "fix": "Use yield."
+    }
+  ]
+}
+```

@@ -1,0 +1,32 @@
+diff --git a/tests/integration/Resources/LoyaltyBadgeTemplateTest.php b/tests/integration/Resources/LoyaltyBadgeTemplateTest.php
+new file mode 100644
+index 0000000..4c7b7a3
+--- /dev/null
++++ b/tests/integration/Resources/LoyaltyBadgeTemplateTest.php
+@@ -0,0 +1,26 @@
++<?php declare(strict_types=1);
++
++namespace Swag\Loyalty\Tests\Integration\Resources;
++
++use PHPUnit\Framework\TestCase;
++use Shopware\Core\Framework\Test\TestCaseBase\KernelTestBehaviour;
++use Swag\Loyalty\LoyaltyTier;
++
++/**
++ * @internal
++ */
++class LoyaltyBadgeTemplateTest extends TestCase
++{
++    use KernelTestBehaviour;
++
++    public function testRendersTheTierNameAndDiscount(): void
++    {
++        $html = static::getContainer()->get('twig')->render(
++            '@SwagLoyalty/storefront/component/loyalty-badge.html.twig',
++            ['tier' => new LoyaltyTier('gold', 10)],
++        );
++
++        static::assertStringContainsString('swag-loyalty-badge--gold', $html);
++        static::assertStringContainsString('GOLD', $html);
++    }
++}

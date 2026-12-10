@@ -1,0 +1,48 @@
+diff --git a/tests/unit/Program/LoyaltyProgramCheckerTest.php b/tests/unit/Program/LoyaltyProgramCheckerTest.php
+new file mode 100644
+index 0000000..d2753e0
+--- /dev/null
++++ b/tests/unit/Program/LoyaltyProgramCheckerTest.php
+@@ -0,0 +1,42 @@
++<?php declare(strict_types=1);
++
++namespace Swag\Loyalty\Tests\Unit\Program;
++
++use PHPUnit\Framework\Attributes\CoversClass;
++use PHPUnit\Framework\TestCase;
++use Shopware\Core\Framework\Context;
++use Shopware\Core\Framework\Uuid\Uuid;
++use Shopware\Core\Test\Stub\DataAbstractionLayer\StaticEntityRepository;
++use Swag\Loyalty\Program\LoyaltyProgramChecker;
++use Swag\Loyalty\Program\LoyaltyProgramCollection;
++use Swag\Loyalty\Program\LoyaltyProgramEntity;
++
++/**
++ * @internal
++ */
++#[CoversClass(LoyaltyProgramChecker::class)]
++class LoyaltyProgramCheckerTest extends TestCase
++{
++    /**
++     * Without a program id the checker must not search: the empty static repository throws on a
++     * search it has no result for, so this test fails if a query runs.
++     */
++    public function testIsNotActiveWithoutAProgramId(): void
++    {
++        $checker = new LoyaltyProgramChecker(StaticEntityRepository::of(LoyaltyProgramCollection::class));
++
++        // no program id, so no query may run
++        static::assertFalse($checker->isActive(null, Context::createDefaultContext()));
++    }
++
++    public function testIsActiveWhenTheProgramIsActive(): void
++    {
++        $program = new LoyaltyProgramEntity();
++        $program->setId(Uuid::randomHex());
++        $program->setActive(true);
++
++        $checker = new LoyaltyProgramChecker(new StaticEntityRepository([new LoyaltyProgramCollection([$program])]));
++
++        static::assertTrue($checker->isActive($program->getId(), Context::createDefaultContext()));
++    }
++}

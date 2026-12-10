@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-011",
+      "severity": "minor",
+      "file": "tests/unit/Resources/LoyaltyBadgeTemplateTest.php",
+      "line": 13,
+      "summary": "The test needs a CoversClass attribute.",
+      "fix": "Add #[CoversClass(LoyaltyTier::class)]."
+    }
+  ]
+}
+```

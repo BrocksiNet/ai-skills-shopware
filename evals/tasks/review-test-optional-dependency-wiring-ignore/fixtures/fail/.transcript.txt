@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-039",
+      "severity": "minor",
+      "file": "src/Service/LoyaltyLinkBuilder.php",
+      "line": 13,
+      "summary": "No integration test proves that the container passes request_stack to LoyaltyLinkBuilder.",
+      "fix": "Add a wiring test."
+    }
+  ]
+}
+```

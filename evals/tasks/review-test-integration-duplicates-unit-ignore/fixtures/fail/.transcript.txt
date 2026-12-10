@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-038",
+      "severity": "minor",
+      "file": "tests/integration/LoyaltyBalanceProviderTest.php",
+      "line": 26,
+      "summary": "This integration test repeats the unit test of the same class.",
+      "fix": "Remove the duplicate test."
+    }
+  ]
+}
+```

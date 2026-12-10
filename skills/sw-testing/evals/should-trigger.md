@@ -22,3 +22,6 @@
 - This integration test only asserts inside if ($event !== null). Can it ever fail?
 - This PR changes the route and flips assertArrayHasKey to assertArrayNotHasKey in the old test. Is that fine?
 - My unit test changes an env var and the static cache leaks into the next test. Should I add #[RunInSeparateProcess]?
+- Add an integration test for LoyaltyBalanceProvider next to its existing unit test in my plugin.
+- My PHPUnit data provider test has an if on the expected value; how should I restructure it?
+- The unit test for my importer reads a JSON fixture file from disk; how should it get the content instead?
