@@ -37,7 +37,7 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-research-and-escalation \
   --skill sw-review-learnings \
   --skill sw-change-impact \
-  -a claude-code -a codex -a cursor
+  -a claude-code -a codex -a cursor -a antigravity
 ```
 
 The tool is the `-a` target. Repeat it for each tool you use:
@@ -48,6 +48,7 @@ The tool is the `-a` target. Repeat it for each tool you use:
 | Cursor | `-a cursor` |
 | Codex | `-a codex` |
 | OpenCode | `-a opencode` |
+| Antigravity | `-a antigravity` (`agy`, the CLI: `-a antigravity-cli`) |
 
 Sets can be combined. The surface skills for core, plugin and app are not
 exclusive at install time: their descriptions key on the files you edit, so in
@@ -126,6 +127,11 @@ tool reads its own folders:
 | Cursor | `.cursor/skills/`, `.agents/skills/`, `~/.cursor/skills/`, `~/.agents/skills/`, plus legacy `.claude/skills/` and `.codex/skills/` |
 | Codex | `.codex/skills/`, `~/.codex/skills/` |
 | OpenCode | `.opencode/skills/`, `~/.config/opencode/skills/`, plus the shared `.agents/skills/` and `.claude/skills/` |
+| Antigravity | `.agents/skills/`, `~/.gemini/config/skills/` |
+
+Antigravity is not in the tool picker of `skills.sh`, so name it with
+`-a antigravity`. A global install (`-g`) for it goes to
+`~/.gemini/config/skills/`, not `~/.agents/skills/`.
 
 `skills.sh` writes into the right folder for each `-a` target. By default it
 symlinks, so one `npx skills update` reaches every tool. Use `--copy` for real

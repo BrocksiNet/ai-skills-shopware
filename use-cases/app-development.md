@@ -21,7 +21,7 @@ DI container and no DAL in the shop process.
 ## Install (one-liner)
 
 ```bash
-# Cursor (use -a claude-code, -a codex or -a opencode for the other tools)
+# Cursor (use -a claude-code, -a codex, -a opencode or -a antigravity for the other tools)
 npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-skill-router \
   --skill sw-help \
@@ -31,7 +31,7 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-research-and-escalation \
   --skill sw-review-learnings \
   --skill sw-change-impact \
-  -a claude-code -a codex -a cursor
+  -a claude-code -a codex -a cursor -a antigravity
 ```
 
 Install at **project level** (the default) so the version pin stays per-project

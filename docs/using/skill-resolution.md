@@ -25,7 +25,7 @@ Does the workspace contain shopware/shopware/.agents/skills/ ?
 
 ## Install profiles
 
-Symlink/install into **`.agents/skills/`** (Codex, Cursor) and **`.claude/skills/`**
+Symlink/install into **`.agents/skills/`** (Codex, Cursor, Antigravity) and **`.claude/skills/`**
 (Claude Code). Authoritative source remains `ai-skills-shopware/skills/`.
 
 ### `full` — plugins, apps, SW 6.5/6.6, non-trunk core
@@ -44,7 +44,7 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-research-and-escalation \
   --skill sw-review-learnings \
   --skill sw-change-impact \
-  -a claude-code -a codex -a cursor
+  -a claude-code -a codex -a cursor -a antigravity
 ```
 
 Add `sw-app-development`, `sw-core-development`, workflow skills per
@@ -67,7 +67,7 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-pr-respond \
   --skill sw-local-dev \
   --skill sw-storefront \
-  -a claude-code -a codex -a cursor
+  -a claude-code -a codex -a cursor -a antigravity
 ```
 
 Core trunk ships its own `shopware-admin-js`. Ours is `sw-admin-js`, so both
@@ -90,7 +90,7 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-research-and-escalation \
   --skill sw-review-learnings \
   --skill sw-change-impact \
-  -a claude-code -a codex -a cursor
+  -a claude-code -a codex -a cursor -a antigravity
 ```
 
 ## Core skill → our owner (defer when present)

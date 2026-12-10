@@ -33,7 +33,7 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-research-and-escalation \
   --skill sw-review-learnings \
   --skill sw-change-impact \
-  -a cursor    # or -a claude-code / -a codex / -a opencode
+  -a cursor    # or -a claude-code / -a codex / -a opencode / -a antigravity
 ```
 
 See the canonical one-liners in [`use-cases/`](../../use-cases/):
