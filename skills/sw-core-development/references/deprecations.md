@@ -108,7 +108,7 @@ public function oldHandle(Context $context): void
   are easy to remove with the deprecation; guard with the relevant major feature
   flag when needed. The trunk pattern is `#[DisabledFeatures(['v6.8.0.0'])]` on
   the existing test; when the whole class goes, its test file goes with it, so
-  it needs no split.
+  it needs no split. Trunk adds no test that only asserts the trigger fires.
 
 **CORE-025** Do **not** mark a DI service definition `<deprecated>` while Shopware core still
 references that service id anywhere. Internal references still fire container
@@ -135,13 +135,14 @@ guide for the full matrix.
 - [ ] Planned break uses a `BCChange` attribute, not `@deprecated reason:*`.
 - [ ] Real removal/replacement uses `@deprecated tag:` plus
       `Feature::triggerDeprecationOrThrow()` on executable paths.
+- [ ] Open the replacement the warning names: extensions must be able to call
+      it today, so not `@internal` or `@experimental` (`CORE-063`).
 - [ ] `RELEASE_INFO-6.x.md` describes the replacement (or the announced change)
       and who is affected.
 - [ ] `UPGRADE-6.x.md` describes what will break and the concrete migration steps.
-      A deprecation of public API that goes away in the major adds its entry in
-      the same PR, next to the `RELEASE_INFO` one. `UPGRADE-6.8.md` describes
-      6.8, so the entry says "`X` was removed" while the code still ships until
-      then; that tense is correct, not a mismatch with the diff.
+      A deprecation adds its entry in the same PR, next to the `RELEASE_INFO`
+      one, in the past tense; see
+      [release-notes-and-adr.md](release-notes-and-adr.md#deprecations-across-the-lifecycle).
 - [ ] Tests cover the current path, the incompatible legacy use (when signaled),
       and the new path.
 

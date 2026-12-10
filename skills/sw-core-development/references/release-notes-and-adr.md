@@ -116,14 +116,14 @@ changelog.
 - Plain paragraphs: what changed → who is affected → new extensibility points.
 - Code examples only when necessary for clarity.
 
-### Avoid duplication
-
-- Deprecations go only in UPGRADE, not RELEASE_INFO.
-
 ## Deprecations across the lifecycle
 
-When you introduce a deprecation (minor), document the alternative and timeline
-in RELEASE_INFO. When the break lands (major), document migration in UPGRADE.
+Document a deprecation in both files, in the PR that introduces it
+([trunk](https://github.com/shopware/shopware/blob/trunk/delivery-process/documenting-a-release.md#where-do-deprecations-go)):
+RELEASE_INFO names the alternative and the timeline, UPGRADE says what an
+extension changes. UPGRADE is read after the major is installed, so its entry
+is in the past tense ("`Foo::bar()` was removed. Use `Foo::baz()`.") while the
+code still ships until then; that is not a mismatch with the diff.
 
 ## ADRs
 
