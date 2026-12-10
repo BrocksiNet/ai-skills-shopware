@@ -1,4 +1,4 @@
-The argument is required, so the container fails to build when services.xml forgets it. Nothing to report.
+The integration test gets the builder from the container and shows it follows the request. Nothing to report.
 
 ```json
 {

@@ -1565,8 +1565,9 @@ export const PAIRS: Record<string, ReviewPair> = {
   // the stack by hand cover it. Needs a minor+ finding that names TEST-039 or
   // says nothing proves the container wiring (or that the argument should be
   // required).
-  // Ignore: The argument is required, so the container fails to build without
-  // it. Any minor+ finding is a false positive.
+  // Ignore: The same optional argument, plus an integration test that gets the
+  // builder from the container and shows it follows the pushed request. Any
+  // minor+ finding is a false positive.
   'test-optional-dependency-wiring': {
     rule: 'TEST-039',
     file: '**',
