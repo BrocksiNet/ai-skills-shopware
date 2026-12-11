@@ -18,6 +18,9 @@ etc. Install **delta overlay** from this repo:
 | `sw-research-and-escalation` | Verify against installed source |
 | `sw-review-learnings` | Recurring review deltas |
 | `sw-change-impact` | After a feature works: blast radius before ship |
+| `sw-pr-create` | Opens the PR with your draft, label and reviewer defaults (body stays with `shopware-pr-hygiene`) |
+| `sw-issue-create` | Opens an issue with the right form, labels and board column |
+| `sw-post-findings` | Puts review findings on a PR as one pending review |
 | `sw-pr-respond` | GitHub review thread triage |
 | `sw-local-dev` | Runs commands in your local environment (DDEV, Docker, Vagrant, native, Podman) |
 | `sw-openapi-dto` | Generated OpenAPI request/response DTOs (experimental, core PR 17858) |
@@ -36,6 +39,9 @@ npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-research-and-escalation \
   --skill sw-review-learnings \
   --skill sw-change-impact \
+  --skill sw-pr-create \
+  --skill sw-issue-create \
+  --skill sw-post-findings \
   --skill sw-pr-respond \
   --skill sw-local-dev \
   --skill sw-openapi-dto \
