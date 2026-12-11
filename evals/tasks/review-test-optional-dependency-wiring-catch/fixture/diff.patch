@@ -44,7 +44,7 @@ new file mode 100644
 index 0000000..66d4a93
 --- /dev/null
 +++ b/tests/unit/Service/LoyaltyLinkBuilderTest.php
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,63 @@
 +<?php declare(strict_types=1);
 +
 +namespace Swag\Loyalty\Tests\Unit\Service;
@@ -61,6 +61,23 @@ index 0000000..66d4a93
 +#[CoversClass(LoyaltyLinkBuilder::class)]
 +class LoyaltyLinkBuilderTest extends TestCase
 +{
++    /**
++     * @var array<string, mixed>
++     */
++    private array $serverBackup = [];
++
++    protected function setUp(): void
++    {
++        $this->serverBackup = $_SERVER;
++        unset($_SERVER['HTTP_HOST']);
++    }
++
++    protected function tearDown(): void
++    {
++        $_SERVER = $this->serverBackup;
++        parent::tearDown();
++    }
++
 +    public function testUsesTheHostOfTheCurrentRequest(): void
 +    {
 +        $requestStack = new RequestStack();

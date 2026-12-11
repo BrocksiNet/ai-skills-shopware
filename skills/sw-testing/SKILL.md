@@ -31,7 +31,7 @@ Read only the reference that matches the task or the files it changes:
 | Read | When | Or the change touches |
 | ---- | ---- | --------------------- |
 | [`exception-assertions.md`](references/exception-assertions.md) | A test asserts an exception. | `->expectException(Object\|Message\|Code)?(` |
-| [`test-assertions-and-shape.md`](references/test-assertions-and-shape.md) | A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, branches, reads files, or adds/edits data providers. | `assertEquals`, `EventHookDispatcher`, `#[DataProvider]`, `if (` in a test |
+| [`test-assertions-and-shape.md`](references/test-assertions-and-shape.md) | A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, branches, comments an assertion, generates bulk data, reads files, or adds/edits data providers. | `assertEquals`, `EventHookDispatcher`, `#[DataProvider]`, `if (` / `//` / `range(` in a test |
 | [`flags-stubs-and-reflection.md`](references/flags-stubs-and-reflection.md) | A test toggles feature flags, stubs DAL repositories, or uses reflection. | `#[DisabledFeatures]`, `Feature::skip*`, `Reflection*`, `EntityRepository` stub |
 | [`integration-repository.md`](references/integration-repository.md) | An integration test reads or writes through a repository. | `tests/integration/**/*Test.php`, `IntegrationTestBehaviour` |
 | [`test-levels.md`](references/test-levels.md) | A change adds or moves an integration, devops or template test, boots a kernel in a test, or makes a constructor argument optional with a global fallback. | `tests/integration/**`, `tests/devops/**`, `?RequestStack $x = null`, `new Kernel(` |

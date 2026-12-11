@@ -3,12 +3,13 @@ new file mode 100644
 index 0000000..63c50e9
 --- /dev/null
 +++ b/tests/unit/Program/LoyaltyProgramCheckerTest.php
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,58 @@
 +<?php declare(strict_types=1);
 +
 +namespace Swag\Loyalty\Tests\Unit\Program;
 +
 +use PHPUnit\Framework\Attributes\CoversClass;
++use PHPUnit\Framework\Attributes\DataProvider;
 +use PHPUnit\Framework\TestCase;
 +use Shopware\Core\Framework\Context;
 +use Shopware\Core\Framework\Uuid\Uuid;
@@ -33,14 +34,31 @@ index 0000000..63c50e9
 +        );
 +    }
 +
-+    public function testIsActiveWhenTheProgramIsActive(): void
++    #[DataProvider('programStatusProvider')]
++    public function testReturnsTheProgramActiveFlag(bool $active, bool $expected): void
 +    {
 +        $program = new LoyaltyProgramEntity();
 +        $program->setId(Uuid::randomHex());
-+        $program->setActive(true);
++        $program->setActive($active);
 +
 +        $checker = new LoyaltyProgramChecker(new StaticEntityRepository([new LoyaltyProgramCollection([$program])]));
 +
-+        static::assertTrue($checker->isActive($program->getId(), Context::createDefaultContext()));
++        static::assertSame($expected, $checker->isActive($program->getId(), Context::createDefaultContext()));
++    }
++
++    /**
++     * @return iterable<string, array{bool, bool}>
++     */
++    public static function programStatusProvider(): iterable
++    {
++        yield 'active program' => [true, true];
++        yield 'inactive program' => [false, false];
++    }
++
++    public function testIsNotActiveWhenTheProgramIsMissing(): void
++    {
++        $checker = new LoyaltyProgramChecker(new StaticEntityRepository([new LoyaltyProgramCollection()]));
++
++        static::assertFalse($checker->isActive(Uuid::randomHex(), Context::createDefaultContext()));
 +    }
 +}

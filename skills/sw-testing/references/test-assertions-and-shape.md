@@ -20,25 +20,27 @@ changing assertions.
   the test body or explicit helper parameters.
 - **Do not hide assertions** or feature-flag toggles behind abstractions when
   direct assertions are just as readable.
-- Prefer **one focused test per distinct exception or behavior** over a broad data
-  provider when each case has its own meaning.
+- Prefer **one focused test per distinct behavior** over a broad data provider
+  when cases need different setup or assertions; use a named-`yield` provider
+  when cases share the same assertion shape and differ only in input and
+  expected result.
 - **TEST-041** **No branching in a test.** A test method has no `if`,
   `switch`, `match` or early `return` on its input. When the tests behind a
   data provider branch on a provider value (`if ($era === Era::Legacy) {
   … return; }`), the cases do not belong together: split them into one test
-  or one provider per shape. The other way round, two tests that differ only
-  in their input and expected result (two exceptions, two values) become one
-  test with a named-`yield` provider, `expectExceptionObject()` for the
-  exception case. Global state the test changes is restored in
-  `tearDown()`, not with `try`/`finally` in every test.
+  or one provider per shape. Conversely, two tests with the same structure
+  that differ only in input and expected value (or exception via
+  `expectExceptionObject()`) belong in one test with a named-`yield`
+  provider. Global state the test changes is restored in `tearDown()`, not
+  with `try`/`finally` in every test.
 - **TEST-042** **Explain in the assertion message, not in a comment.** Why
   a value is expected goes into the assertion's message argument
   (`static::assertFalse($loader->isActive($context), 'A sales channel
   without an analytics id is never active.')`), where it shows on failure.
   What the test covers is its method name, or `#[TestDox('…')]` when the
   name cannot say it; not a docblock above the method. A docblock above the
-  class names the scenario in plain words: no spec dates, issue numbers or
-  notes for the next agent.
+  class names the scenario in plain words (for history, issue numbers, or
+  notes to agents, see `REV-034`).
 - **TEST-044** **Write test data as literals, as small as the case.** Expected
   values and input rows are written out in the test (`'{"entryPoints":{…}}'`,
   three rows), not generated with `range()`, `array_map()` or

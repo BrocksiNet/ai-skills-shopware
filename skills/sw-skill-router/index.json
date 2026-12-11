@@ -2066,7 +2066,7 @@
         },
         {
           "reference": "sw-testing/references/test-assertions-and-shape.md",
-          "when": "A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, branches, reads files, or adds/edits data providers.",
+          "when": "A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, branches, comments an assertion, generates bulk data, reads files, or adds/edits data providers.",
           "anchors_any": [
             "(::|->)(assertEquals|markTest(Skipped|Incomplete))\\(",
             "EventHookDispatcher|CollectingEventDispatcher|event_dispatcher",
@@ -2075,10 +2075,11 @@
             "if\\s*\\(\\$\\w+\\s*!==\\s*null\\)",
             "#\\[DataProvider\\(",
             "^\\s*yield\\s+(['\"]).*\\1\\s*=>",
-            "^\\s*(if|switch)\\s*\\(.*\\$\\w+.*\\)\\s*\\{?\\s*$",
+            "^\\s*(if|switch)\\s*\\(.*\\$\\w+.*\\)\\s*\\{?\\s*$|\\bmatch\\s*\\([^)]*\\$\\w+",
             "file_get_contents\\(__DIR__",
             "InMemoryFilesystemAdapter|new Filesystem\\(\\)",
             "range\\(\\d+,\\s*\\d{2,}\\)|str_repeat\\(",
+            "^\\s*//\\s+\\S",
             "#\\[TestDox\\("
           ],
           "exclude_paths": [
@@ -2194,7 +2195,7 @@
             "tests/devops/**"
           ],
           "anchors_any": [
-            "__construct\\([^)]*\\?\\w+ \\$\\w+ = null|^\\s*(private |protected |public )?(readonly )?\\?\\w+ \\$\\w+ = null,?$",
+            "__construct\\([^)]*\\?[A-Z]\\w+ \\$\\w+ = null|^\\s*(private |protected |public )(readonly )?\\?[A-Z]\\w+ \\$\\w+ = null,?$",
             "new \\\\?\\w*Kernel\\(|KernelFactory::create\\(|KernelLifecycleManager::createKernel\\(",
             "services_resetter",
             "new \\\\?(Twig\\\\)?Environment\\(|new \\\\?TemplateFinder\\(|BundleHierarchyBuilder"
@@ -3479,7 +3480,7 @@
         },
         {
           "reference": "sw-testing/references/test-assertions-and-shape.md",
-          "when": "A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, branches, reads files, or adds/edits data providers.",
+          "when": "A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, branches, comments an assertion, generates bulk data, reads files, or adds/edits data providers.",
           "anchors_any": [
             "(::|->)(assertEquals|markTest(Skipped|Incomplete))\\(",
             "EventHookDispatcher|CollectingEventDispatcher|event_dispatcher",
@@ -3488,10 +3489,11 @@
             "if\\s*\\(\\$\\w+\\s*!==\\s*null\\)",
             "#\\[DataProvider\\(",
             "^\\s*yield\\s+(['\"]).*\\1\\s*=>",
-            "^\\s*(if|switch)\\s*\\(.*\\$\\w+.*\\)\\s*\\{?\\s*$",
+            "^\\s*(if|switch)\\s*\\(.*\\$\\w+.*\\)\\s*\\{?\\s*$|\\bmatch\\s*\\([^)]*\\$\\w+",
             "file_get_contents\\(__DIR__",
             "InMemoryFilesystemAdapter|new Filesystem\\(\\)",
             "range\\(\\d+,\\s*\\d{2,}\\)|str_repeat\\(",
+            "^\\s*//\\s+\\S",
             "#\\[TestDox\\("
           ],
           "exclude_paths": [
@@ -3607,7 +3609,7 @@
             "tests/devops/**"
           ],
           "anchors_any": [
-            "__construct\\([^)]*\\?\\w+ \\$\\w+ = null|^\\s*(private |protected |public )?(readonly )?\\?\\w+ \\$\\w+ = null,?$",
+            "__construct\\([^)]*\\?[A-Z]\\w+ \\$\\w+ = null|^\\s*(private |protected |public )(readonly )?\\?[A-Z]\\w+ \\$\\w+ = null,?$",
             "new \\\\?\\w*Kernel\\(|KernelFactory::create\\(|KernelLifecycleManager::createKernel\\(",
             "services_resetter",
             "new \\\\?(Twig\\\\)?Environment\\(|new \\\\?TemplateFinder\\(|BundleHierarchyBuilder"

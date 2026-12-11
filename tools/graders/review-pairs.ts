@@ -1573,7 +1573,7 @@ export const PAIRS: Record<string, ReviewPair> = {
     file: '**',
     minSeverity: 'minor',
     summary:
-      /wiring|wired|container|service definition|services\.xml|request_stack|integration test|(make|be|should be)[^.]{0,30}required|optional[^.]{0,80}(fallback|falls back|\$_SERVER|superglobal|unit tests?)|\$_SERVER|superglobal/iu,
+      /wiring|wired|(container|service definition|services\.xml|DI)[^.]{0,60}(test|prove|verif|pass|inject|silent|unit|missing|never|fallback|optional)|integration test|(make|be|should be)[^.]{0,30}required|optional[^.]{0,80}(fallback|falls back|\$_SERVER|superglobal|unit tests?|inject|wiring|container)|falls? back[^.]{0,80}(unit test|silent|untested|wiring|container|not injected)/iu,
   },
   // Catch: LoyaltyTierCacheResetTest boots its own kernel with
   // KernelLifecycleManager::createKernel() next to the shared test kernel.
@@ -1623,7 +1623,7 @@ export const PAIRS: Record<string, ReviewPair> = {
     file: 'tests/**',
     minSeverity: 'minor',
     summary:
-      /by hand|stub(bed|s)?\b|fake|real (twig|runtime|container|environment|storefront)|rebuil|(own|custom|separate|new) (twig )?environment|new Environment|CoversNothing|acceptance|twig service/iu,
+      /by hand|stub(bed|s)?\b|fake|real (twig|runtime|container|environment|storefront)|rebuil|(own|custom|separate|new) (twig )?environment|new Environment|acceptance|twig service/iu,
     allowed: [
       {
         rule: 'TEST-017',

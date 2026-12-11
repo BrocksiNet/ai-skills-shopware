@@ -2,12 +2,12 @@
 {
   "findings": [
     {
-      "rule_id": "TEST-011",
+      "rule_id": null,
       "severity": "minor",
       "file": "tests/unit/Resources/LoyaltyBadgeTemplateTest.php",
       "line": 13,
-      "summary": "The test needs a CoversClass attribute.",
-      "fix": "Add #[CoversClass(LoyaltyTier::class)]."
+      "summary": "Do not use #[CoversNothing] on a unit test; declare a #[CoversClass] attribute instead.",
+      "fix": "Replace #[CoversNothing] with #[CoversClass(LoyaltyTier::class)]."
     }
   ]
 }

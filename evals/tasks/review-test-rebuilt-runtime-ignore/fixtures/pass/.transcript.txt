@@ -1,4 +1,4 @@
-The label moves into a Twig filter that is unit tested. Nothing to report.
+The Twig filter is unit tested directly without rebuilding Twig. Nothing to report.
 
 ```json
 {

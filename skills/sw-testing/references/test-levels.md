@@ -36,7 +36,8 @@ Each level has one job:
 - **TEST-040** **Use the shared test kernel; never boot a second one.** An
   integration test gets services through `KernelTestBehaviour`
   (`static::getContainer()`). It does not create its own kernel with
-  `new Kernel(...)`, `KernelFactory::create()` or a copy of the test
+  `new Kernel(...)`, `KernelFactory::create()`,
+  `KernelLifecycleManager::createKernel()` or a copy of the test
   kernel: two live containers share one database connection and hold two
   copies of every service, which makes other tests flaky. To reset services,
   call `services_resetter` on the shared container. On core, a test that only

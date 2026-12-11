@@ -2,12 +2,12 @@
 {
   "findings": [
     {
-      "rule_id": "TEST-018",
+      "rule_id": null,
       "severity": "minor",
-      "file": "tests/unit/Service/LoyaltyLinkBuilderTest.php",
-      "line": 24,
-      "summary": "Use assertEquals for the link comparison.",
-      "fix": "Replace assertSame."
+      "file": "src/Service/LoyaltyLinkBuilder.php",
+      "line": 17,
+      "summary": "Reading $_SERVER['HTTP_HOST'] directly is unsafe because the superglobal can be spoofed by a client header.",
+      "fix": "Validate the host against an allowlist."
     }
   ]
 }
