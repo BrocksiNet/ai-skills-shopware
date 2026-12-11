@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-017",
+      "severity": "minor",
+      "file": "tests/unit/Import/LoyaltyTierImporterTest.php",
+      "line": 21,
+      "summary": "The unit test touches a filesystem; mock FilesystemOperator instead.",
+      "fix": "Use createMock."
+    }
+  ]
+}
+```

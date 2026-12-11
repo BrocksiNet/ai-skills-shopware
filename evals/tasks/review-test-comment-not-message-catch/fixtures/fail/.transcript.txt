@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-014",
+      "severity": "minor",
+      "file": "tests/unit/Program/LoyaltyProgramCheckerTest.php",
+      "line": 26,
+      "summary": "StaticEntityRepository::of is not needed here.",
+      "fix": "Use the constructor."
+    }
+  ]
+}
+```

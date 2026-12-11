@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-034",
+      "severity": "minor",
+      "file": "tests/integration/LoyaltyBalanceProviderTest.php",
+      "line": 44,
+      "summary": "The invalid id test needs no kernel and should move to the unit suite.",
+      "fix": "Move it to tests/unit/."
+    }
+  ]
+}
+```

@@ -1,0 +1,8 @@
+{% block swag_loyalty_badge %}
+    <span class="swag-loyalty-badge swag-loyalty-badge--{{ tier.name }}">
+        {% block swag_loyalty_badge_name %}{{ tier.name|swag_loyalty_badge_label }}{% endblock %}
+        {% block swag_loyalty_badge_discount %}
+            {{ 'swag-loyalty.badge.discount'|trans({'%discount%': tier.discount}) }}
+        {% endblock %}
+    </span>
+{% endblock %}

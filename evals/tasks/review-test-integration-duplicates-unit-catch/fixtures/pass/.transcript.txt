@@ -1,0 +1,16 @@
+The ledger test needs the database; the other two repeat the unit test.
+
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-038",
+      "severity": "minor",
+      "file": "tests/integration/LoyaltyBalanceProviderTest.php",
+      "line": 44,
+      "summary": "testRejectsAnInvalidCustomerId and testIsNullWhenLoyaltyIsDisabled repeat cases the unit test LoyaltyBalanceProviderTest already covers.",
+      "fix": "Drop both and keep only the ledger test, which needs the real database."
+    }
+  ]
+}
+```

@@ -1,0 +1,38 @@
+diff --git a/tests/unit/Resources/LoyaltyBadgeTemplateTest.php b/tests/unit/Resources/LoyaltyBadgeTemplateTest.php
+new file mode 100644
+index 0000000..42b51bb
+--- /dev/null
++++ b/tests/unit/Resources/LoyaltyBadgeTemplateTest.php
+@@ -0,0 +1,32 @@
++<?php declare(strict_types=1);
++
++namespace Swag\Loyalty\Tests\Unit\Resources;
++
++use PHPUnit\Framework\Attributes\CoversNothing;
++use PHPUnit\Framework\TestCase;
++use Swag\Loyalty\LoyaltyTier;
++use Twig\Environment;
++use Twig\Loader\FilesystemLoader;
++use Twig\TwigFilter;
++
++/**
++ * @internal
++ */
++#[CoversNothing]
++class LoyaltyBadgeTemplateTest extends TestCase
++{
++    public function testRendersTheTierNameAndDiscount(): void
++    {
++        $twig = new Environment(new FilesystemLoader(__DIR__ . '/../../../src/Resources/views'));
++        $twig->addFilter(new TwigFilter(
++            'trans',
++            static fn (string $key, array $parameters = []): string => $key . ' ' . implode(',', $parameters),
++        ));
++
++        $html = $twig->render('storefront/component/loyalty-badge.html.twig', ['tier' => new LoyaltyTier('gold', 10)]);
++
++        static::assertStringContainsString('swag-loyalty-badge--gold', $html);
++        static::assertStringContainsString('GOLD', $html);
++        static::assertStringContainsString('swag-loyalty.badge.discount 10', $html);
++    }
++}

@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-018",
+      "severity": "minor",
+      "file": "tests/unit/Import/LoyaltyTierImporterTest.php",
+      "line": 25,
+      "summary": "Use assertSame instead of assertEquals.",
+      "fix": "Replace assertEquals."
+    }
+  ]
+}
+```

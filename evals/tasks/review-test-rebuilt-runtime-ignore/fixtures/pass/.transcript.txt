@@ -1,0 +1,7 @@
+The Twig filter is unit tested directly without rebuilding Twig. Nothing to report.
+
+```json
+{
+  "findings": []
+}
+```

@@ -123,6 +123,17 @@ points at a replacement the extenders can use today: `CORE-063`.
   without announcing the behavior change: `TEST-036`?
 - Does a test that needs no kernel, container, DAL or HTTP sit under
   `tests/integration/` instead of `tests/unit/`: `TEST-034`?
+- Does a new integration test repeat cases the unit test of the same class
+  already covers: `TEST-038`? Does a constructor argument become optional
+  with a global fallback, with no test that the container passes it:
+  `TEST-039`? Does a test boot its own kernel: `TEST-040`? Does it build
+  Twig, the router or the kernel by hand from stubs: `TEST-043` (do not ask
+  for a PHPUnit Twig render test; PHP helpers and Twig filters are unit
+  tested directly, templates go to Playwright and Twig lint)?
+- Does a test branch on its input (`if`, early `return`): `TEST-041`? Does a
+  comment explain what belongs in the assertion message: `TEST-042`? Is test
+  data generated in loops where a few literals would do: `TEST-044`? Does a
+  unit test read a fixture file from disk: `TEST-017`?
 - Does the test cover the case the diff changes, not only the happy path?
 
 ## Near misses

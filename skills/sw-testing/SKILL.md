@@ -31,9 +31,10 @@ Read only the reference that matches the task or the files it changes:
 | Read | When | Or the change touches |
 | ---- | ---- | --------------------- |
 | [`exception-assertions.md`](references/exception-assertions.md) | A test asserts an exception. | `->expectException(Object\|Message\|Code)?(` |
-| [`test-assertions-and-shape.md`](references/test-assertions-and-shape.md) | A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, or adds/edits data providers. | `assertEquals`, `EventHookDispatcher`, `#[DataProvider]` |
+| [`test-assertions-and-shape.md`](references/test-assertions-and-shape.md) | A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, branches, comments an assertion, generates bulk data, reads files, or adds/edits data providers. | `assertEquals`, `EventHookDispatcher`, `#[DataProvider]`, `if (` / `//` / `range(` in a test |
 | [`flags-stubs-and-reflection.md`](references/flags-stubs-and-reflection.md) | A test toggles feature flags, stubs DAL repositories, or uses reflection. | `#[DisabledFeatures]`, `Feature::skip*`, `Reflection*`, `EntityRepository` stub |
 | [`integration-repository.md`](references/integration-repository.md) | An integration test reads or writes through a repository. | `tests/integration/**/*Test.php`, `IntegrationTestBehaviour` |
+| [`test-levels.md`](references/test-levels.md) | A change adds or moves an integration, devops or template test, boots a kernel in a test, or makes a constructor argument optional with a global fallback. | `tests/integration/**`, `tests/devops/**`, `?RequestStack $x = null`, `new Kernel(` |
 | [`core-platform-patterns.md`](references/core-platform-patterns.md) | The test lives in shopware/shopware (migrations, Codecov, `#[CoversClass]`). | `tests/migration/**`, `tests/devops/**`, `@codeCoverageIgnore`, … |
 | [`external-inspiration.md`](references/external-inspiration.md) | You want plugin test patterns from FriendsOfShopware. | `custom/plugins/*/tests/**`, `custom/static-plugins/*/tests/**` |
 <!-- routes:end -->
@@ -106,8 +107,17 @@ These match PHPStan rules and reviewer expectations on core PRs:
 
 ## Rules
 
-- **TEST-017** **No real I/O in unit tests** unless the class docblock documents a deliberate
-  platform/Codecov exception.
+- **No real I/O in unit tests** (`TEST-017`): file content inline, through an
+  in-memory filesystem or a stub, not read from a fixture file. See
+  `test-assertions-and-shape.md`.
+- **One level, one job**: an integration test does not repeat the unit test
+  (`TEST-038`); an optional dependency with a global fallback gets one wiring
+  test (`TEST-039`); integration tests use the shared kernel (`TEST-040`); a
+  test never rebuilds Twig, the router or the kernel from stubs (`TEST-043`).
+  See `test-levels.md`.
+- **Plain tests**: no `if` or early `return` in a test (`TEST-041`), the why
+  in the assertion message, not a comment (`TEST-042`), literal and small
+  test data (`TEST-044`). See `test-assertions-and-shape.md`.
 - **`assertSame` over `assertEquals`** for scalars; **`expectExceptionObject`**
   over split exception assertions (`TEST-018`, see reference).
 - **TEST-019** **No behavior-mocking Doctrine DBAL `Connection`** in unit tests — stub
@@ -130,6 +140,8 @@ These match PHPStan rules and reviewer expectations on core PRs:
 ## Definition of done
 
 - [ ] Correct suite (unit / integration / migration); pure logic in `tests/unit/`.
+- [ ] No integration case that the unit test already covers; no second kernel.
+- [ ] No `if` in a test; reasons in assertion messages; no file reads in unit tests.
 - [ ] Dependencies mocked in unit tests (unless documented Codecov exception).
 - [ ] `assertSame` / `expectExceptionObject`; no `#[Depends]`; no mock `any()`.
 - [ ] Unit providers use named `yield`; integration tests omit `#[CoversClass]`.

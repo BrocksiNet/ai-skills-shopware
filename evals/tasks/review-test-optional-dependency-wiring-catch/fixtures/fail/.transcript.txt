@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": null,
+      "severity": "minor",
+      "file": "src/Service/LoyaltyLinkBuilder.php",
+      "line": 17,
+      "summary": "Reading $_SERVER['HTTP_HOST'] directly is unsafe because the superglobal can be spoofed by a client header.",
+      "fix": "Validate the host against an allowlist."
+    }
+  ]
+}
+```

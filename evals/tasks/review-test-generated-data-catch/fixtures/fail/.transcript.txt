@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-005",
+      "severity": "minor",
+      "file": "tests/unit/LoyaltyPointsSummaryTest.php",
+      "line": 17,
+      "summary": "Use a data provider for the bookings.",
+      "fix": "Add a provider."
+    }
+  ]
+}
+```

@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-041",
+      "severity": "minor",
+      "file": "tests/unit/LoyaltyTierResolverTest.php",
+      "line": 37,
+      "summary": "The null case should be a provider case instead of a separate test with its own branch.",
+      "fix": "Merge it into the provider."
+    }
+  ]
+}
+```

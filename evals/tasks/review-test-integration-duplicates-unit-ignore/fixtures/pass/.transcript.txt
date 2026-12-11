@@ -1,0 +1,7 @@
+The integration test only covers the ledger read through the real database, which the unit test stubs. Nothing to report.
+
+```json
+{
+  "findings": []
+}
+```

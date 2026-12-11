@@ -1,0 +1,110 @@
+diff --git a/src/Resources/config/services.xml b/src/Resources/config/services.xml
+index 29a44a6..20b3fb4 100644
+--- a/src/Resources/config/services.xml
++++ b/src/Resources/config/services.xml
+@@ -3,6 +3,8 @@
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:schemaLocation="http://symfony.com/schema/dic/services http://symfony.com/schema/dic/services/services-1.0.xsd">
+     <services>
+-        <service id="Swag\Loyalty\Service\LoyaltyLinkBuilder"/>
++        <service id="Swag\Loyalty\Service\LoyaltyLinkBuilder">
++            <argument type="service" id="request_stack"/>
++        </service>
+     </services>
+ </container>
+diff --git a/src/Service/LoyaltyLinkBuilder.php b/src/Service/LoyaltyLinkBuilder.php
+index f20845b..5014897 100644
+--- a/src/Service/LoyaltyLinkBuilder.php
++++ b/src/Service/LoyaltyLinkBuilder.php
+@@ -2,13 +2,21 @@
+ 
+ namespace Swag\Loyalty\Service;
+ 
++use Symfony\Component\HttpFoundation\RequestStack;
++
+ /**
+  * @internal
+  */
+ class LoyaltyLinkBuilder
+ {
++    public function __construct(private readonly ?RequestStack $requestStack = null)
++    {
++    }
++
+     public function build(string $customerId): string
+     {
+-        return \sprintf('https://%s/loyalty/%s', $_SERVER['HTTP_HOST'] ?? 'localhost', $customerId);
++        $host = $this->requestStack?->getMainRequest()?->getHttpHost() ?? $_SERVER['HTTP_HOST'] ?? 'localhost';
++
++        return \sprintf('https://%s/loyalty/%s', $host, $customerId);
+     }
+ }
+diff --git a/tests/unit/Service/LoyaltyLinkBuilderTest.php b/tests/unit/Service/LoyaltyLinkBuilderTest.php
+new file mode 100644
+index 0000000..66d4a93
+--- /dev/null
++++ b/tests/unit/Service/LoyaltyLinkBuilderTest.php
+@@ -0,0 +1,63 @@
++<?php declare(strict_types=1);
++
++namespace Swag\Loyalty\Tests\Unit\Service;
++
++use PHPUnit\Framework\Attributes\CoversClass;
++use PHPUnit\Framework\TestCase;
++use Swag\Loyalty\Service\LoyaltyLinkBuilder;
++use Symfony\Component\HttpFoundation\Request;
++use Symfony\Component\HttpFoundation\RequestStack;
++
++/**
++ * @internal
++ */
++#[CoversClass(LoyaltyLinkBuilder::class)]
++class LoyaltyLinkBuilderTest extends TestCase
++{
++    /**
++     * @var array<string, mixed>
++     */
++    private array $serverBackup = [];
++
++    protected function setUp(): void
++    {
++        $this->serverBackup = $_SERVER;
++        unset($_SERVER['HTTP_HOST']);
++    }
++
++    protected function tearDown(): void
++    {
++        $_SERVER = $this->serverBackup;
++        parent::tearDown();
++    }
++
++    public function testUsesTheHostOfTheCurrentRequest(): void
++    {
++        $requestStack = new RequestStack();
++        $requestStack->push(Request::create('https://shop-a.test/account'));
++
++        $link = (new LoyaltyLinkBuilder($requestStack))->build('customer-1');
++
++        static::assertSame('https://shop-a.test/loyalty/customer-1', $link);
++    }
++
++    public function testFollowsTheNextRequestWhenReused(): void
++    {
++        $requestStack = new RequestStack();
++        $builder = new LoyaltyLinkBuilder($requestStack);
++
++        $requestStack->push(Request::create('https://shop-a.test/account'));
++        static::assertSame('https://shop-a.test/loyalty/customer-1', $builder->build('customer-1'));
++        $requestStack->pop();
++
++        $requestStack->push(Request::create('https://shop-b.test/account'));
++        static::assertSame('https://shop-b.test/loyalty/customer-1', $builder->build('customer-1'));
++    }
++
++    public function testUsesLocalhostWithoutARequest(): void
++    {
++        $link = (new LoyaltyLinkBuilder(new RequestStack()))->build('customer-1');
++
++        static::assertSame('https://localhost/loyalty/customer-1', $link);
++    }
++}

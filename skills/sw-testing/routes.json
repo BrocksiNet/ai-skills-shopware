@@ -10,8 +10,8 @@
     },
     {
       "reference": "references/test-assertions-and-shape.md",
-      "when": "A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, or adds/edits data providers.",
-      "hint": "`assertEquals`, `EventHookDispatcher`, `#[DataProvider]`",
+      "when": "A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, branches, comments an assertion, generates bulk data, reads files, or adds/edits data providers.",
+      "hint": "`assertEquals`, `EventHookDispatcher`, `#[DataProvider]`, `if (` / `//` / `range(` in a test",
       "anchors_any": [
         "(::|->)(assertEquals|markTest(Skipped|Incomplete))\\(",
         "EventHookDispatcher|CollectingEventDispatcher|event_dispatcher",
@@ -19,7 +19,13 @@
         "->transactional\\(",
         "if\\s*\\(\\$\\w+\\s*!==\\s*null\\)",
         "#\\[DataProvider\\(",
-        "^\\s*yield\\s+(['\"]).*\\1\\s*=>"
+        "^\\s*yield\\s+(['\"]).*\\1\\s*=>",
+        "^\\s*(if|switch)\\s*\\(.*\\$\\w+.*\\)\\s*\\{?\\s*$|\\bmatch\\s*\\([^)]*\\$\\w+",
+        "file_get_contents\\(__DIR__",
+        "InMemoryFilesystemAdapter|new Filesystem\\(\\)",
+        "range\\(\\d+,\\s*\\d{2,}\\)|str_repeat\\(",
+        "^\\s*//\\s+\\S",
+        "#\\[TestDox\\("
       ],
       "exclude_paths": [
         "src/**",
@@ -51,6 +57,21 @@
       ],
       "anchors_any": [
         "IntegrationTestBehaviour"
+      ]
+    },
+    {
+      "reference": "references/test-levels.md",
+      "when": "A change adds or moves an integration, devops or template test, boots a kernel in a test, or makes a constructor argument optional with a global fallback.",
+      "hint": "`tests/integration/**`, `tests/devops/**`, `?RequestStack $x = null`, `new Kernel(`",
+      "paths_any": [
+        "**/tests/integration/**/*Test.php",
+        "tests/devops/**"
+      ],
+      "anchors_any": [
+        "__construct\\([^)]*\\?[A-Z]\\w+ \\$\\w+ = null|^\\s*(private |protected |public )(readonly )?\\?[A-Z]\\w+ \\$\\w+ = null,?$",
+        "new \\\\?\\w*Kernel\\(|KernelFactory::create\\(|KernelLifecycleManager::createKernel\\(",
+        "services_resetter",
+        "new \\\\?(Twig\\\\)?Environment\\(|new \\\\?TemplateFinder\\(|BundleHierarchyBuilder"
       ]
     },
     {

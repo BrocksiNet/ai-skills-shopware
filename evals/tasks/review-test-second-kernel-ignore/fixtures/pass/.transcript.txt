@@ -1,0 +1,7 @@
+The test uses the shared kernel through KernelTestBehaviour. Nothing to report.
+
+```json
+{
+  "findings": []
+}
+```

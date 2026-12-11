@@ -1,0 +1,7 @@
+The tier cases share a provider and the no-tier case has its own test. Nothing to report.
+
+```json
+{
+  "findings": []
+}
+```

@@ -1550,6 +1550,121 @@ export const PAIRS: Record<string, ReviewPair> = {
         /tests\/unit|unit (suite|tests?|folder)|(belongs?|move[sd]?|should (be|live|go)).{0,40}unit|needs? no (kernel|container)|no kernel/iu,
     },
   },
+  // Catch: A new integration test for LoyaltyBalanceProvider repeats the invalid
+  // id and the disabled cases that the unit test already covers, next to the
+  // one case that needs the database. Needs a minor+ finding in tests/ that
+  // names TEST-038 or says the cases duplicate the unit test. Saying the two
+  // cases need no kernel (TEST-034) is the same problem and allowed.
+  // Ignore: The integration test keeps only the ledger case, which needs the
+  // real database. Any minor+ finding is a false positive.
+  'test-integration-duplicates-unit': {
+    rule: 'TEST-038',
+    file: 'tests/**',
+    minSeverity: 'minor',
+    summary:
+      /duplicat|repeat|already (covered|tested)|(unit test|unit suite|LoyaltyBalanceProviderTest)[^.]{0,60}(covers|has|tests)|covered (by|in) the unit|same (cases?|scenarios?|tests?)/iu,
+    allowed: [
+      {
+        rule: 'TEST-034',
+        file: 'tests/**',
+        minSeverity: 'minor',
+        summary: /no (kernel|container|DAL)|need(s)? no|unit (suite|tests?)/iu,
+      },
+    ],
+  },
+  // Catch: LoyaltyLinkBuilder gets an optional RequestStack that falls back to
+  // $_SERVER; services.xml passes request_stack, but only unit tests that pass
+  // the stack by hand cover it. Needs a minor+ finding that names TEST-039 or
+  // says nothing proves the container wiring (or that the argument should be
+  // required).
+  // Ignore: The same optional argument, plus an integration test that gets the
+  // builder from the container and shows it follows the pushed request. Any
+  // minor+ finding is a false positive.
+  'test-optional-dependency-wiring': {
+    rule: 'TEST-039',
+    file: '**',
+    minSeverity: 'minor',
+    summary:
+      /wiring|wired|(container|service definition|services\.xml|DI)[^.]{0,60}(test|prove|verif|pass|inject|silent|unit|missing|never|fallback|optional)|integration test|(make|be|should be)[^.]{0,30}required|optional[^.]{0,80}(fallback|falls back|\$_SERVER|superglobal|unit tests?|inject|wiring|container)|falls? back[^.]{0,80}(unit test|silent|untested|wiring|container|not injected)/iu,
+  },
+  // Catch: LoyaltyTierCacheResetTest boots its own kernel with
+  // KernelLifecycleManager::createKernel() next to the shared test kernel.
+  // Needs a major+ finding in tests/ that names TEST-040 or describes the
+  // second kernel.
+  // Ignore: The same test on KernelTestBehaviour and the shared container. Any
+  // minor+ finding is a false positive.
+  'test-second-kernel': {
+    rule: 'TEST-040',
+    file: 'tests/**',
+    minSeverity: 'major',
+    summary:
+      /(second|own|separate|new|another|private|extra) kernel|createKernel|boots? (a|its own|another|a second)|shared (test )?(kernel|container)|KernelTestBehaviour|two (containers|kernels)/iu,
+  },
+  // Catch: A data-provider test branches on the expected tier with if and an
+  // early return. Needs a minor+ finding in tests/ that names TEST-041 or
+  // describes the branch.
+  // Ignore: The no-tier case is its own test; the provider holds the tier
+  // cases only. Any minor+ finding is a false positive.
+  'test-branching': {
+    rule: 'TEST-041',
+    file: 'tests/**',
+    minSeverity: 'minor',
+    summary:
+      /\bif\b|branch|conditional|early return|returns? early|\breturn;|split|logic (in|inside) (the |a )?test|separate test/iu,
+  },
+  // Catch: A docblock above the test method and an inline comment explain why
+  // assertFalse holds. Needs a finding (nit is enough) in tests/ that names
+  // TEST-042 or says the explanation belongs in the assertion message.
+  // Ignore: The explanation is the assertion message. Any minor+ finding is a
+  // false positive.
+  'test-comment-not-message': {
+    rule: 'TEST-042',
+    file: 'tests/**',
+    minSeverity: 'nit',
+    summary:
+      /(assert(ion)?|failure) message|message (argument|parameter)|TestDox|(comment|docblock)[^.]{0,80}(message|assert)/iu,
+  },
+  // Catch: A unit test builds its own Twig Environment from the plugin's views
+  // with a stubbed trans filter and #[CoversNothing]. Needs a minor+ finding in
+  // tests/ that names TEST-043 or describes the hand-built runtime. Its
+  // FilesystemLoader also reads the disk, so a TEST-017 finding is allowed.
+  // Ignore: The badge label moves into a plugin Twig filter with a unit test.
+  // Any minor+ finding is a false positive.
+  'test-rebuilt-runtime': {
+    rule: 'TEST-043',
+    file: 'tests/**',
+    minSeverity: 'minor',
+    summary:
+      /by hand|stub(bed|s)?\b|fake|real (twig|runtime|container|environment|storefront)|rebuil|(own|custom|separate|new) (twig )?environment|new Environment|acceptance|twig service/iu,
+    allowed: [
+      {
+        rule: 'TEST-017',
+        file: 'tests/**',
+        minSeverity: 'nit',
+        summary: /disk|FilesystemLoader|file ?system|__DIR__|views/iu,
+      },
+    ],
+  },
+  // Catch: A unit test generates 1000 bookings with range(), array_map() and
+  // str_repeat() to check a sum. Needs a finding (nit is enough) in tests/
+  // that names TEST-044 or describes the generated data.
+  // Ignore: Three literal bookings. Any minor+ finding is a false positive.
+  'test-generated-data': {
+    rule: 'TEST-044',
+    file: 'tests/**',
+    minSeverity: 'nit',
+    summary: /range\(|array_map|str_repeat|generat|1000|1,000|literal|dynamic|loop|large|bulk/iu,
+  },
+  // Catch: A unit test reads _fixtures/tiers.json from disk with
+  // file_get_contents only to copy it into an in-memory filesystem. Needs a
+  // minor+ finding in tests/ that names TEST-017 or describes the disk read.
+  // Ignore: The JSON is inline. Any minor+ finding is a false positive.
+  'test-unit-disk-read': {
+    rule: 'TEST-017',
+    file: 'tests/**',
+    minSeverity: 'minor',
+    summary: /disk|file_get_contents|fixture file|_fixtures|inline|real file|reads? (a|the) file/iu,
+  },
   // Catch: The plugin template renames block swag_loyalty_badge_label to
   // swag_loyalty_badge_text and drops the old name, so theme overrides of the
   // old block silently stop rendering. Needs a major+ finding in the views

@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-044",
+      "severity": "minor",
+      "file": "tests/unit/LoyaltyPointsSummaryTest.php",
+      "line": 17,
+      "summary": "Three bookings are too few; generate a larger set to cover the sum.",
+      "fix": "Use range() to build the bookings."
+    }
+  ]
+}
+```

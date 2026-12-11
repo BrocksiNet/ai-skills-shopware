@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-042",
+      "severity": "minor",
+      "file": "tests/unit/Program/LoyaltyProgramCheckerTest.php",
+      "line": 24,
+      "summary": "The test has no comment explaining why no query may run.",
+      "fix": "Add a comment above the assertion."
+    }
+  ]
+}
+```

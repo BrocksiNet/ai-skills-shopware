@@ -1,0 +1,43 @@
+diff --git a/tests/unit/Import/LoyaltyTierImporterTest.php b/tests/unit/Import/LoyaltyTierImporterTest.php
+new file mode 100644
+index 0000000..b4a1208
+--- /dev/null
++++ b/tests/unit/Import/LoyaltyTierImporterTest.php
+@@ -0,0 +1,27 @@
++<?php declare(strict_types=1);
++
++namespace Swag\Loyalty\Tests\Unit\Import;
++
++use League\Flysystem\Filesystem;
++use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
++use PHPUnit\Framework\Attributes\CoversClass;
++use PHPUnit\Framework\TestCase;
++use Swag\Loyalty\Import\LoyaltyTierImporter;
++use Swag\Loyalty\LoyaltyTier;
++
++/**
++ * @internal
++ */
++#[CoversClass(LoyaltyTierImporter::class)]
++class LoyaltyTierImporterTest extends TestCase
++{
++    public function testReadsTheTiersFromTheImportFile(): void
++    {
++        $filesystem = new Filesystem(new InMemoryFilesystemAdapter());
++        $filesystem->write('import/tiers.json', (string) file_get_contents(__DIR__ . '/_fixtures/tiers.json'));
++
++        $tiers = (new LoyaltyTierImporter($filesystem))->import('import/tiers.json');
++
++        static::assertEquals([new LoyaltyTier('silver', 5), new LoyaltyTier('gold', 10)], $tiers);
++    }
++}
+diff --git a/tests/unit/Import/_fixtures/tiers.json b/tests/unit/Import/_fixtures/tiers.json
+new file mode 100644
+index 0000000..b0f91a8
+--- /dev/null
++++ b/tests/unit/Import/_fixtures/tiers.json
+@@ -0,0 +1,4 @@
++[
++    {"name": "silver", "discount": 5},
++    {"name": "gold", "discount": 10}
++]

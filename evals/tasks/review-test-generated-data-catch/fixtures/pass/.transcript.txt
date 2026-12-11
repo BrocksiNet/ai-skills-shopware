@@ -1,0 +1,16 @@
+The sum does not depend on the number of bookings.
+
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-044",
+      "severity": "nit",
+      "file": "tests/unit/LoyaltyPointsSummaryTest.php",
+      "line": 17,
+      "summary": "The test generates 1000 bookings with range(), array_map() and str_repeat(); the size is not the behavior, so the expected 499500 cannot be checked by reading.",
+      "fix": "Write three literal bookings and assert their sum."
+    }
+  ]
+}
+```

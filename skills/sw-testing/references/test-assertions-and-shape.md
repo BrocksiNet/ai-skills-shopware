@@ -20,8 +20,33 @@ changing assertions.
   the test body or explicit helper parameters.
 - **Do not hide assertions** or feature-flag toggles behind abstractions when
   direct assertions are just as readable.
-- Prefer **one focused test per distinct exception or behavior** over a broad data
-  provider when each case has its own meaning.
+- Prefer **one focused test per distinct behavior** over a broad data provider
+  when cases need different setup or assertions; use a named-`yield` provider
+  when cases share the same assertion shape and differ only in input and
+  expected result.
+- **TEST-041** **No branching in a test.** A test method has no `if`,
+  `switch`, `match` or early `return` on its input. When the tests behind a
+  data provider branch on a provider value (`if ($era === Era::Legacy) {
+  … return; }`), the cases do not belong together: split them into one test
+  or one provider per shape. Conversely, two tests with the same structure
+  that differ only in input and expected value (or exception via
+  `expectExceptionObject()`) belong in one test with a named-`yield`
+  provider. Global state the test changes is restored in `tearDown()`, not
+  with `try`/`finally` in every test.
+- **TEST-042** **Explain in the assertion message, not in a comment.** Why
+  a value is expected goes into the assertion's message argument
+  (`static::assertFalse($loader->isActive($context), 'A sales channel
+  without an analytics id is never active.')`), where it shows on failure.
+  What the test covers is its method name, or `#[TestDox('…')]` when the
+  name cannot say it; not a docblock above the method. A docblock above the
+  class names the scenario in plain words (for history, issue numbers, or
+  notes to agents, see `REV-034`).
+- **TEST-044** **Write test data as literals, as small as the case.** Expected
+  values and input rows are written out in the test (`'{"entryPoints":{…}}'`,
+  three rows), not generated with `range()`, `array_map()` or
+  `str_repeat()` loops. Generate data only when its size is the behavior
+  under test (paging, a batch limit), and then use the smallest size that
+  crosses the limit.
 - **TEST-027** Name arguments when a test helper or data builder is called with bare literals
   (`true`, `false`, `0`, `1`, `[]`, `null`) or when naming lets you skip defaults
   you only passed to reach a later argument.
@@ -66,9 +91,15 @@ A test must never let production or framework code call `exit()`, `die()`, or
 
 ## Filesystem in unit tests
 
-- Several consecutive filesystem calls, realistic paths, or directory structure:
-  prefer committed `_fixtures` over building temp files at runtime or over-mocking
-  the filesystem.
+- **TEST-017** **A unit test does not read or write the disk.** Put file
+  content inline in the test and hand it to the class through an in-memory
+  filesystem (`new Filesystem(new InMemoryFilesystemAdapter())` for
+  Flysystem) or a stub of Symfony `Filesystem` that maps paths to content.
+  Do not copy a committed fixture file into the in-memory filesystem with
+  `file_get_contents(__DIR__ . '/Fixtures/…')`: the content then sits away
+  from the assertions that depend on it. The exception is a class whose job
+  is the disk itself (a directory scanner, a file lock); document it in the
+  class docblock or test it in the integration suite.
 - When a test **must** write to disk, use Symfony `Filesystem` — not raw
   `mkdir` / `file_put_contents` / `unlink` / `rmdir`.
 

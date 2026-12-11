@@ -1,9 +1,11 @@
 {
   "sw-extension-review": [
-    "../sw-testing/references/integration-repository.md"
+    "../sw-testing/references/integration-repository.md",
+    "../sw-testing/references/test-levels.md"
   ],
   "sw-testing": [
     "references/integration-repository.md",
+    "references/test-levels.md",
     "references/core-platform-patterns.md"
   ]
 }

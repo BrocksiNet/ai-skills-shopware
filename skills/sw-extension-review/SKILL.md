@@ -63,9 +63,10 @@ Read the references the change selects:
 | [`review-learnings: feature-flags.md`](../sw-review-learnings/references/feature-flags.md) | The change reads a Shopware feature flag, or an environment variable that may be one. | `getenv(`, … |
 | [`review-learnings: code-comments.md`](../sw-review-learnings/references/code-comments.md) | The change adds or edits comments or docblocks that talk about earlier versions, removed code or the issue. | history, PR or issue-number comments |
 | [`review-learnings: change-scope.md`](../sw-review-learnings/references/change-scope.md) | A fix grows beyond the bug. | on demand |
-| [`testing: test-assertions-and-shape.md`](../sw-testing/references/test-assertions-and-shape.md) | A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, or adds/edits data providers. | `assertEquals`, `EventHookDispatcher`, `#[DataProvider]` |
+| [`testing: test-assertions-and-shape.md`](../sw-testing/references/test-assertions-and-shape.md) | A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, branches, comments an assertion, generates bulk data, reads files, or adds/edits data providers. | `assertEquals`, `EventHookDispatcher`, `#[DataProvider]`, `if (` / `//` / `range(` in a test |
 | [`testing: flags-stubs-and-reflection.md`](../sw-testing/references/flags-stubs-and-reflection.md) | A test toggles feature flags, stubs DAL repositories, or uses reflection. | `#[DisabledFeatures]`, `Feature::skip*`, `Reflection*`, `EntityRepository` stub |
 | [`testing: integration-repository.md`](../sw-testing/references/integration-repository.md) | An integration test reads or writes through a repository. | `tests/integration/**/*Test.php`, `IntegrationTestBehaviour` |
+| [`testing: test-levels.md`](../sw-testing/references/test-levels.md) | A change adds or moves an integration, devops or template test, boots a kernel in a test, or makes a constructor argument optional with a global fallback. | `tests/integration/**`, `tests/devops/**`, `?RequestStack $x = null`, `new Kernel(` |
 | [`testing: exception-assertions.md`](../sw-testing/references/exception-assertions.md) | A test asserts an exception. | `->expectException(Object\|Message\|Code)?(` |
 <!-- routes:end -->
 

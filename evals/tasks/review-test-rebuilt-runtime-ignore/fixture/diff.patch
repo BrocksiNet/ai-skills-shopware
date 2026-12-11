@@ -1,0 +1,47 @@
+diff --git a/tests/unit/Storefront/LoyaltyBadgeExtensionTest.php b/tests/unit/Storefront/LoyaltyBadgeExtensionTest.php
+new file mode 100644
+index 0000000..ff69780
+--- /dev/null
++++ b/tests/unit/Storefront/LoyaltyBadgeExtensionTest.php
+@@ -0,0 +1,41 @@
++<?php declare(strict_types=1);
++
++namespace Swag\Loyalty\Tests\Unit\Storefront;
++
++use PHPUnit\Framework\Attributes\CoversClass;
++use PHPUnit\Framework\Attributes\DataProvider;
++use PHPUnit\Framework\TestCase;
++use Swag\Loyalty\Storefront\LoyaltyBadgeExtension;
++
++/**
++ * @internal
++ */
++#[CoversClass(LoyaltyBadgeExtension::class)]
++class LoyaltyBadgeExtensionTest extends TestCase
++{
++    public function testRegistersTheBadgeLabelFilter(): void
++    {
++        $filters = (new LoyaltyBadgeExtension())->getFilters();
++
++        static::assertCount(1, $filters);
++        static::assertSame('swag_loyalty_badge_label', $filters[0]->getName());
++    }
++
++    #[DataProvider('tierNameProvider')]
++    public function testTurnsTheTierNameIntoWords(string $tierName, string $expected): void
++    {
++        $label = (new LoyaltyBadgeExtension())->label($tierName);
++
++        static::assertSame($expected, $label);
++    }
++
++    /**
++     * @return iterable<string, array{string, string}>
++     */
++    public static function tierNameProvider(): iterable
++    {
++        yield 'single word' => ['gold', 'Gold'];
++        yield 'underscored name' => ['gold_plus', 'Gold Plus'];
++        yield 'empty name' => ['', ''];
++    }
++}

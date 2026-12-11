@@ -1,0 +1,16 @@
+The unit tests pass the RequestStack in by hand.
+
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-039",
+      "severity": "minor",
+      "file": "src/Service/LoyaltyLinkBuilder.php",
+      "line": 13,
+      "summary": "The RequestStack argument is optional and falls back to $_SERVER, so a service definition without request_stack still passes every unit test; nothing proves the container wiring.",
+      "fix": "Add one integration test that gets LoyaltyLinkBuilder from the container and checks it follows the current request, or make the argument required."
+    }
+  ]
+}
+```

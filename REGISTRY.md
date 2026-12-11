@@ -86,6 +86,7 @@ the surface skills can all be installed together without contradicting (see
 | App scripts (sandboxed Twig hooks in `Resources/scripts/`) | `sw-app-development` |
 | App communication (webhooks, Admin API, registration & signing) | `sw-app-development` |
 | Unit vs integration test placement | `sw-testing` |
+| What each test level proves: no unit cases repeated in integration, wiring tests for optional dependencies, shared test kernel, no hand-built framework runtime | `sw-testing` |
 | Integration test wiring (`IntegrationTestBehaviour`, DAL fixtures) | `sw-testing` |
 | Test data, data providers, assertions | `sw-testing` |
 | PHPUnit feature flags, dual-major `DisabledFeatures`, `@codeCoverageIgnore`, integration vs unit coverage attrs | `sw-testing` |

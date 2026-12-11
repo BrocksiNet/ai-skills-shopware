@@ -136,6 +136,9 @@
       "reference": "../sw-testing/references/integration-repository.md"
     },
     {
+      "reference": "../sw-testing/references/test-levels.md"
+    },
+    {
       "reference": "../sw-testing/references/exception-assertions.md"
     }
   ]

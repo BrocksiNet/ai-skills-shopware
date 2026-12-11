@@ -1,0 +1,7 @@
+The integration test gets the builder from the container and shows it follows the request. Nothing to report.
+
+```json
+{
+  "findings": []
+}
+```
