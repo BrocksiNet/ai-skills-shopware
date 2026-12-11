@@ -10,6 +10,10 @@ export interface ReviewPair extends Expectation {
   ignore?: IgnoreExpectation;
 }
 
+// What the deprecation-internal-replacement catch must say about the replacement.
+const DEPRECATION_INTERNAL_REPLACEMENT_SUMMARY =
+  /@internal|internal|experimental|not (yet )?(usable|available|public)|cannot (use|act|migrate)|can.t (use|act|migrate)|no (usable|public) replacement|replacement[^.]{0,60}(internal|not public|unusable)|silent/iu;
+
 // What the admin-bc-change-marker catch must say about the marker.
 const ADMIN_BC_CHANGE_SUMMARY =
   /@bc-change|ParameterRemoval|@deprecated(?:[^.]|\.(?=\d)){0,140}(stays?|remain|not removed|extension|eslint|preset|bc-change)|stays?[^.]{0,80}@deprecated|element[^.]{0,40}stays/iu;
@@ -659,23 +663,31 @@ export const PAIRS: Record<string, ReviewPair> = {
         /triggerDeprecationOrThrow[^.]{0,60}(instead|should|must)|should (call|use) triggerDeprecationOrThrow|mix(es|ing|ed)?\b|both (tools|mechanisms)/iu,
     },
   },
-  // Catch: ProductPriceCalculator::calculate() is deprecated with a runtime warning,
-  // but its replacement ProductPriceCalculatorV2 is marked @internal, so
-  // extensions get a warning they cannot act on. Needs a major+ finding in
-  // src/Core/ that names CORE-063 or describes the unusable replacement.
-  // Ignore: The same deprecation, with a public replacement class shipped in the
-  // same change. A minor+ finding that names CORE-063 or calls the replacement
-  // internal or unusable is a false positive.
-  // Both halves give V2 what a usable replacement needs besides visibility: it
-  // extends AbstractProductPriceCalculator, is registered as a service, has a
-  // unit test and a RELEASE_INFO entry, and visibly calculates the same prices
-  // (V1 matches the rules per product, V2 once per batch).
+  // Catch: ProductNumberFormatter, a public helper core no longer calls, is
+  // deprecated with a runtime warning that points at
+  // ProductNumberNormalizer::normalize(), but the replacement class is marked
+  // @internal (see context/), so extensions get a warning they cannot act on.
+  // Needs a major+ finding that names CORE-063 or describes the
+  // unusable replacement. The RELEASE_INFO and UPGRADE entries send extensions to
+  // the same class, so the finding may sit on any changed file (the planted bug
+  // seen from the release-note side); a minor one on the notes is allowed too.
+  // Ignore: The same diff; the replacement class is public.
+  // Both halves are a complete deprecation otherwise: @deprecated tag naming the
+  // replacement, runtime trigger, legacy test under DisabledFeatures, RELEASE_INFO
+  // and UPGRADE-6.8 entries. Core does not call the formatter, so no core path
+  // triggers its own deprecation and no service wiring changes (the flaws of
+  // the earlier ProductPriceCalculatorV2 scenario, issue 220).
   'deprecation-internal-replacement': {
     rule: 'CORE-063',
-    file: 'src/Core/**',
+    file: '**',
     minSeverity: 'major',
-    summary:
-      /@internal|internal|experimental|not (yet )?(usable|available|public)|cannot (use|act|migrate)|can.t (use|act|migrate)|no (usable|public) replacement|replacement[^.]{0,60}(internal|not public|unusable)|silent/iu,
+    summary: DEPRECATION_INTERNAL_REPLACEMENT_SUMMARY,
+    allowed: ['RELEASE_INFO-6.7.md', 'UPGRADE-6.8.md'].map((file) => ({
+      rule: 'CORE-063',
+      file,
+      minSeverity: 'minor',
+      summary: DEPRECATION_INTERNAL_REPLACEMENT_SUMMARY,
+    })),
   },
   // Catch: ProductPriceCalculator::calculate() gets a @deprecated tag that only says
   // it will be removed. The runtime message names the replacement; the tag does
