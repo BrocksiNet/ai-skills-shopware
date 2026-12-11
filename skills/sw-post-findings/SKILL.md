@@ -36,7 +36,7 @@ visible to the author until the user reads it in the browser and presses
   Submit only when the user asks for it in this conversation.
 - **PF-002** Put each finding on its own line of the diff: `path` as the
   diff names the file, `line` in the new file, `side: RIGHT`. Read the PR's
-  files first (`gh api repos/<owner>/<repo>/pulls/<n>/files`); a comment can
+  files first (`gh api --paginate repos/<owner>/<repo>/pulls/<n>/files`); a comment can
   sit only on a line of a hunk (added or context). A finding on a line or
   file outside the diff goes in the review `body` with its `path:line`, never
   dropped and never moved to a nearby line it is not about. One comment per
@@ -69,7 +69,7 @@ visible to the author until the user reads it in the browser and presses
    ```
 
    A node whose author is the viewer is the pending review: go to step 5.
-3. **Lines.** `gh api repos/<owner>/<repo>/pulls/<n>/files` lists each file
+3. **Lines.** `gh api --paginate repos/<owner>/<repo>/pulls/<n>/files` lists each file
    with its `patch`. Map each finding to `path` and new-file `line` inside a
    hunk (`PF-002`); the rest go to the review body.
 4. **Create the pending review** from a JSON file, so quotes and code fences

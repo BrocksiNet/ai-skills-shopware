@@ -21,7 +21,6 @@ DI container and no DAL in the shop process.
 ## Install (one-liner)
 
 ```bash
-# Cursor (use -a claude-code, -a codex, -a opencode or -a antigravity for the other tools)
 npx skills add BrocksiNet/ai-skills-shopware \
   --skill sw-skill-router \
   --skill sw-help \

@@ -8,24 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-11
+
+This release adds GitHub workflow skills for opening pull requests, filing
+issues and posting review findings as a pending review, backed by team and
+per-repository preference files. Claude Code users can now install the full
+library as one plugin, Antigravity is a supported install target, and
+`sw-testing` gains seven new rules from core pull request reviews.
+
 ### Added
 
-- **Test rules from core review comments.** `sw-testing` gains seven rules
-  that reviewers kept asking for on shopware/shopware pull requests: an
-  integration test does not repeat the unit test (`TEST-038`), an optional
-  dependency with a global fallback gets one wiring test (`TEST-039`),
-  integration tests use the shared kernel (`TEST-040`), no `if` or early
-  `return` in a test (`TEST-041`), the reason goes in the assertion message
-  (`TEST-042`), no hand-built Twig or kernel in a test (`TEST-043`), and
-  literal, small test data (`TEST-044`). `TEST-017` now says how a unit test
-  gets file content without the disk, instead of recommending fixture files.
-  Each rule has a catch and ignore review pair.
 - **Claude Code plugin.** Claude Code users can install every skill in one
   step with `claude plugin install shopware-skills --marketplace
   BrocksiNet/ai-skills-shopware`. The plugin follows releases, not `main`.
   See [Claude Code plugin](docs/using/installation.md#claude-code-plugin).
+- **Antigravity install target.** Install recipes and documentation now
+  include `-a antigravity` alongside Claude Code, Cursor and Codex.
 - **Open a PR with your defaults.** The new `sw-pr-create` skill opens a pull
-  request the way you like it per repository: draft, assignees, labels,
+  request with your saved defaults per repository: draft, assignees, labels,
   reviewers by name or team alias, a conventional title and the repository's
   template. It never adds `Co-Authored-By` or "Generated with" lines, asks
   before using labels or reviewers it picked itself, and replies with the
@@ -35,24 +35,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   removes labels a workflow adds that you do not want (like `needs-triage`),
   and puts the issue on your board in the right status column.
 - **Post review findings as a pending review.** The new `sw-post-findings`
-  skill puts findings from a review on the pull request as one pending
-  GitHub review: one comment per finding on its line of the diff, in plain
-  words without rule IDs, and findings outside the diff in the review body.
-  It never submits the review, and it adds to a pending review you already
-  started instead of replacing it. You read it in the browser and submit.
-- **Names instead of logins.** Both skills read one personal `people.md`
-  that maps names and teams to GitHub logins, so "ask Alex and the checkout
-  team" just works. Unknown names are asked, never guessed. See
+  skill turns review findings into one pending GitHub review with one comment
+  per diff line in plain words, and puts findings outside the diff in the
+  review body. It never submits the review, and it adds to a pending review
+  you already started instead of replacing it.
+- **Names instead of logins.** `sw-pr-create` and `sw-issue-create` share one
+  `people.md` that maps names and teams to GitHub logins, so "ask Alex and
+  the checkout team" works without guessing unknown names. See
   [skill preferences](docs/using/skill-preferences.md#people-and-teams).
-- **Team and per-repository preferences.** Next to your personal file, a
-  repository can commit team defaults in `.ai-skills-shopware/<skill>/preferences.md`
-  and `.ai-skills-shopware/people.md`, and you can override them for one
-  repository in a git-ignored `preferences.local.md` or `people.local.md`.
-  The most specific file wins: maps merge by key, lists replace. Personal
-  paths like the worktree root are never taken from the committed file, and
-  the agent says when a value came from a project file. Used by
-  `sw-pr-create`, `sw-issue-create` and `sw-worktrees`. See
+- **Team and per-repository preferences.** Repositories can commit team
+  defaults under `.ai-skills-shopware/`, and you can override them locally in
+  git-ignored `preferences.local.md` or `people.local.md` files. Personal
+  paths like the worktree root never come from a committed project file. See
   [skill preferences](docs/using/skill-preferences.md#how-the-layers-merge).
+- **Test rules from core reviews.** `sw-testing` adds rules reviewers kept
+  asking for on shopware/shopware pull requests: keep integration tests from
+  repeating unit tests, add one wiring test for optional dependencies with a
+  global fallback, use the shared test kernel, avoid branching in tests, put
+  reasons in assertion messages, avoid hand-built Twig or kernels, and keep
+  test data literal and small. Unit tests now get file content inline or via
+  an in-memory filesystem instead of reading fixture files from disk.
 
 ### Changed
 
@@ -60,6 +62,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   comments on your own PR; the new name says so. Reinstall it under the new
   name (`npx skills add BrocksiNet/ai-skills-shopware --skill sw-pr-respond`)
   and remove the old folder.
+- **Shopware CLI 0.22 support.** `sw-plugin-development` and `sw-local-dev`
+  now cover the next-major compatibility scan, command timeouts and fix
+  reports in Shopware CLI 0.22.
+- **Administration public API and core deprecations.** `sw-admin-js` now
+  covers the expanded public API snapshot (services, stores and the
+  `Shopware` object) and names the `@bc-change` kinds for component members.
+  `sw-core-development` clarifies that public API deprecations belong in both
+  `RELEASE_INFO` and `UPGRADE` in the same pull request.
+- **Documentation index.** Pages under `docs/` are grouped by audience
+  (using, contributing, maintaining, results) with a top-level index.
+
+### For contributors
+
+- Redesigned the `CORE-063` internal-replacement review pair and added 16
+  review tasks (catch and ignore pairs) for the new `sw-testing` rules.
+- Updated drift mining state through core trunk `1f0bd153`, refreshed
+  `docs/results/README.md` coverage counts, and bumped tooling and grader
+  dependencies.
 
 ## [0.20.0] - 2026-11-27
 
@@ -1016,7 +1036,8 @@ for core, plugin and app development, testing, PHP style and research.
   and an A/B runner with optional Harbor wiring.
 - Scripts to check for updates, validate skills and run activation evals.
 
-[Unreleased]: https://github.com/BrocksiNet/ai-skills-shopware/compare/v0.20.0...main
+[Unreleased]: https://github.com/BrocksiNet/ai-skills-shopware/compare/v0.21.0...main
+[0.21.0]: https://github.com/BrocksiNet/ai-skills-shopware/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/BrocksiNet/ai-skills-shopware/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/BrocksiNet/ai-skills-shopware/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/BrocksiNet/ai-skills-shopware/compare/v0.17.0...v0.18.0
