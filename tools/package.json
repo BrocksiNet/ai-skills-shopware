@@ -27,10 +27,10 @@
   },
   "devDependencies": {
     "@stryker-mutator/core": "10.1.1",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "c8": "12.0.0",
-    "oxfmt": "0.81.0",
-    "oxlint": "1.96.0",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
     "typescript": "7.0.2"
   },
