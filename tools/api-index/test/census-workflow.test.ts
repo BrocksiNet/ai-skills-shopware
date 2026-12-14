@@ -82,6 +82,16 @@ test('build output agrees with census classes and concrete public/protected meth
   assert.match(output, /methods with a body missing in census 0/u);
   assert.match(output, /1 tags checked, 0 with differences/u);
 });
+test('index items in files the census did not measure are skipped, not reported', () => {
+  const f = setup();
+  save(f, [], []);
+  writeFileSync(join(f.raw, 'files.json.gz'), gzipSync(JSON.stringify({ files: [{ path: 'src/Other.php' }] })));
+  const output = cli('census-check', args(f));
+  assert.match(output, /ok {3}v6\.7\.0\.0: classes 0 vs 0/u);
+  assert.match(output, /1 files outside the census skipped/u);
+  writeFileSync(join(f.raw, 'files.json.gz'), gzipSync(JSON.stringify({ files: [{ path: file }] })));
+  assert.match(cli('census-check', args(f), 1), /DIFF.*only index 4/u);
+});
 test('class differences in both directions and missing concrete methods fail with bounded details', () => {
   const f = setup();
   save(
