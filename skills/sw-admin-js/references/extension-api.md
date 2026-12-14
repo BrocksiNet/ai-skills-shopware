@@ -17,9 +17,15 @@ the committed `public-api/` snapshot (`public-api/index.json` plus one
 `[scope: ...]`, `crossings`, and members, plus one report per source file for
 the registered services (`Shopware.Service('<name>')`), the Pinia stores
 (`Shopware.Store.get('<id>')`) and the `Shopware` object
-(`public-api/core/shopware.api.md`)). Core contributors regenerate it with
-`composer admin:generate-public-api`, and 6.8+ plugins can validate against it
-with `admin:check-extensions --target=<major>`.
+(`public-api/core/shopware.api.md`), and one report per folder for modules
+and routes, snippet keys, filters, directives and ACL privileges). `index.json`
+also maps every route, navigation entry, snippet key, position identifier and
+data set to the unit that owns it. Core contributors regenerate it with
+`composer admin:generate-public-api` and compare two commits with
+`composer admin:check-public-api -- <base> <head>`; every core PR gets the
+same report through its "Public API" commit status. A check of a plugin
+against the snapshot (`admin:check-extensions --target=<major>`) is not on
+trunk yet.
 
 ## Rules
 
@@ -28,7 +34,10 @@ with `admin:check-extensions --target=<major>`.
   Deprecate before you rename, move or remove one, and keep the old name
   working until the next major. On 6.8+ trunk the same holds for the
   properties and methods of a registered service, a store's state, getters and
-  actions, and the members of the `Shopware` object, unless marked `@private`.
+  actions, the members of the `Shopware` object, route and navigation names,
+  snippet keys with their placeholders and plural forms, filters, directives,
+  ACL privileges (roles, dependencies, category), position identifiers and
+  data sets, unless marked `@private`.
   Do not add a `required: true` prop to an
   existing component: every plugin that already uses it now misses the prop.
   Add it as optional with a default. A block override of a removed block
@@ -47,7 +56,12 @@ with `admin:check-extensions --target=<major>`.
   `parameter`) on a method, `PropBecomesRequired` and `PropDefaultValueChange`
   (with the new `default`) on a prop, `BecomesPrivate` on any member, and
   `ReturnTypeNarrowing` / `ReturnTypeWidening` (with the new `type`) on a
-  method or computed property. The break check does not validate the keys yet,
+  method or computed property. `RouteParentChange` (with `parent`) announces
+  a route that moves, `RegistryGroupChange` (with `group`) an ACL privilege
+  that moves to another category, and `EmitPayloadChange` an event payload
+  that changes. A snippet key has no comment: deprecate it with
+  `@deprecated tag:vX.Y.Z` for the key in the folder's `deprecated.json`, next
+  to `en.json`. The break check does not validate the keys yet,
   so a marker that names a parameter the method does not have only shows up as
   `bc_change_added`; check the name yourself.
 
