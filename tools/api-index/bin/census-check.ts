@@ -6,6 +6,10 @@
 // Classes must match both ways. Methods: every method the index lists with
 // a body must be a census unit; census units the index lacks are private
 // methods, which the index leaves out on purpose, so they are not counted.
+// When the census lists the files it measured (`files.json.gz`), only index
+// items in those files take part: the census leaves out dev and build
+// tooling (its `patterns.yaml`), and that list changes with the census, not
+// with us.
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -51,6 +55,13 @@ function censusMethods(dir: string): Set<string> {
   return out;
 }
 
+/** The files the census measured; undefined when the ref has no file list. */
+function censusFiles(dir: string): Set<string> | undefined {
+  const path = join(dir, 'files.json.gz');
+  if (!existsSync(path)) return undefined;
+  return new Set(records(readJson(path), 'files').map((entry) => stringField(entry, 'path')));
+}
+
 /** `php:A\B\C::run()` → `path|C::run`. */
 function methodKey(item: Item): string {
   const match = /^php:(?:.*\\)?([^\\]+)::(\w+)\(\)$/u.exec(item.id);
@@ -63,17 +74,23 @@ interface Comparison {
   onlyCensus: string[];
   onlyOurs: string[];
   missing: Item[];
+  skippedFiles: number;
   ok: boolean;
 }
 
 function compare(snapshot: Snapshot, dir: string): Comparison {
   const classes = censusClasses(dir);
-  const ours = new Set(snapshot.items.filter((item) => CLASS_KINDS.has(item.kind)).map((item) => item.id.slice(4)));
+  const measured = censusFiles(dir);
+  const items = measured === undefined ? snapshot.items : snapshot.items.filter((item) => measured.has(item.file));
+  const skippedFiles = new Set(
+    measured === undefined ? [] : snapshot.items.filter((item) => !measured.has(item.file)).map((item) => item.file),
+  ).size;
+  const ours = new Set(items.filter((item) => CLASS_KINDS.has(item.kind)).map((item) => item.id.slice(4)));
   const onlyCensus = [...classes].filter((name) => !ours.has(name));
   const onlyOurs = [...ours].filter((name) => !classes.has(name));
   const units = censusMethods(dir);
-  const interfaces = new Set(snapshot.items.filter((item) => item.kind === 'interface').map((item) => item.id));
-  const missing = snapshot.items
+  const interfaces = new Set(items.filter((item) => item.kind === 'interface').map((item) => item.id));
+  const missing = items
     .filter((item) => item.kind === 'method' && item.abstract !== true)
     .filter((item) => !units.has(methodKey(item)))
     .filter((item) => !interfaces.has(item.id.replace(/::\w+\(\)$/u, '')));
@@ -83,6 +100,7 @@ function compare(snapshot: Snapshot, dir: string): Comparison {
     onlyCensus,
     onlyOurs,
     missing,
+    skippedFiles,
     ok: onlyCensus.length === 0 && onlyOurs.length === 0 && missing.length === 0,
   };
 }
@@ -91,7 +109,9 @@ function printComparison(ref: string, result: Comparison, details: number): void
   process.stdout.write(
     `${result.ok ? 'ok  ' : 'DIFF'} ${ref}: classes ${result.classCount} vs ${result.censusCount}` +
       ` (only census ${result.onlyCensus.length}, only index ${result.onlyOurs.length}),` +
-      ` methods with a body missing in census ${result.missing.length}\n`,
+      ` methods with a body missing in census ${result.missing.length}` +
+      (result.skippedFiles > 0 ? `, ${result.skippedFiles} files outside the census skipped` : '') +
+      '\n',
   );
   for (const name of result.onlyCensus.slice(0, details)) process.stdout.write(`  only census: ${name}\n`);
   for (const name of result.onlyOurs.slice(0, details)) process.stdout.write(`  only index: ${name}\n`);
