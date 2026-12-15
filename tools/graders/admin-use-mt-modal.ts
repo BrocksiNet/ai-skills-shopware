@@ -9,7 +9,8 @@ export const grade: Grader = ({ workdir }) => {
   if (file === undefined) return fail('product-delete-modal not found');
   const code = stripComments(read(file));
   // Starting fixture has no local sw-modal; require the Meteor tag in markup.
-  const meteor = hasLine(code, /<mt-modal[\s/>]/u);
+  // `hasLine` checks line by line, so a tag whose attributes start on the next line ends its line.
+  const meteor = hasLine(code, /<mt-modal(?:[\s/>]|$)/u);
   const native = hasLine(
     code,
     /<dialog|HTMLDialogElement|showModal\s*\(|popovertarget|\spopover=|\spopover[\s>]|showPopover\s*\(|togglePopover\s*\(/u,
