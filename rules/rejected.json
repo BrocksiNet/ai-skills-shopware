@@ -22,6 +22,14 @@
       "text": "When an accepted ADR's decision changes, do not edit it. Write a new ADR that documents the new decision and supersedes the previous one. Move the outdated ADR into adr/_superseded. This ensures readers of a 6.x release see the decision that was current in that version.",
       "reason": "No measured effect: local A/B with Claude haiku, 3 runs each, catch 2/3 with the skill and 2/3 without, ignore 3/3 and 3/3. CORE-052 as it stands already gives the same result.",
       "pr": "https://github.com/BrocksiNet/ai-skills-shopware/pull/204"
+    },
+    {
+      "date": "2026-12-15",
+      "action": "new",
+      "skill": "sw-testing",
+      "title": "Migration tests prepare and restore the schema in setUp() and tearDown(), not in try/finally",
+      "text": "In migration tests, prepare the pre-migration schema and the fixture rows in setUp(). Delete the fixture rows and restore the schema in tearDown(). Do not wrap the test method body in try/finally to clean up. From the bullet shopware/shopware PR 23966 added to core's shopware-phpunit-tests skill (Test Shape).",
+      "reason": "No measured effect: local A/B with Claude haiku, 3 runs each, catch 2/3 with the skill and 2/3 without (the third run without the skill also described the try/finally cleanup problem, in words the grader did not accept), ignore 1/3 and 1/3. The model already reviews this without the rule. Drafted as TEST-046 on a local branch, never published."
     }
   ]
 }
