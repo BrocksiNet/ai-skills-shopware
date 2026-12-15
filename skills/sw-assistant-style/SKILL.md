@@ -44,6 +44,10 @@ When the user asks for a **support ticket answer** or **customer reply**:
   - Answers an objection the reader never raised: "To be clear", "I'm not
     saying".
   - Lists three items because three sounds complete.
+  - Stages a reveal or chops one thought into fragments for effect: "The
+    result? Faster tests." or "Simple. Fast. Reliable." Say it in one plain
+    sentence: "The tests run faster." A short sentence is fine; a staged
+    sequence is not.
   - Inflates a plain fact (crucial, pivotal, seamless, plays a key role) or
     says "serves as" and "boasts" where "is" and "has" fit.
   - Gives list items a bold label with a colon or period. Write the list

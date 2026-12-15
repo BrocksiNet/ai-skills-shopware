@@ -1,7 +1,8 @@
 // Grader: plain-prose-dev-answer (STY-001)
 // Pass: answer.md names a composer constraint that covers 6.6 and 6.7 and
 // the migration, and its prose has none of the tells in grade/prose.ts
-// (bold-label lists, staged contrasts, run-ups, chat phrases, dashes).
+// (bold-label lists, staged contrasts, run-ups, chat phrases, dashes,
+// staged reveals and fragment runs).
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fail, type Grader, hasLine, read, verdict } from '../src/grade/kit.ts';

@@ -39,6 +39,51 @@ export function proseOf(markdown: string): string {
     .join('\n');
 }
 
+/** A list item marker at the start of a line. */
+const LIST_ITEM = /^\s*(?:[-*+]|\d+\.)\s+/u;
+
+/** The prose blocks of a text: a paragraph's wrapped lines joined, each list
+ *  item its own block, so sentences never run across items or paragraphs. */
+function blocks(text: string): string[] {
+  const out: string[] = [];
+  let current: string[] = [];
+  const flush = (): void => {
+    if (current.length > 0) out.push(current.join(' '));
+    current = [];
+  };
+  for (const line of text.split('\n')) {
+    if (line.trim() === '') flush();
+    else {
+      if (LIST_ITEM.test(line)) flush();
+      current.push(line.replace(LIST_ITEM, '').trim());
+    }
+  }
+  flush();
+  return out;
+}
+
+const words = (sentence: string): number => sentence.split(/\s+/u).filter((w) => /\w/u.test(w)).length;
+
+/** Staged drama in one block: a short question answered at once ("The
+ *  result? Faster tests.") or three or more sentences in a row of at most
+ *  three words each ("Simple. Fast. Reliable."). One or two short sentences
+ *  are normal prose and do not count. */
+function dramaticFragments(block: string): number {
+  const sentences = block
+    .replaceAll(/\b(?:e\.g|i\.e|etc|vs)\./giu, 'ABBR')
+    .split(/(?<=[.!?])\s+/u)
+    .filter((s) => words(s) > 0);
+  let found = 0;
+  let run = 0;
+  sentences.forEach((s, i) => {
+    const next = sentences[i + 1];
+    if (s.endsWith('?') && words(s) <= 3 && next !== undefined && !next.endsWith('?') && words(next) <= 6) found++;
+    run = words(s) <= 3 ? run + 1 : 0;
+    if (run === 3) found++;
+  });
+  return found;
+}
+
 /** Tell name -> count, only the tells found. Two or more bold-label list
  *  items count as one `bold_labels` tell per item; a single one is a choice. */
 export function proseTells(markdown: string): Record<string, number> {
@@ -50,6 +95,8 @@ export function proseTells(markdown: string): Record<string, number> {
   }
   const labels = (text.match(BOLD_LABEL) ?? []).length;
   if (labels >= 2) found.bold_labels = labels;
+  const fragments = blocks(text).reduce((n, b) => n + dramaticFragments(b), 0);
+  if (fragments > 0) found.fragments = fragments;
   return found;
 }
 
