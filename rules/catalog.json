@@ -445,7 +445,18 @@
         "core",
         "plugin"
       ],
-      "defer_on_trunk": false
+      "defer_on_trunk": false,
+      "trunk": {
+        "enforced_by": [
+          {
+            "tool": "NoRealFilesystemInUnitTestsRule",
+            "kind": "phpstan",
+            "catches": "reports `sys_get_temp_dir()`, `tempnam()`, `getcwd()`, `mkdir()`, `unlink()`, `file_put_contents()` and the other built-in functions on its list, such as `rename()`, `copy()` and `chmod()`, and the writing methods called on a real Symfony `Filesystem`, in test classes under `Shopware\\Tests\\Unit\\`",
+            "misses": "reads such as `file_get_contents()` and `fopen()`, writes through Flysystem or a project wrapper, and plugin test namespaces",
+            "trunk_only": true
+          }
+        ]
+      }
     },
     {
       "id": "TEST-018",
@@ -3473,7 +3484,14 @@
             "tool": "no-deprecated-components",
             "kind": "eslint",
             "catches": "reports listed deprecated `sw-*` components in Administration `.html.twig` templates and autofixes them to `mt-*`",
-            "misses": "`.vue` templates, templates in JS or TS strings, raw `<dialog>` or popover markup, and `sw-*` components not in the configured list, such as `sw-loader` and `sw-popover`",
+            "misses": "`.vue` templates, templates in JS or TS strings, raw `<dialog>` or popover markup, and `sw-*` components not in the configured list, such as `sw-popover`",
+            "trunk_only": true
+          },
+          {
+            "tool": "no-sw-loader-usage",
+            "kind": "eslint",
+            "catches": "reports `sw-loader` in Administration `.html.twig` templates and autofixes it to `mt-loader` with `:backdrop=\"false\"`, unless the usage already sets `backdrop`",
+            "misses": "`.vue` templates and templates in JS or TS strings",
             "trunk_only": true
           }
         ]
