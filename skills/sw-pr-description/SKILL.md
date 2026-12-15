@@ -1,9 +1,9 @@
 ---
 name: sw-pr-description
 description: >-
-  Fill the shopware/shopware PR template sections when required or when
-  shopware-pr-hygiene is absent. On trunk, shopware-pr-hygiene decides when to
-  write the PR. Do NOT use for plugin PRs, RELEASE_INFO files
+  Fill the shopware/shopware PR template sections. Load before you write a
+  PR body or pr-body.md for shopware/shopware, or when shopware-pr-hygiene is
+  absent. On trunk, shopware-pr-hygiene decides when to write the PR. Do NOT use for plugin PRs, RELEASE_INFO files
   (sw-core-development), or just opening a PR after green tests
   (sw-pr-create).
 license: MIT
