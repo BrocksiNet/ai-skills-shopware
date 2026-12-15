@@ -2918,7 +2918,7 @@
     },
     {
       "name": "sw-pr-description",
-      "summary": "Fill the shopware/shopware PR template sections when required or when shopware-pr-hygiene is absent.",
+      "summary": "Fill the shopware/shopware PR template sections.",
       "contexts": [
         "core"
       ],

@@ -1,9 +1,9 @@
 ---
 name: sw-pr-description
 description: >-
-  Fill the shopware/shopware PR template sections when required or when
-  shopware-pr-hygiene is absent. On trunk, shopware-pr-hygiene decides when to
-  write the PR. Do NOT use for plugin PRs, RELEASE_INFO files
+  Fill the shopware/shopware PR template sections. Load before you write a
+  PR body or pr-body.md for shopware/shopware, or when shopware-pr-hygiene is
+  absent. On trunk, shopware-pr-hygiene decides when to write the PR. Do NOT use for plugin PRs, RELEASE_INFO files
   (sw-core-development), or just opening a PR after green tests
   (sw-pr-create).
 license: MIT
@@ -44,6 +44,10 @@ Read the reference that matches the task or the files it changes:
   agent block, its rules win.
 - **PRD-004** Link issues in section 1 with `closes #N` (closes on merge) or
   `relates #N`.
+- **PRD-010** Those `closes`/`relates` lines stay bare. Any other issue or PR
+  reference is a Markdown link, `[#24083](https://github.com/shopware/shopware/issues/24083)`,
+  after your own words for it: GitHub expands a bare `#N` or URL into its
+  title and status icon.
 - **PRD-009** For a diff over about 400 lines, say in section 4 why it is not
   split, or name the follow-up PRs.
 

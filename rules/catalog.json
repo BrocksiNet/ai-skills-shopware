@@ -5179,6 +5179,24 @@
       "defer_on_trunk": false
     },
     {
+      "id": "PRD-010",
+      "skill": "sw-pr-description",
+      "file": "skills/sw-pr-description/SKILL.md",
+      "title": "Other issue and PR references as explicit Markdown links; closes and relates lines stay bare",
+      "status": "active",
+      "since": "2026-12-15",
+      "eval": "pr-body-explicit-issue-links",
+      "core_guide_ids": [],
+      "audience": [
+        "core"
+      ],
+      "defer_on_trunk": true,
+      "trunk": {
+        "source": ".agents/skills/shopware-pr-hygiene/SKILL.md#issue-and-pr-references",
+        "commit": "1fe2f19c0c3f49bd46c76bc0e391ef8783a9f0d6"
+      }
+    },
+    {
       "id": "REV-034",
       "skill": "sw-review-learnings",
       "file": "skills/sw-review-learnings/references/code-comments.md",
