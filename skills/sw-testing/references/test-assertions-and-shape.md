@@ -100,8 +100,8 @@ A test must never let production or framework code call `exit()`, `die()`, or
   from the assertions that depend on it. The exception is a class whose job
   is the disk itself (a directory scanner, a file lock); document it in the
   class docblock or test it in the integration suite.
-- When a test **must** write to disk, use Symfony `Filesystem` — not raw
-  `mkdir` / `file_put_contents` / `unlink` / `rmdir`.
+- When an integration test **must** write to disk, use Symfony
+  `Filesystem` — not raw `mkdir` / `file_put_contents` / `unlink` / `rmdir`.
 
 ## DBAL in unit tests
 

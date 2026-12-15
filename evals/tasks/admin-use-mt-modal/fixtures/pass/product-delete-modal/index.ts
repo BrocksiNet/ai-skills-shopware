@@ -1,6 +1,8 @@
 const ProductDeleteModal = {
     template: `
-        <mt-modal class="product-delete-modal">
+        <mt-modal
+            class="product-delete-modal"
+        >
             <mt-popover>
                 <p>Delete this product?</p>
             </mt-popover>
