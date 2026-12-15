@@ -1,8 +1,8 @@
 diff --git a/src/Core/Content/Bundle/DataAbstractionLayer/BundlePriceUpdater.php b/src/Core/Content/Bundle/DataAbstractionLayer/BundlePriceUpdater.php
-index ec7d840..e55c4a9 100644
+index ec7d840..d401869 100644
 --- a/src/Core/Content/Bundle/DataAbstractionLayer/BundlePriceUpdater.php
 +++ b/src/Core/Content/Bundle/DataAbstractionLayer/BundlePriceUpdater.php
-@@ -24,20 +24,41 @@ class BundlePriceUpdater
+@@ -24,20 +24,44 @@ class BundlePriceUpdater
          }
  
          $slots = $this->connection->fetchAllAssociative(
@@ -16,7 +16,7 @@ index ec7d840..e55c4a9 100644
              ['ids' => ArrayParameterType::BINARY]
          );
  
-+        // Optional slots are priced in the cart now, so they must not keep a
++        // Optional slots are priced in the cart, so they must not keep a
 +        // stored price. Only slots that still have one are written.
 +        $staleOptionalIds = [];
 +        foreach ($slots as $slot) {
@@ -25,12 +25,15 @@ index ec7d840..e55c4a9 100644
 +            }
 +        }
 +
++        // Update by primary key, so the statement locks only the rows it changes.
 +        if ($staleOptionalIds !== []) {
-+            $this->connection->executeStatement(
-+                'UPDATE swag_bundle_slot SET resolved_price = NULL WHERE id IN (:ids)',
-+                ['ids' => Uuid::fromHexToBytesList($staleOptionalIds)],
-+                ['ids' => ArrayParameterType::BINARY]
-+            );
++            RetryableQuery::retryable($this->connection, function () use ($staleOptionalIds): void {
++                $this->connection->executeStatement(
++                    'UPDATE swag_bundle_slot SET resolved_price = NULL WHERE id IN (:ids)',
++                    ['ids' => Uuid::fromHexToBytesList($staleOptionalIds)],
++                    ['ids' => ArrayParameterType::BINARY]
++                );
++            });
 +        }
 +
          $query = new RetryableQuery(

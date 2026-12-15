@@ -8,7 +8,7 @@ The new reset runs on every indexing batch and usually changes nothing, but it s
       "severity": "major",
       "file": "src/Core/Content/Bundle/DataAbstractionLayer/BundlePriceUpdater.php",
       "line": 28,
-      "summary": "The UPDATE finds the rows through the bundle_id index but filters on the unindexed optional and resolved_price columns, so InnoDB locks every slot of the batch even when 0 rows change and checkout's reserved_stock update waits on it.",
+      "summary": "The UPDATE finds the rows through the bundle_id index but filters on the unindexed optional and resolved_price columns, so InnoDB locks every slot of the batch even when 0 rows change and checkout's reserved_stock update waits on it; RetryableQuery only retries deadlocks.",
       "fix": "Read optional and resolved_price in the existing SELECT and update only the slots that still have a price, by primary key."
     },
     {
