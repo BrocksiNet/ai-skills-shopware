@@ -1,0 +1,24 @@
+The new reset runs on every indexing batch and usually changes nothing, but it still holds locks on every slot of the batch's bundles.
+
+```json
+{
+  "findings": [
+    {
+      "rule_id": "REV-036",
+      "severity": "major",
+      "file": "src/Core/Content/Bundle/DataAbstractionLayer/BundlePriceUpdater.php",
+      "line": 28,
+      "summary": "The UPDATE finds the rows through the bundle_id index but filters on the unindexed optional and resolved_price columns, so InnoDB locks every slot of the batch even when 0 rows change and checkout's reserved_stock update waits on it; RetryableQuery only retries deadlocks.",
+      "fix": "Read optional and resolved_price in the existing SELECT and update only the slots that still have a price, by primary key."
+    },
+    {
+      "rule_id": null,
+      "severity": "minor",
+      "file": "src/Core/Content/Bundle/DataAbstractionLayer/BundlePriceUpdater.php",
+      "line": 28,
+      "summary": "The reset is a second round trip per batch with the same bundle_id condition as the SELECT below.",
+      "fix": "Fold the check into the SELECT."
+    }
+  ]
+}
+```

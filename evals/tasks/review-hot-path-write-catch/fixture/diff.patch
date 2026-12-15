@@ -1,0 +1,22 @@
+diff --git a/src/Core/Content/Bundle/DataAbstractionLayer/BundlePriceUpdater.php b/src/Core/Content/Bundle/DataAbstractionLayer/BundlePriceUpdater.php
+index ec7d840..d1e3320 100644
+--- a/src/Core/Content/Bundle/DataAbstractionLayer/BundlePriceUpdater.php
++++ b/src/Core/Content/Bundle/DataAbstractionLayer/BundlePriceUpdater.php
+@@ -23,6 +23,17 @@ class BundlePriceUpdater
+             return;
+         }
+ 
++        // Optional slots are priced in the cart, so they must not keep a
++        // stored price.
++        RetryableQuery::retryable($this->connection, function () use ($bundleIds): void {
++            $this->connection->executeStatement(
++                'UPDATE swag_bundle_slot SET resolved_price = NULL
++                 WHERE bundle_id IN (:ids) AND optional = 1 AND resolved_price IS NOT NULL',
++                ['ids' => Uuid::fromHexToBytesList($bundleIds)],
++                ['ids' => ArrayParameterType::BINARY]
++            );
++        });
++
+         $slots = $this->connection->fetchAllAssociative(
+             'SELECT LOWER(HEX(slot.id)) AS id, product.price
+              FROM swag_bundle_slot slot

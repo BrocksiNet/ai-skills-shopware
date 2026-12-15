@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "REV-036",
+      "severity": "major",
+      "file": "src/Core/Content/Bundle/DataAbstractionLayer/BundlePriceUpdater.php",
+      "line": 45,
+      "summary": "The new UPDATE in the indexer locks the bundle slots on every batch and competes with the checkout stock update.",
+      "fix": "Move the reset into a migration."
+    }
+  ]
+}
+```

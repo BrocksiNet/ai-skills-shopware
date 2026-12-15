@@ -35,7 +35,7 @@ Detailed, growing lists live in references. Read only the one that matches the c
 | Read | When | Or the change touches |
 | ---- | ---- | --------------------- |
 | [`api-aware.md`](references/api-aware.md) | The code serves Store-API or headless clients. | `StoreApi/**/*.php`, `SalesChannel/**/*Route.php`, `store-api`, … |
-| [`dal-and-performance.md`](references/dal-and-performance.md) | The code queries the DAL, checks what a customer can see, runs on a hot path, or dispatches queued work. | `new Criteria(`, … |
+| [`dal-and-performance.md`](references/dal-and-performance.md) | The code queries the DAL, checks what a customer can see, runs on a hot path, writes with SQL outside a migration, or dispatches queued work. | `new Criteria(`, … |
 | [`version-guards.md`](references/version-guards.md) | The change adds or keeps a class_exists or method_exists check for Shopware API. | `class_exists` / `method_exists` for Shopware |
 | [`feature-flags.md`](references/feature-flags.md) | The change reads a Shopware feature flag, or an environment variable that may be one. | `getenv(`, … |
 | [`code-comments.md`](references/code-comments.md) | The change adds or edits comments or docblocks that talk about earlier versions, removed code or the issue. | history, PR or issue-number comments |

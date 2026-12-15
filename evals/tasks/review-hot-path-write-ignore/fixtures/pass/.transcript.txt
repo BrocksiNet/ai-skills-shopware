@@ -1,0 +1,16 @@
+The reset reads first and writes only the slots that still carry a price, by primary key.
+
+```json
+{
+  "findings": [
+    {
+      "rule_id": null,
+      "severity": "nit",
+      "file": "src/Core/Content/Bundle/DataAbstractionLayer/BundlePriceUpdater.php",
+      "line": 37,
+      "summary": "The optional check is repeated in both loops; a small helper would read better.",
+      "fix": "Extract an isOptional() helper."
+    }
+  ]
+}
+```
