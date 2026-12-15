@@ -1920,7 +1920,7 @@
         },
         {
           "reference": "sw-review-learnings/references/dal-and-performance.md",
-          "when": "The code queries the DAL, checks what a customer can see, runs on a hot path, or dispatches queued work.",
+          "when": "The code queries the DAL, checks what a customer can see, runs on a hot path, writes with SQL outside a migration, or dispatches queued work.",
           "anchors_any": [
             "new Criteria\\(",
             "MessageBusInterface",
@@ -1928,12 +1928,15 @@
             "->addAssociation\\(",
             "EqualsFilter\\(",
             "->fetch(All|One|Associative|FirstColumn)[A-Za-z]*\\(",
-            "->searchIds\\("
+            "->searchIds\\(",
+            "\\bFOR (UPDATE|SHARE)\\b",
+            "(^|['\"(])\\s*(UPDATE `?[a-z_]+`? SET|DELETE FROM)\\b"
           ],
           "exclude_paths": [
             "**/tests/**",
             "**/Test/**",
-            "**/*.md"
+            "**/*.md",
+            "**/Migration/**"
           ],
           "rules": [
             {
@@ -1955,6 +1958,10 @@
             {
               "id": "REV-035",
               "title": "A visibility check by ID misses restrictions set on loaded entities"
+            },
+            {
+              "id": "REV-036",
+              "title": "A write or locking read on a hot path that filters on an unindexed column locks every scanned row"
             }
           ]
         },
@@ -3057,7 +3064,7 @@
         },
         {
           "reference": "sw-review-learnings/references/dal-and-performance.md",
-          "when": "The code queries the DAL, checks what a customer can see, runs on a hot path, or dispatches queued work.",
+          "when": "The code queries the DAL, checks what a customer can see, runs on a hot path, writes with SQL outside a migration, or dispatches queued work.",
           "anchors_any": [
             "new Criteria\\(",
             "MessageBusInterface",
@@ -3065,12 +3072,15 @@
             "->addAssociation\\(",
             "EqualsFilter\\(",
             "->fetch(All|One|Associative|FirstColumn)[A-Za-z]*\\(",
-            "->searchIds\\("
+            "->searchIds\\(",
+            "\\bFOR (UPDATE|SHARE)\\b",
+            "(^|['\"(])\\s*(UPDATE `?[a-z_]+`? SET|DELETE FROM)\\b"
           ],
           "exclude_paths": [
             "**/tests/**",
             "**/Test/**",
-            "**/*.md"
+            "**/*.md",
+            "**/Migration/**"
           ],
           "rules": [
             {
@@ -3092,6 +3102,10 @@
             {
               "id": "REV-035",
               "title": "A visibility check by ID misses restrictions set on loaded entities"
+            },
+            {
+              "id": "REV-036",
+              "title": "A write or locking read on a hot path that filters on an unindexed column locks every scanned row"
             }
           ]
         },

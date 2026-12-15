@@ -1,0 +1,8 @@
+{
+  "sw-extension-review": [
+    "../sw-review-learnings/references/dal-and-performance.md"
+  ],
+  "sw-review-learnings": [
+    "references/dal-and-performance.md"
+  ]
+}

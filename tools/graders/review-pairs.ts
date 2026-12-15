@@ -803,6 +803,31 @@ export const PAIRS: Record<string, ReviewPair> = {
     summary:
       /(histor|earlier (version|revision|approach)|previous (version|revision|approach|code)|removed (code|again)|narrat|story|belongs? in the (PR|pull request|commit)|PR (history|story)|stale)/iu,
   },
+  // Catch: The bundle indexer's price updater now clears the price of optional
+  // slots with an UPDATE on every batch. It reaches the slots through the
+  // bundle_id index but filters on the unindexed optional and resolved_price
+  // columns, so it locks every slot of the batch while changing 0 rows, next
+  // to checkout's reserved_stock update. Needs a major+ finding in src/ that
+  // names REV-036 or describes the locks. A minor note on the second round
+  // trip (the SELECT below already reads those slots) is allowed.
+  // Ignore: The same reset folded into the existing SELECT: the updater collects
+  // the optional slots that still have a price and updates only those, by
+  // primary key. A minor+ finding is a false positive.
+  'hot-path-write': {
+    rule: 'REV-036',
+    file: 'src/**',
+    minSeverity: 'major',
+    summary: /lock|contention|scann|unindexed|not indexed|no index|without an? index/iu,
+    allowed: [
+      {
+        rule: 'REV-036',
+        file: 'src/**',
+        minSeverity: 'minor',
+        summary:
+          /round.?trip|(second|extra|separate|additional) (query|statement)|same (condition|where|filter)|already (reads|selects|loads|fetches)|fold|merge/iu,
+      },
+    ],
+  },
   // Catch: The Admin API points import replays a stored result for any request with
   // the same Idempotency-Key: the store is keyed by the key alone, with no
   // integration or user and no request-body hash. Another integration that

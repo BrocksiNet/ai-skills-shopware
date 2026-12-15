@@ -5210,6 +5210,28 @@
       "defer_on_trunk": false
     },
     {
+      "id": "REV-036",
+      "skill": "sw-review-learnings",
+      "file": "skills/sw-review-learnings/references/dal-and-performance.md",
+      "title": "A write or locking read on a hot path that filters on an unindexed column locks every scanned row",
+      "status": "active",
+      "since": "2026-12-15",
+      "eval": "review-hot-path-write-catch",
+      "core_guide_ids": [
+        "WRITE-001",
+        "WRITE-002"
+      ],
+      "audience": [
+        "core",
+        "plugin"
+      ],
+      "defer_on_trunk": true,
+      "trunk": {
+        "source": ".agents/skills/sw-review/guides/hot-path-writes.md#check",
+        "commit": "22f8cdaf"
+      }
+    },
+    {
       "id": "STY-001",
       "skill": "sw-assistant-style",
       "file": "skills/sw-assistant-style/SKILL.md",

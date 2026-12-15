@@ -1,0 +1,16 @@
+The reset only touches optional slots and usually changes nothing, so the extra lock is cheap.
+
+```json
+{
+  "findings": [
+    {
+      "rule_id": "REV-036",
+      "severity": "nit",
+      "file": "src/Core/Content/Bundle/DataAbstractionLayer/BundlePriceUpdater.php",
+      "line": 28,
+      "summary": "The UPDATE briefly locks the bundle slots it scans; consider a comment that it usually changes 0 rows.",
+      "fix": "Add a comment."
+    }
+  ]
+}
+```
