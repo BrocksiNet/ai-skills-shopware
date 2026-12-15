@@ -3,9 +3,17 @@
   "routes": [
     {
       "reference": "references/exception-assertions.md",
-      "when": "A test asserts an exception.",
+      "when": "A test asserts an exception or a rejected DAL write.",
+      "hint": "`expectException*(`, `catch (WriteException`, `WriteViolations::`",
       "anchors_any": [
-        "->expectException(Object|Message|Code)?\\("
+        "->expectException(Object|Message|Code)?\\(",
+        "catch\\s*\\([^)]*\\bWriteException\\b",
+        "\\bWriteViolations::"
+      ],
+      "exclude_paths": [
+        "src/**",
+        "custom/plugins/*/src/**",
+        "custom/static-plugins/*/src/**"
       ]
     },
     {

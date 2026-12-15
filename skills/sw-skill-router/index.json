@@ -2228,14 +2228,25 @@
         },
         {
           "reference": "sw-testing/references/exception-assertions.md",
-          "when": "A test asserts an exception.",
+          "when": "A test asserts an exception or a rejected DAL write.",
           "anchors_any": [
-            "->expectException(Object|Message|Code)?\\("
+            "->expectException(Object|Message|Code)?\\(",
+            "catch\\s*\\([^)]*\\bWriteException\\b",
+            "\\bWriteViolations::"
+          ],
+          "exclude_paths": [
+            "src/**",
+            "custom/plugins/*/src/**",
+            "custom/static-plugins/*/src/**"
           ],
           "rules": [
             {
               "id": "TEST-001",
               "title": "Assert exceptions with expectExceptionObject"
+            },
+            {
+              "id": "TEST-045",
+              "title": "Assert rejected DAL writes with WriteViolations"
             }
           ]
         }
@@ -3481,14 +3492,25 @@
       "routes": [
         {
           "reference": "sw-testing/references/exception-assertions.md",
-          "when": "A test asserts an exception.",
+          "when": "A test asserts an exception or a rejected DAL write.",
           "anchors_any": [
-            "->expectException(Object|Message|Code)?\\("
+            "->expectException(Object|Message|Code)?\\(",
+            "catch\\s*\\([^)]*\\bWriteException\\b",
+            "\\bWriteViolations::"
+          ],
+          "exclude_paths": [
+            "src/**",
+            "custom/plugins/*/src/**",
+            "custom/static-plugins/*/src/**"
           ],
           "rules": [
             {
               "id": "TEST-001",
               "title": "Assert exceptions with expectExceptionObject"
+            },
+            {
+              "id": "TEST-045",
+              "title": "Assert rejected DAL writes with WriteViolations"
             }
           ]
         },

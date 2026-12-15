@@ -30,7 +30,7 @@ Read only the reference that matches the task or the files it changes:
 <!-- routes:start: generated from routes.json by `node tools/bin/render-routes.ts`; do not edit -->
 | Read | When | Or the change touches |
 | ---- | ---- | --------------------- |
-| [`exception-assertions.md`](references/exception-assertions.md) | A test asserts an exception. | `->expectException(Object\|Message\|Code)?(` |
+| [`exception-assertions.md`](references/exception-assertions.md) | A test asserts an exception or a rejected DAL write. | `expectException*(`, `catch (WriteException`, `WriteViolations::` |
 | [`test-assertions-and-shape.md`](references/test-assertions-and-shape.md) | A test uses assertEquals, skips a test, mocks DBAL or callbacks, observes events, branches, comments an assertion, generates bulk data, reads files, or adds/edits data providers. | `assertEquals`, `EventHookDispatcher`, `#[DataProvider]`, `if (` / `//` / `range(` in a test |
 | [`flags-stubs-and-reflection.md`](references/flags-stubs-and-reflection.md) | A test toggles feature flags, stubs DAL repositories, or uses reflection. | `#[DisabledFeatures]`, `Feature::skip*`, `Reflection*`, `EntityRepository` stub |
 | [`integration-repository.md`](references/integration-repository.md) | An integration test reads or writes through a repository. | `tests/integration/**/*Test.php`, `IntegrationTestBehaviour` |
@@ -78,6 +78,9 @@ These match PHPStan rules and reviewer expectations on core PRs:
 
 - **`expectExceptionObject` only** (`TEST-001`) — not `expectExceptionMessage()`,
   `expectExceptionCode()`, or string matching on exception text. See `exception-assertions.md`.
+- **Rejected DAL writes** (`TEST-045`) — `WriteViolations::assertRejectedAt()`,
+  `assertRejected()` or `assertAccepted()`, not a hand-written
+  `catch (WriteException)`. See `exception-assertions.md`.
 - **TEST-002** **No `#[Depends]`** on integration tests; never combine `#[Depends]` with
   `#[DataProvider]` (shuffle-unsafe).
 - **TEST-005** **Data providers** — use named **`yield`** cases in unit tests (not `return []`);

@@ -161,6 +161,8 @@ itself. Do not report them on a plugin or app diff:
 - `TEST-007`, `TEST-008`, `TEST-010`, `TEST-015`: core's `#[Package]`,
   `@internal`, cross-test `@see`, and `#[CoversClass]` conventions live in
   `core-platform-patterns.md`; a plugin test needs none of them.
+- `TEST-045`: core's `WriteViolations` test helper is `@internal`, so a
+  plugin test may catch the `WriteException` itself.
 - `CORE-064` and `CORE-065`: shims for core removals and gating code that
   ends at the major.
 - `CORE-011`, `CORE-012`, `CORE-013`, `CORE-014`, `CORE-015`, `CORE-017`,
