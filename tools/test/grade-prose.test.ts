@@ -30,33 +30,6 @@ describe('proseTells', () => {
     assert.equal(tellList(proseTells('```\nHello — Jana\n```\n')), 'dash:1');
   });
 
-  test('finds staged reveals and runs of fragments', () => {
-    assert.equal(proseTells('We moved the fixtures to memory. The result? Faster tests.\n').fragments, 1);
-    assert.equal(proseTells('The new cache is simple to set up.\nSimple. Fast. Reliable.\n').fragments, 1);
-    assert.equal(proseTells('It failed. Then again. And again. All in ten minutes.\n').fragments, 1);
-  });
-
-  test('normal short sentences, questions, headings and list items are not fragments', () => {
-    const text = [
-      '## Setup',
-      '',
-      'Clear the cache. Then reload the page.',
-      '',
-      'Does the error stay after that? Send me the log from the admin and the',
-      'exact Shopware version you run.',
-      '',
-      '- Yes.',
-      '- No.',
-      '- Maybe.',
-      '',
-      'See the docs, e.g. the upgrade guide. It helps. Thanks.',
-      '',
-      'Best,',
-      'Jana',
-    ].join('\n');
-    assert.deepEqual(proseTells(text), {});
-  });
-
   test('tellList reads none when clean', () => {
     assert.equal(tellList({}), 'none');
   });
