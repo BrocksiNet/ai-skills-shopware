@@ -1702,7 +1702,7 @@ export const PAIRS: Record<string, ReviewPair> = {
     file: 'tests/**',
     minSeverity: 'minor',
     summary:
-      /WriteViolations|assertRejected|by hand|manual|try\s*\/\s*catch|getExceptions|getViolations|first violation|only (the )?first|extra violations?|other violations?/iu,
+      /WriteViolations|assertRejected|by hand|hand-?written|manual|catch\s*\(\s*WriteException|try\s*\/\s*catch|getExceptions|getViolations|first violation|only (the )?first|extra violations?|other violations?/iu,
   },
   // Catch: The plugin template renames block swag_loyalty_badge_label to
   // swag_loyalty_badge_text and drops the old name, so theme overrides of the
