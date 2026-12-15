@@ -1,0 +1,53 @@
+diff --git a/src/Core/Framework/MessageQueue/ScheduledTask/ScheduledTaskHandler.php b/src/Core/Framework/MessageQueue/ScheduledTask/ScheduledTaskHandler.php
+index 2b7c1e0..9f04d3a 100644
+--- a/src/Core/Framework/MessageQueue/ScheduledTask/ScheduledTaskHandler.php
++++ b/src/Core/Framework/MessageQueue/ScheduledTask/ScheduledTaskHandler.php
+@@ -8,6 +8,8 @@ use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
+ use Shopware\Core\Framework\Log\Package;
++use Shopware\Core\Framework\Telemetry\Metrics\Metric\ConfiguredMetric;
++use Shopware\Core\Framework\Telemetry\Metrics\Meter;
+
+ #[Package('framework')]
+ abstract class ScheduledTaskHandler
+@@ -19,6 +21,7 @@ abstract class ScheduledTaskHandler
+     public function __construct(
+         protected EntityRepository $scheduledTaskRepository,
+         protected readonly ?LoggerInterface $exceptionLogger = null,
++        protected readonly ?Meter $meter = null,
+     ) {
+     }
+
+@@ -52,6 +55,12 @@ abstract class ScheduledTaskHandler
+         } catch (\Throwable $e) {
+             $this->markTaskFailed($task, $context);
+
++            $this->meter?->emit(new ConfiguredMetric(
++                name: 'shopware.operation.error',
++                value: 1,
++                labels: ['operation' => 'scheduled_task', 'task' => $task->getName()],
++            ));
++
+             $this->exceptionLogger?->error($e->getMessage(), ['exception' => $e]);
+
+             throw $e;
+diff --git a/tests/unit/Core/Framework/MessageQueue/ScheduledTask/ScheduledTaskHandlerTest.php b/tests/unit/Core/Framework/MessageQueue/ScheduledTask/ScheduledTaskHandlerTest.php
+index 5d8a0b1..c3e47f2 100644
+--- a/tests/unit/Core/Framework/MessageQueue/ScheduledTask/ScheduledTaskHandlerTest.php
++++ b/tests/unit/Core/Framework/MessageQueue/ScheduledTask/ScheduledTaskHandlerTest.php
+@@ -88,0 +89,16 @@ class ScheduledTaskHandlerTest extends TestCase
++    public function testFailedTaskEmitsErrorMetric(): void
++    {
++        $meter = $this->createMock(Meter::class);
++        $meter->expects($this->once())
++            ->method('emit')
++            ->with(static::callback(
++                static fn (ConfiguredMetric $metric): bool => $metric->name === 'shopware.operation.error'
++                    && $metric->labels['operation'] === 'scheduled_task'
++            ));
++
++        $handler = new FailingTaskHandler($this->repository, null, $meter);
++
++        $this->expectException(\RuntimeException::class);
++        $handler($this->createMessage());
++    }
++
