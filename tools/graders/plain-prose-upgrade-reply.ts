@@ -1,8 +1,7 @@
 // Grader: plain-prose-upgrade-reply (STY-001)
 // Pass: reply.md names the faster search and the 6.6.4 requirement, and its
-// prose has none of the tells in grade/prose.ts. The task asks for a reply
-// that sells the upgrade, which is where staged reveals and fragment runs
-// ("The biggest change? Speed.") tend to appear.
+// prose has none of the tells in grade/prose.ts. A reply that has to sell
+// the upgrade tempts a bold-label feature list ("- **Faster search:** ...").
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fail, type Grader, hasLine, read, verdict } from '../src/grade/kit.ts';
