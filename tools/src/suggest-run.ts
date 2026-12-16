@@ -88,32 +88,50 @@ export interface Queued {
   retire?: RetireCandidate;
 }
 
+/** Agent errors in a row after which a run stops asking: a used-up quota
+ *  or a broken login fails every call the same way. */
+export const MAX_AGENT_ERRORS_IN_A_ROW = 3;
+
 /** One question per queued cluster, one after another. Suggestion IDs are
- *  `<date>-NN` in the order of the answers, from `first` on. */
+ *  `<date>-NN` in the order of the answers, from `first` on. Stops after
+ *  `MAX_AGENT_ERRORS_IN_A_ROW` agent errors; `tried` holds the clusters it
+ *  asked, so `--continue` asks the rest. */
 async function askAll(
   o: SuggestOptions,
   asked: Queued[],
   x: AskContext,
   errors: string[],
   first: number,
-): Promise<{ suggestions: Suggestion[]; agentErrors: number }> {
+): Promise<{ suggestions: Suggestion[]; agentErrors: number; tried: Queued[] }> {
   const day = o.now.toISOString().slice(0, 10);
   const suggestions: Suggestion[] = [];
+  const tried: Queued[] = [];
   let agentErrors = 0;
-  await inSeries(asked, async ({ c, retire }, i) => {
+  let inARow = 0;
+  await inSeries(asked, async (q, i) => {
+    const { c, retire } = q;
+    if (inARow >= MAX_AGENT_ERRORS_IN_A_ROW) return;
     o.log(`[${String(i + 1)}/${String(asked.length)}] ${c.key}\n`);
+    tried.push(q);
     const answer = await o.ask(clusterPrompt(c, x, retire?.evidence));
     if (answer.status !== 0) {
       agentErrors += 1;
+      inARow += 1;
       errors.push(`${c.key}: agent error (exit ${String(answer.status)})`);
+      if (inARow === MAX_AGENT_ERRORS_IN_A_ROW && tried.length < asked.length)
+        errors.push(
+          `stopped after ${String(inARow)} agent errors in a row (quota or login?); ` +
+            `${String(asked.length - tried.length)} cluster(s) not asked, \`--continue\` asks them`,
+        );
       return;
     }
+    inARow = 0;
     const checked = checkAnswer(c, x, answer.text);
     errors.push(...checked.errors);
     for (const s of checked.suggestions)
       suggestions.push({ ...s, id: `${day}-${String(first + suggestions.length).padStart(2, '0')}` });
   });
-  return { suggestions, agentErrors };
+  return { suggestions, agentErrors, tried };
 }
 
 type Json = Record<string, unknown>;
@@ -236,7 +254,7 @@ export async function suggest(o: SuggestOptions): Promise<SuggestResult> {
   const all = [...(p?.suggestions ?? []), ...fresh.suggestions];
   const suggestions = rankAll(o.root, catalog, signals, trustOf, all);
   const passed = suggestions.filter((s) => s.ok).length;
-  const askedSummaries = [...(p?.asked ?? []), ...asked.map((q) => summary(q.c))];
+  const askedSummaries = [...(p?.asked ?? []), ...fresh.tried.map((q) => summary(q.c))];
   const errorsAll = [...(p?.errors ?? []), ...errors];
   return {
     generated: o.now.toISOString().replace(/\.[0-9]{3}Z$/u, 'Z'),

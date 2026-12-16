@@ -210,4 +210,7 @@ other workflow, so close and reopen it to run `validate.yml`.
 Each run costs Copilot premium requests: one per cluster asked (at most
 `SUGGEST_MAX_CLUSTERS`, 20) for the proposals, and one draft session plus
 the A/B sessions per `/draft`. When the monthly quota is gone, every
-session fails with a quota error until it resets.
+session fails with a quota error until it resets. A run stops asking after
+3 agent errors in a row and lists the clusters it left out; `--continue`
+asks them later. When every agent call failed, the run fails and posts no
+comment, so dispatch it again with `opencode` or wait for the reset.

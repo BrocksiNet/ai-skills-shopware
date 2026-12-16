@@ -10,7 +10,14 @@ import { githubApi } from './github.ts';
 import { parseSince } from './suggest-load.ts';
 import { writeSuggestions } from './suggest-render.ts';
 import { allBaselines } from './suggest-retire.ts';
-import { DEFAULT_MAX_CLUSTERS, DEFAULT_MAX_SIGNALS, readResult, SUGGESTIONS_DIR, suggest } from './suggest-run.ts';
+import {
+  DEFAULT_MAX_CLUSTERS,
+  DEFAULT_MAX_SIGNALS,
+  readResult,
+  SUGGESTIONS_DIR,
+  type SuggestResult,
+  suggest,
+} from './suggest-run.ts';
 
 /** The parsed flags; tools/bin/suggest-rules.ts documents them. */
 export interface SuggestFlags {
@@ -59,6 +66,22 @@ async function fetchText(url: string): Promise<string> {
   return response.text();
 }
 
+/** The summary line and the files written. A run whose every agent call
+ *  failed (a used-up quota, a broken login) must not pass as "0 proposals":
+ *  the files stay, the run fails. */
+function summaryOf(n: SuggestResult['counts'], files: string[], usageLog: string): string {
+  if (n.asked > 0 && n.agent_errors === n.asked)
+    throw new Error(
+      `every agent call failed (${String(n.agent_errors)} of ${String(n.asked)}); ` +
+        `the agent's errors are above, the files at ${files.join(', ')}`,
+    );
+  return (
+    `${String(n.signals)} signal(s), ${String(n.clusters)} cluster(s), ${String(n.asked)} agent call(s) ` +
+    `(${String(n.over_cap)} over the cap, ${String(n.agent_errors)} error(s)), ${String(n.proposals)} proposal(s), ` +
+    `${String(n.passed)} passed the checks. Tokens: ${sumUsage(usageLog)}.\n${files.join('\n')}\n`
+  );
+}
+
 /** Runs suggest-rules for parsed flags; returns the summary line and the
  *  files written. */
 export async function suggestCommand(
@@ -101,12 +124,7 @@ export async function suggestCommand(
       log,
     });
     const files = writeSuggestions(resolve(f.out ?? join(root, SUGGESTIONS_DIR)), result);
-    const n = result.counts;
-    return (
-      `${String(n.signals)} signal(s), ${String(n.clusters)} cluster(s), ${String(n.asked)} agent call(s) ` +
-      `(${String(n.over_cap)} over the cap, ${String(n.agent_errors)} error(s)), ${String(n.proposals)} proposal(s), ` +
-      `${String(n.passed)} passed the checks. Tokens: ${sumUsage(usageLog)}.\n${files.join('\n')}\n`
-    );
+    return summaryOf(result.counts, files, usageLog);
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
