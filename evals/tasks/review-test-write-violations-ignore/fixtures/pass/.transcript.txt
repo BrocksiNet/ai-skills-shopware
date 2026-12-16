@@ -1,0 +1,7 @@
+Both rejections are asserted per pointer with WriteViolations. Nothing to report.
+
+```json
+{
+  "findings": []
+}
+```

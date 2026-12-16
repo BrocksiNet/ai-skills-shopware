@@ -67,7 +67,7 @@ Read the references the change selects:
 | [`testing: flags-stubs-and-reflection.md`](../sw-testing/references/flags-stubs-and-reflection.md) | A test toggles feature flags, stubs DAL repositories, or uses reflection. | `#[DisabledFeatures]`, `Feature::skip*`, `Reflection*`, `EntityRepository` stub |
 | [`testing: integration-repository.md`](../sw-testing/references/integration-repository.md) | An integration test reads or writes through a repository. | `tests/integration/**/*Test.php`, `IntegrationTestBehaviour` |
 | [`testing: test-levels.md`](../sw-testing/references/test-levels.md) | A change adds or moves an integration, devops or template test, boots a kernel in a test, or makes a constructor argument optional with a global fallback. | `tests/integration/**`, `tests/devops/**`, `?RequestStack $x = null`, `new Kernel(` |
-| [`testing: exception-assertions.md`](../sw-testing/references/exception-assertions.md) | A test asserts an exception. | `->expectException(Object\|Message\|Code)?(` |
+| [`testing: exception-assertions.md`](../sw-testing/references/exception-assertions.md) | A test asserts an exception or a rejected DAL write. | `expectException*(`, `catch (WriteException`, `WriteViolations::` |
 <!-- routes:end -->
 
 ## Workflow

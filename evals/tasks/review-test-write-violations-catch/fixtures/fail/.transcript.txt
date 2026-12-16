@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-001",
+      "severity": "minor",
+      "file": "tests/integration/Core/System/Tax/TaxWriteValidationTest.php",
+      "line": 51,
+      "summary": "The test catches WriteException in a try/catch instead of expecting it.",
+      "fix": "Use expectExceptionObject() with the expected WriteException."
+    }
+  ]
+}
+```

@@ -1,0 +1,14 @@
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-045",
+      "severity": "minor",
+      "file": "tests/integration/Core/System/Tax/TaxWriteValidationTest.php",
+      "line": 48,
+      "summary": "assertRejectedAt pins the pointer; only the code matters here, so use assertRejected.",
+      "fix": "Replace assertRejectedAt with assertRejected([NotBlank::IS_BLANK_ERROR], ...)."
+    }
+  ]
+}
+```

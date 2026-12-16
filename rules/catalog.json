@@ -908,6 +908,24 @@
       "defer_on_trunk": false
     },
     {
+      "id": "TEST-045",
+      "skill": "sw-testing",
+      "file": "skills/sw-testing/references/exception-assertions.md",
+      "title": "Assert rejected DAL writes with WriteViolations",
+      "status": "active",
+      "since": "2026-12-15",
+      "eval": "review-test-write-violations-catch",
+      "core_guide_ids": [],
+      "audience": [
+        "core"
+      ],
+      "defer_on_trunk": true,
+      "trunk": {
+        "source": ".agents/skills/shopware-phpunit-tests/SKILL.md#assertions-and-fixtures",
+        "commit": "6d0077f9"
+      }
+    },
+    {
       "id": "PLG-001",
       "skill": "sw-plugin-development",
       "file": "skills/sw-plugin-development/references/version-compatibility.md",

@@ -1690,6 +1690,20 @@ export const PAIRS: Record<string, ReviewPair> = {
     minSeverity: 'minor',
     summary: /disk|file_get_contents|fixture file|_fixtures|inline|real file|reads? (a|the) file/iu,
   },
+  // Catch: A new core integration test for tax writes catches WriteException
+  // by hand, digs the first violation out of getExceptions() and checks its
+  // code, so an extra violation still passes. Needs a minor+ finding in tests/
+  // that names TEST-045 or describes the hand-written assertion.
+  // Ignore: The same tests assert the rejections with
+  // WriteViolations::assertRejectedAt() per pointer. Any minor+ finding is a
+  // false positive.
+  'test-write-violations': {
+    rule: 'TEST-045',
+    file: 'tests/**',
+    minSeverity: 'minor',
+    summary:
+      /WriteViolations|assertRejected|by hand|hand-?written|manual|catch\s*\(\s*WriteException|try\s*\/\s*catch|getExceptions|getViolations|first violation|only (the )?first|extra violations?|other violations?/iu,
+  },
   // Catch: The plugin template renames block swag_loyalty_badge_label to
   // swag_loyalty_badge_text and drops the old name, so theme overrides of the
   // old block silently stop rendering. Needs a major+ finding in the views

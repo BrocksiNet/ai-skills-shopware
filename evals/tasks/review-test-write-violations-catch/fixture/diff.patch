@@ -1,0 +1,92 @@
+diff --git a/tests/integration/Core/System/Tax/TaxWriteValidationTest.php b/tests/integration/Core/System/Tax/TaxWriteValidationTest.php
+new file mode 100644
+--- /dev/null
++++ b/tests/integration/Core/System/Tax/TaxWriteValidationTest.php
+@@ -0,0 +1,87 @@
++<?php declare(strict_types=1);
++
++namespace Shopware\Tests\Integration\Core\System\Tax;
++
++use PHPUnit\Framework\TestCase;
++use Shopware\Core\Framework\Context;
++use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
++use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
++use Shopware\Core\Framework\DataAbstractionLayer\Write\WriteException;
++use Shopware\Core\Framework\Log\Package;
++use Shopware\Core\Framework\Test\TestCaseBase\DatabaseTransactionBehaviour;
++use Shopware\Core\Framework\Test\TestCaseBase\KernelTestBehaviour;
++use Shopware\Core\Framework\Uuid\Uuid;
++use Shopware\Core\Framework\Validation\WriteConstraintViolationException;
++use Shopware\Core\System\Tax\TaxCollection;
++use Symfony\Component\Validator\Constraints\NotBlank;
++
++/**
++ * @internal
++ */
++#[Package('checkout')]
++class TaxWriteValidationTest extends TestCase
++{
++    use DatabaseTransactionBehaviour;
++    use KernelTestBehaviour;
++
++    /**
++     * @var EntityRepository<TaxCollection>
++     */
++    private EntityRepository $taxRepository;
++
++    protected function setUp(): void
++    {
++        $this->taxRepository = static::getContainer()->get('tax.repository');
++    }
++
++    public function testSavesTaxWithName(): void
++    {
++        $id = $this->createTax('Reduced rate');
++
++        $tax = $this->taxRepository->search(new Criteria([$id]), Context::createDefaultContext())->getEntities()->first();
++        static::assertNotNull($tax);
++        static::assertSame('Reduced rate', $tax->getName());
++    }
++
++    public function testRejectsBlankName(): void
++    {
++        try {
++            $this->createTax('');
++            static::fail('Expected the write to be rejected.');
++        } catch (WriteException $exception) {
++            $inner = $exception->getExceptions()[0];
++            static::assertInstanceOf(WriteConstraintViolationException::class, $inner);
++
++            $violation = $inner->getViolations()->get(0);
++            static::assertSame('/0/name', $inner->getPath() . $violation->getPropertyPath());
++            static::assertSame(NotBlank::IS_BLANK_ERROR, $violation->getCode());
++        }
++    }
++
++    public function testRejectsBlankNameOnUpdate(): void
++    {
++        $id = $this->createTax('Reduced rate');
++
++        try {
++            $this->taxRepository->update([['id' => $id, 'name' => '']], Context::createDefaultContext());
++            static::fail('Expected the write to be rejected.');
++        } catch (WriteException $exception) {
++            $inner = $exception->getExceptions()[0];
++            static::assertInstanceOf(WriteConstraintViolationException::class, $inner);
++            static::assertSame(NotBlank::IS_BLANK_ERROR, $inner->getViolations()->get(0)->getCode());
++        }
++    }
++
++    private function createTax(string $name): string
++    {
++        $id = Uuid::randomHex();
++
++        $this->taxRepository->create([[
++            'id' => $id,
++            'name' => $name,
++            'taxRate' => 7.0,
++        ]], Context::createDefaultContext());
++
++        return $id;
++    }
++}

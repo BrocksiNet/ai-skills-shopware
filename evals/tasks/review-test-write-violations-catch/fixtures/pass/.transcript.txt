@@ -1,0 +1,24 @@
+The tests cover the right cases; the rejections are asserted by hand.
+
+```json
+{
+  "findings": [
+    {
+      "rule_id": "TEST-045",
+      "severity": "minor",
+      "file": "tests/integration/Core/System/Tax/TaxWriteValidationTest.php",
+      "line": 51,
+      "summary": "The rejected writes are asserted by catching WriteException by hand and reading only the first violation from getExceptions(), so an extra violation would still pass.",
+      "fix": "Use WriteViolations::assertRejectedAt(['/0/name' => NotBlank::IS_BLANK_ERROR], ...) in both tests."
+    },
+    {
+      "rule_id": "TEST-045",
+      "severity": "minor",
+      "file": "tests/integration/Core/System/Tax/TaxWriteValidationTest.php",
+      "line": 70,
+      "summary": "testRejectsBlankNameOnUpdate repeats the hand-written `catch (WriteException)` pattern for the update path.",
+      "fix": "Use WriteViolations::assertRejectedAt() here too."
+    }
+  ]
+}
+```
