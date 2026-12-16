@@ -10,7 +10,13 @@ import { asker } from '../src/agent-ask.ts';
 import { renderSuggestions } from '../src/suggest-render.ts';
 import type { Cluster } from '../src/suggest-cluster.ts';
 import type { RetireCandidate } from '../src/suggest-retire.ts';
-import { MAX_RETIREMENTS, queueOf, suggest, type SuggestOptions } from '../src/suggest-run.ts';
+import {
+  MAX_AGENT_ERRORS_IN_A_ROW,
+  MAX_RETIREMENTS,
+  queueOf,
+  suggest,
+  type SuggestOptions,
+} from '../src/suggest-run.ts';
 import { abResult, FAKE, ROOT, scratch, signal } from './suggest-fixture.ts';
 
 const tmp = scratch();
@@ -85,6 +91,28 @@ describe('suggest with the fake agent', () => {
     assert.ok(r.errors.some((e) => e.includes('action must be one of')));
     const broken = await suggest(unmapped(options('nope', 1)));
     assert.equal(broken.counts.agent_errors, 1);
+  });
+  test('agent errors in a row stop the run and leave the rest for --continue', async () => {
+    const many = join(tmp, 'signals-many.jsonl');
+    const areas = ['Core/Fake', 'Storefront/Fake', 'Elasticsearch/Fake', 'Administration/Fake', 'Core/Other'];
+    const rows = areas.flatMap((a, i) => [
+      signal({ pr: 30 + 2 * i, path: `src/${a}/A.php` }),
+      signal({ pr: 31 + 2 * i, path: `src/${a}/B.php` }),
+    ]);
+    writeFileSync(many, rows.map((x) => `${JSON.stringify(x)}\n`).join(''));
+    calls = 0;
+    const r = await suggest({ ...unmapped(options('nope')), signalsFile: many });
+    const queued = r.counts.clusters + r.retirements.length;
+    assert.ok(queued > MAX_AGENT_ERRORS_IN_A_ROW, `only ${String(queued)} cluster(s) queued`);
+    assert.equal(calls, MAX_AGENT_ERRORS_IN_A_ROW);
+    assert.equal(r.counts.asked, MAX_AGENT_ERRORS_IN_A_ROW);
+    assert.equal(r.counts.agent_errors, MAX_AGENT_ERRORS_IN_A_ROW);
+    const left = String(queued - MAX_AGENT_ERRORS_IN_A_ROW);
+    assert.ok(r.errors.some((e) => e.startsWith('stopped after') && e.includes(`${left} cluster(s) not asked`)));
+    calls = 0;
+    const rest = await suggest({ ...unmapped(options('none')), signalsFile: many, previous: r });
+    assert.equal(calls, queued - MAX_AGENT_ERRORS_IN_A_ROW);
+    assert.equal(rest.counts.asked, queued);
   });
   test('a retirement candidate is explained through the same checks', async () => {
     const baseline = join(tmp, 'baseline.jsonl');

@@ -80,6 +80,8 @@ jobs:
             echo "::error::COPILOT_GITHUB_TOKEN is not set; dispatch with agent=opencode instead."
             exit 1
           fi
+          # pipefail: tee must not hide a failed run (every agent call failed).
+          set -o pipefail
           node tools/bin/suggest-rules.ts --since "$SINCE" --agent "$AGENT" --out "$RUNNER_TEMP/suggestions" \
             | tee "$RUNNER_TEMP/summary.txt"
           {
