@@ -33,6 +33,11 @@
         "private": {
           "type": "boolean",
           "description": "A private repository is collected only on a maintainer's machine, into the git-ignored .cache/review-signals/. Its text never goes into the public review-signals release."
+        },
+        "public_api_reports": {
+          "type": "string",
+          "pattern": "^https://[^\\s/]+$",
+          "description": "Origin of the Worker that serves core's stored Administration public API reports (`/api/pulls/<n>`, `/api/reports/<base>..<head>`). The collector keeps the `Break` findings of each merged PR as `api-break` signals; the reports expire after 30 days."
         }
       }
     },

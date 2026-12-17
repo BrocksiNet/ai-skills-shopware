@@ -16,6 +16,9 @@ name: collect-reviews
 #   - The newest merge time in the assets is where the next run starts, so
 #     there is no state file in the repo and no daily commit.
 #   - Monthly assets older than twelve months are deleted.
+#   - For core-reviews it also keeps the `Break` findings of each merged PR's
+#     stored Administration public API report (public_api_reports in
+#     rules/sources.json, a public Worker, no token) as api-break signals.
 #   - The release is a prerelease and never marked latest, so the skills'
 #     version check (tools/bin/check-update.ts) keeps reading the real
 #     release tags.

@@ -108,7 +108,12 @@ export interface ReviewSource {
   /** Only PRs merged into this branch count. */
   base: string;
   private: boolean;
+  /** Worker that serves core's stored Administration public API reports;
+   *  the collector keeps each merged PR's `Break` findings as signals. */
+  public_api_reports?: string;
 }
+
+const HTTPS = /^https:\/\/[^\s/]+$/u;
 
 function checkReview(v: unknown, i: number): { value?: ReviewSource; errors: string[] } {
   if (!isRecord(v)) return { errors: [`reviews[${i}] must be an object`] };
@@ -118,8 +123,14 @@ function checkReview(v: unknown, i: number): { value?: ReviewSource; errors: str
   if (!isText(v.repo) || !REPO.test(v.repo)) errors.push(`${label}: repo must be owner/name`);
   if (!isText(v.base)) errors.push(`${label}: base must be a non-empty string`);
   if (typeof v.private !== 'boolean') errors.push(`${label}: private must be true or false`);
+  const reports = v.public_api_reports;
+  if (reports !== undefined && !(isText(reports) && HTTPS.test(reports))) {
+    errors.push(`${label}: public_api_reports must be an https origin without a path`);
+  }
   if (errors.length > 0 || !isText(v.id) || !isText(v.repo) || !isText(v.base)) return { errors };
-  return { value: { id: v.id, repo: v.repo, base: v.base, private: v.private === true }, errors };
+  const value: ReviewSource = { id: v.id, repo: v.repo, base: v.base, private: v.private === true };
+  if (isText(reports)) value.public_api_reports = reports;
+  return { value, errors };
 }
 
 /** The review sources of rules/sources.json; none when the list is absent.

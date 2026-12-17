@@ -4,6 +4,7 @@
 import { loadCatalog } from './catalog.ts';
 import type { GitHubGraphql } from './github.ts';
 import { mapIndex, mapSignals } from './map-signal.ts';
+import { type FetchJson, reportSignals } from './public-api-reports.ts';
 import { cursor, expire, mergeStore, readStore, writeReviewers } from './review-store.ts';
 import { collectReviews } from './reviews.ts';
 import { inSeries } from './series.ts';
@@ -28,6 +29,9 @@ export interface CollectOptions {
   now: string;
   /** True in GitHub Actions: a private source is refused there. */
   ci?: boolean;
+  /** Reads core's stored public API reports for sources that name a
+   *  Worker; without it, no report is read (tests stay offline). */
+  reports?: FetchJson;
 }
 
 export interface SourceRun {
@@ -39,6 +43,8 @@ export interface SourceRun {
   signals: number;
   added: number;
   mapped: number;
+  /** Only for a source with `public_api_reports`, when reports are read. */
+  api?: { reports: number; breaks: number; errors: string[] };
 }
 
 export interface CollectResult {
@@ -79,7 +85,11 @@ export async function collect(o: CollectOptions): Promise<CollectResult> {
   const runs = await inSeries(sources, async (source): Promise<SourceRun> => {
     const window = windowFor(o, cursor(readStore(o.dir, source.id), source.id));
     const got = await collectReviews(o.gql, source, window);
-    const signals = mapSignals(got.signals, index);
+    const api =
+      o.reports === undefined || source.public_api_reports === undefined
+        ? undefined
+        : await reportSignals(o.reports, source, got.merged);
+    const signals = mapSignals([...got.signals, ...(api?.signals ?? [])], index);
     const { added } = mergeStore(o.dir, signals);
     return {
       source: source.id,
@@ -89,6 +99,7 @@ export async function collect(o: CollectOptions): Promise<CollectResult> {
       signals: signals.length,
       added,
       mapped: signals.filter((s) => s.map.length > 0).length,
+      ...(api === undefined ? {} : { api: { reports: api.reports, breaks: api.signals.length, errors: api.errors } }),
     };
   });
   const expired = expire(o.dir, o.now, o.keepMonths);
@@ -97,11 +108,16 @@ export async function collect(o: CollectOptions): Promise<CollectResult> {
 
 /** One line per source for the log and the job summary. */
 export function summary(r: CollectResult): string {
-  const lines = r.runs.map(
-    (s) =>
-      `${s.source}: ${s.from}..${s.to}, ${s.prs} merged PR(s), ${s.queries} quer(ies), ` +
+  const lines = r.runs.flatMap((s) => [
+    `${s.source}: ${s.from}..${s.to}, ${s.prs} merged PR(s), ${s.queries} quer(ies), ` +
       `${s.signals} signal(s), ${s.added} new, ${s.mapped} mapped`,
-  );
+    ...(s.api === undefined
+      ? []
+      : [
+          `${s.source}: ${s.api.reports} public API report(s), ${s.api.breaks} break(s)` +
+            (s.api.errors.length === 0 ? '' : `, ${s.api.errors.length} unreadable (${s.api.errors.join('; ')})`),
+        ]),
+  ]);
   if (r.expired.length > 0) lines.push(`expired: ${r.expired.join(', ')}`);
   lines.push(`reviewers.json: ${r.reviewers} reviewer(s)`);
   return `${lines.join('\n')}\n`;

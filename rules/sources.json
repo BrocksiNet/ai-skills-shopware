@@ -175,7 +175,13 @@
     }
   ],
   "reviews": [
-    { "id": "core-reviews", "repo": "shopware/shopware", "base": "trunk", "private": false },
+    {
+      "id": "core-reviews",
+      "repo": "shopware/shopware",
+      "base": "trunk",
+      "private": false,
+      "public_api_reports": "https://public-admin-api-compare.shopware-team.workers.dev"
+    },
     { "id": "commercial-reviews", "repo": "shopware/SwagCommercial", "base": "trunk", "private": true }
   ]
 }

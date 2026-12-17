@@ -74,6 +74,32 @@ never go into the baseline, so read the output.
   `Break` it lists with the pattern its `Fix:` line names. The CI job only
   reports and fails no pull request, so nobody else will stop the break.
 
+## Reviewing a core Administration PR
+
+For a pull request into core trunk that changes the Administration, core
+stores the break check of each push (the "Public API" commit status) for 30
+days. Read it instead of inferring breaks from the diff:
+
+```bash
+curl -s https://public-admin-api-compare.shopware-team.workers.dev/api/pulls/<number>
+# state "ready": use its base and head
+curl -s https://public-admin-api-compare.shopware-team.workers.dev/api/reports/<base>..<head> \
+  | jq '[.findings[] | select(.group == "Break") | del(.code)]'
+```
+
+- Every `Break` is a finding. `at` is the file and line in the head commit,
+  below `src/Administration/Resources/app/administration/`; `explanation`
+  says what a plugin notices; `fix` names the pattern and the marker. Cite
+  `ADM-049` when the fix adds a `@bc-change` marker (the element stays),
+  `ADM-039` otherwise. Check each against the diff before you report it.
+- The check only reports and fails no pull request, so nothing else stops
+  the break from merging.
+- When the pointer's `head` is not the PR's head commit, the report is of
+  an older push. `building` means ask again later; `failed` or `none` means
+  there is no report, so review the diff by `ADM-039` and `ADM-049`.
+- `Allowed`, `Addition` and `Private` are no findings. `Info` is only worth
+  a look.
+
 ## Overriding a core component
 
 - **ADM-042** **An override calls `this.$super('<method>', ...args)` for every

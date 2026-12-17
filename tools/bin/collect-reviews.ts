@@ -8,7 +8,8 @@
 // The store defaults to .cache/review-signals/ (git-ignored). Private review
 // sources are only collected there, never in CI. GraphQL needs GH_TOKEN or
 // GITHUB_TOKEN; locally the token of `gh auth login` is used when neither is
-// set. Exit 0 = OK, 1 = API or store error, 2 = usage.
+// set. For a source with `public_api_reports` it also keeps the `Break`
+// findings of core's stored Administration public API reports. Exit 0 = OK, 1 = API or store error, 2 = usage.
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -17,6 +18,7 @@ import { collect, summary } from '../src/collect-run.ts';
 import { envInt, envOr } from '../src/env.ts';
 import { errorMessage } from '../src/errors.ts';
 import { githubGraphql, githubToken } from '../src/github.ts';
+import { fetchJson } from '../src/public-api-reports.ts';
 import { CACHE_DIR, KEEP_MONTHS } from '../src/review-store.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
@@ -61,6 +63,7 @@ async function main(): Promise<number> {
       keepMonths: envInt(process.env, 'REVIEW_KEEP_MONTHS', KEEP_MONTHS, 1),
       now: new Date().toISOString().replace(/\.[0-9]{3}Z$/u, 'Z'),
       ci: envOr(process.env, 'GITHUB_ACTIONS', '') === 'true',
+      reports: fetchJson,
     });
     stdout(summary(result));
     return 0;

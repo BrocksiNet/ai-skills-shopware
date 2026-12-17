@@ -7,6 +7,7 @@
 // the PR's author. Who to trust is decided later from each reviewer's
 // history (review-store.ts), not here: membership alone says little.
 import type { GitHubGraphql } from './github.ts';
+import type { MergedPr } from './public-api-reports.ts';
 import { inSeries } from './series.ts';
 import type { Signal } from './signals.ts';
 import type { ReviewSource } from './sources.ts';
@@ -180,6 +181,8 @@ export const searchQuery = (source: ReviewSource, from: string, to: string): str
 
 export interface Collected {
   signals: Signal[];
+  /** Every merged PR of the window, with or without review signals. */
+  merged: MergedPr[];
   prs: number;
   queries: number;
 }
@@ -216,5 +219,10 @@ export async function collectReviews(
     if (isRecord(node) && typeof node.number === 'number') prs.set(node.number, node);
   }
   const signals = [...prs.values()].flatMap((node) => prSignals(source, node));
-  return { signals, prs: prs.size, queries: pages.reduce((n, p) => n + p.queries, 0) };
+  const merged = [...prs.values()].flatMap((node) =>
+    isRecord(node) && typeof node.number === 'number'
+      ? [{ number: node.number, title: str(node.title), merged_at: str(node.mergedAt) }]
+      : [],
+  );
+  return { signals, merged, prs: prs.size, queries: pages.reduce((n, p) => n + p.queries, 0) };
 }
