@@ -67,7 +67,10 @@ points at a replacement the extenders can use today: `CORE-063`.
   core's internal `src/` tree: `ADM-048`? (Reading core `$refs` or styling
   core CSS classes is advisory/`minor`, not blocking.)
 - For 6.8+ plugins, core also ships `public-api/` (look a name up in
-  `public-api/index.json`); `shopware-api-index` `facts`
+  `public-api/index.json`). From 6.7.18.0 on, when the task comes with
+  `administration:check-extensions` output, its `no-unknown-public-api`
+  and `no-removed-public-api` warnings name such uses; check each against
+  the diff before you report it. `shopware-api-index` `facts`
   covers historical 6.5–6.7 ranges (including SCSS variables/mixins and
   snippet placeholders).
 - Does a bundle for 6.5 and 6.6+ bind `sw-*` fields with `@change` or a

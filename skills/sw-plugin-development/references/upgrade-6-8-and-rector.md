@@ -89,7 +89,14 @@ For cross-version migrations (e.g. 6.6 → 6.7) and PHP modernization, prefer
   plugin's supported range; record their package versions and selected sets.
 - Run **dry-run first** (`vendor/bin/rector process --dry-run`), **review the
   diff**, then apply — never trust a blind rewrite.
-- For Administration JavaScript, use the Shopware **codemods**; Rector is PHP only.
+- For Administration JavaScript, Rector does not apply. From 6.7.18.0 on
+  (experimental), run `bin/console administration:check-extensions --
+  --only=<Plugin> --target=6.8` first: it warns about every use of the
+  Administration the next major removes or changes (warnings only, they
+  never fail the run). Then preview the codemods with
+  `administration:upgrade-extensions -- --only=<Plugin>`, apply with
+  `--write` and check again. For releases without these commands
+  (6.5–6.7.17), use `shopware-api-index` `facts`.
 
 Reference the tool and run it; do not transcribe its rules here — they are
 maintained upstream and would go stale.

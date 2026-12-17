@@ -23,9 +23,15 @@ also maps every route, navigation entry, snippet key, position identifier and
 data set to the unit that owns it. Core contributors regenerate it with
 `composer admin:generate-public-api` and compare two commits with
 `composer admin:check-public-api -- <base> <head>`; every core PR gets the
-same report through its "Public API" commit status. A check of a plugin
-against the snapshot (`admin:check-extensions --target=<major>`) is not on
-trunk yet.
+same report through its "Public API" commit status.
+
+Plugins get the plugin side from 6.7.18.0 on (experimental):
+`bin/console administration:check-extensions -- --only=<Plugin>` warns
+about an overridden block, a `$super('<name>')` or a core snippet key the
+installed Administration does not have, and hints at private components and
+members. Add `--target=6.8` to also warn about every use the next major
+removes or changes. Both are warnings only: they never fail the check and
+never go into the baseline, so read the output.
 
 ## Rules
 

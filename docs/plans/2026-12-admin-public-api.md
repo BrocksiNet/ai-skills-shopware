@@ -117,7 +117,9 @@ Facts we can use:
    directives, data sets and stores we do not index today.
 2. Until then, a cross-check (like `src/cross-check.ts`): our admin ids vs
    `index.json` on trunk, so drift in our parser shows up.
-3. When [#24073](https://github.com/shopware/shopware/pull/24073) and
-   [#24079](https://github.com/shopware/shopware/pull/24079) merge, the
-   plugin-side upgrade skill points to `admin:check-extensions --target=6.8`
-   first and to `shopware-api-index facts` for 6.5–6.7.
+3. Done 2026-12-17: [#24073](https://github.com/shopware/shopware/pull/24073) and
+   [#24079](https://github.com/shopware/shopware/pull/24079) merged (ship in
+   6.7.18.0). The plugin-side upgrade skill points to
+   `administration:check-extensions -- --target=6.8` first and to
+   `shopware-api-index facts` for 6.5–6.7.17; `extension-api.md` and the
+   extension review lens name the check too.
