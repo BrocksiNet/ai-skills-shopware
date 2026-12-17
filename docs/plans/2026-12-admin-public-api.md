@@ -103,6 +103,15 @@ steps below stay as the original idea.
 
 ### Phase 3: review skills read the stored report
 
+Done 2026-12-17. Step 1 is two `curl` commands in `sw-admin-js`
+`extension-api.md` ("Reviewing a core Administration PR"), with a pointer
+from `sw-pr-respond`, instead of a `tools/` helper: installed skills do not
+ship our tools. Step 2: `collect-reviews.ts` keeps every `Break` of a merged
+core PR's stored report as an `api-break` signal (`public_api_reports` on
+the review source). A run over 2026-12-07..08 found the two merged breaks
+of that week. No routing-replay cases yet: add them when the signals show
+which reports `extension-api.md` misses.
+
 1. In code review (`sw-review-learnings`) and when triaging your own PR
    (`sw-pr-respond`, the "Public API" commit status), fetch
    `/api/pulls/<n>` and `/api/reports/<base>..<head>` and treat each `Break`

@@ -66,6 +66,18 @@ records whether its thread went outdated (the code under it changed later)
 and the state of its review, such as `CHANGES_REQUESTED`. Resolved is not
 stored: almost every thread on a merged PR is resolved.
 
+**Administration public API breaks.** A source with `public_api_reports`
+(`core-reviews`) also gets the report core's pipeline stored for each merged
+PR (the "Public API" commit status) and keeps every `Break` finding as an
+`api-break` signal: the rule and element, the explanation and the fix, the
+file under `src/Administration/Resources/app/administration/`, and the
+plugin example plus marker as its lines, so it maps to
+`sw-admin-js` `extension-api.md` like a review comment would. The link
+opens the compare page of that push. The check only reports, so these are
+breaks that merged: ready `review-admin-*-catch` seeds. Core keeps the
+reports 30 days; the collector keeps the signals twelve months. A report
+the Worker cannot serve is a line in the summary, not a failed run.
+
 **Who counts.** Every reviewer, not only org members. Trust comes from a
 reviewer's record instead. `reviewers.json` lists, per reviewer, their
 comments, how many went outdated, their reviews and PRs, and a trust score

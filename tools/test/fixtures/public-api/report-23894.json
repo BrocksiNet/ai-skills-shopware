@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "checker": "9b6e50015687be84067b48a8792ec8c7a7410f83",
+  "base": "3af258100c6d1c805ac941da306231c561796b19",
+  "head": "b32d711a66287e5829d2f03cea1574a4b684b095",
+  "majorFlags": [
+    "v6.8.0.0",
+    "FLOW_EXECUTION_AFTER_BUSINESS_PROCESS",
+    "DISABLE_SQL_MULTI_STATEMENTS",
+    "DOCUMENT_GENERATION_REWORK",
+    "PERFORMANCE_TWEAKS",
+    "CACHE_REWORK",
+    "MEDIA_URL_PATH_ENCODING",
+    "PROPORTIONAL_CART_TAXES",
+    "DELETE_CART_AFTER_ORDER_CREATION",
+    "DEFERRED_CART_ERRORS",
+    "SHIPPING_PRICE_RANGE_CURRENCY_CONVERSION",
+    "REPEATED_PAYMENT_FINALIZE",
+    "PERMANENT_AUTOMATIC_PROMOTIONS",
+    "PROMOTION_REDEMPTION_OPTIMIZATION",
+    "METEOR_TEXT_EDITOR",
+    "JSON_LD_DATA",
+    "BREADCRUMB_REWORK",
+    "WEBHOOKS_REWORK",
+    "LONGRUNNING_ENVIRONMENT"
+  ],
+  "findings": [
+    {
+      "group": "Break",
+      "rule": "param_now_required",
+      "explanation": "The method has a new required parameter referencedDocumentId, so plugin calls and $super('previewDocumentV2', ...) calls that pass the old arguments leave it undefined.",
+      "fix": "pattern \"New required parameter\". Keep referencedDocumentId optional, call triggerDeprecationOrThrow when it is missing, and mark the method @bc-change NewRequiredParameter version:v6.8.0 parameter:referencedDocumentId.",
+      "element": "component:sw-order-document-card/method:previewDocumentV2/param:referencedDocumentId",
+      "states": [
+        "current",
+        "major"
+      ],
+      "at": "src/module/sw-order/component/sw-order-document-card/index.js:664",
+      "detail": {
+        "headline": "The new parameter referencedDocumentId is required",
+        "atBase": {
+          "file": "src/module/sw-order/component/sw-order-document-card/index.js",
+          "line": 664
+        },
+        "marker": "/** @bc-change NewRequiredParameter version:v6.8.0 parameter:referencedDocumentId */",
+        "example": {
+          "language": "javascript",
+          "lines": [
+            "Shopware.Component.override('sw-order-document-card', {",
+            "    methods: {",
+            "        previewDocumentV2(params, fileType) {",
+            "            return this.$super('previewDocumentV2', params, fileType);",
+            "        },",
+            "    },",
+            "});"
+          ],
+          "broken": 3
+        }
+      }
+    },
+    {
+      "group": "Addition",
+      "rule": "param_added",
+      "explanation": "A new optional parameter referencedDocumentId. Plugin overrides that call $super with explicit arguments do not pass it on.",
+      "element": "component:sw-order-document-card/method:onPreview/param:referencedDocumentId",
+      "states": [
+        "current",
+        "major"
+      ],
+      "at": "src/module/sw-order/component/sw-order-document-card/index.js:835",
+      "detail": {}
+    },
+    {
+      "group": "Private",
+      "rule": "method_signature_changed",
+      "explanation": "The new parameter referencedDocumentId stands in front of additionalHeaders, so plugin calls of Shopware.Service('documentV2ApiService').previewDocument() pass the value meant for additionalHeaders as referencedDocumentId.",
+      "fix": "add referencedDocumentId behind the existing parameters.",
+      "element": "service:documentV2ApiService/method:previewDocument/param:referencedDocumentId",
+      "states": [
+        "current",
+        "major"
+      ],
+      "at": "src/core/service/api/documentV2.api.service.ts:158",
+      "detail": {}
+    }
+  ],
+  "generatedAt": "2026-12-08T17:36:45.935Z"
+}

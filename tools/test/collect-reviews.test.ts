@@ -123,6 +123,16 @@ describe('review sources', () => {
     );
     assert.deepEqual(errors, ['shopware: duplicate source id', 'x: private must be true or false']);
   });
+  test('must be an https origin', () => {
+    const entry = { id: 'x', repo: 'a/b', base: 'trunk', private: false };
+    const bad = ['http://w.test', 'https://w.test/api', ''].flatMap(
+      (u) => checkReviewSources({ reviews: [{ ...entry, public_api_reports: u }] }).errors,
+    );
+    assert.equal(bad.length, 3);
+    const ok = checkReviewSources({ reviews: [{ ...entry, public_api_reports: 'https://w.test' }] });
+    assert.deepEqual(ok.errors, []);
+    assert.equal(ok.reviews[0]?.public_api_reports, 'https://w.test');
+  });
   test('SwagCommercial is private', () => {
     const commercial = loadReviewSources(ROOT).find((s) => s.repo === 'shopware/SwagCommercial');
     assert.equal(commercial?.private, true);

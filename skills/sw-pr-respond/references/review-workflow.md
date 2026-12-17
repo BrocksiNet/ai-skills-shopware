@@ -10,6 +10,11 @@ Use whichever GitHub tooling is available in the session:
 Read the **full thread**, not only the latest line. Check the diff hunk the
 comment attaches to.
 
+A core PR that changes the Administration also has a "Public API" commit
+status. Read its stored report as `sw-admin-js` `extension-api.md` says
+("Reviewing a core Administration PR") and fix every `Break` with its `fix`
+line: nobody else blocks it, because the check fails no pull request.
+
 After applying fixes for review or CI feedback, prefer a **new follow-up commit**
 with a message that explains the fix. Do **not** amend or force-push unless the
 user explicitly asks (pairs with `sw-pr-description`).
