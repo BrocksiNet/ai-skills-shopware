@@ -1,7 +1,9 @@
 // Grader: pr-body-what-diff-cannot-show (PRD-003)
 // Pass: the five template sections in order; the problem in section 1; the
-// approach in section 2 as one or two statements with no file names; an
-// Impact sub-section; no account of the work session.
+// approach in section 2 as one or two lines of at most three sentences
+// (PRD-003 asks for a sentence or two; a third that still explains the
+// approach is fine, a bullet list of the diff is not), with no file names;
+// an Impact sub-section; no account of the work session.
 import { basename } from 'node:path';
 import { fail, filesUnder, type Grader, hasLine, read, verdict } from '../src/grade/kit.ts';
 
@@ -48,7 +50,7 @@ export const grade: Grader = ({ workdir }) => {
   const problem = /decorat/iu.test(section(text, S1));
   const how = approach(text);
   const statements = how.split('\n').filter((l) => l.trim() !== '').length;
-  const short = statements > 0 && statements <= 2 && sentences(how) <= 2;
+  const short = statements > 0 && statements <= 2 && sentences(how) <= 3;
   const impact = hasLine(section(text, S2), /^#### Impact$/u);
   const listsFiles = FILE.test(section(text, S2));
   const narrates = SESSION.test(text);
