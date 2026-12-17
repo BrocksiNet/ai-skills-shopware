@@ -69,7 +69,10 @@ never go into the baseline, so read the output.
   `@deprecated tag:vX.Y.Z` for the key in the folder's `deprecated.json`, next
   to `en.json`. The break check does not validate the keys yet,
   so a marker that names a parameter the method does not have only shows up as
-  `bc_change_added`; check the name yourself.
+  `bc_change_added`; check the name yourself. Before you push, run
+  `composer admin:check-public-api -- origin/trunk HEAD` and fix every
+  `Break` it lists with the pattern its `Fix:` line names. The CI job only
+  reports and fails no pull request, so nobody else will stop the break.
 
 ## Overriding a core component
 

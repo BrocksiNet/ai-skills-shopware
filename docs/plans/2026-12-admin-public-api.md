@@ -82,6 +82,13 @@ Facts we can use:
 
 ### Phase 2: core workflow (sw-admin-js on trunk, sw-change-impact before the PR)
 
+Done small, 2026-12-17: one sentence in `ADM-049` (run
+`admin:check-public-api` before you push, fix each `Break` by its `Fix:`
+line). No new rule: the rest was `ADM-049` already, the command cannot run
+in an eval workdir, accepted-break files do not exist on trunk yet, and the
+override review tasks have no `.api.md` reports to A/B step 2 with. The
+steps below stay as the original idea.
+
 1. Add a short "before you push an Administration change" step: run
    `composer admin:generate-public-api`, read the `public-api/` diff, run
    `composer admin:check-public-api -- origin/trunk HEAD`, and fix every
