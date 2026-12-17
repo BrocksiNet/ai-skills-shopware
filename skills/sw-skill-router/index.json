@@ -125,7 +125,7 @@
             "@deprecated\\s+tag:v"
           ],
           "exclude_paths": [
-            "**/*.md",
+            "**/!(*.api).md",
             "**/*.php",
             "**/Resources/app/storefront/**",
             "src/Storefront/**"
@@ -1610,7 +1610,7 @@
             "@deprecated\\s+tag:v"
           ],
           "exclude_paths": [
-            "**/*.md",
+            "**/!(*.api).md",
             "**/*.php",
             "**/Resources/app/storefront/**",
             "src/Storefront/**"

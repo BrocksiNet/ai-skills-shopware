@@ -1,0 +1,36 @@
+diff --git a/src/Administration/Resources/app/administration/public-api/module/sw-product/component/sw-product-price-card-form.api.md b/src/Administration/Resources/app/administration/public-api/module/sw-product/component/sw-product-price-card-form.api.md
+--- a/src/Administration/Resources/app/administration/public-api/module/sw-product/component/sw-product-price-card-form.api.md
++++ b/src/Administration/Resources/app/administration/public-api/module/sw-product/component/sw-product-price-card-form.api.md
+@@ @@
+-  showModeSetting: any
+diff --git a/src/Administration/Resources/app/administration/src/module/sw-product/component/sw-product-price-card-form/index.ts b/src/Administration/Resources/app/administration/src/module/sw-product/component/sw-product-price-card-form/index.ts
+--- a/src/Administration/Resources/app/administration/src/module/sw-product/component/sw-product-price-card-form/index.ts
++++ b/src/Administration/Resources/app/administration/src/module/sw-product/component/sw-product-price-card-form/index.ts
+@@ @@
+-        showModeSetting() {
+-            return Shopware.Store.get('swProductDetail').showModeSetting;
+-        },
+-
+diff --git a/src/Administration/Resources/app/administration/src/module/sw-product/component/sw-product-price-card-form/sw-product-price-card-form.html.twig b/src/Administration/Resources/app/administration/src/module/sw-product/component/sw-product-price-card-form/sw-product-price-card-form.html.twig
+--- a/src/Administration/Resources/app/administration/src/module/sw-product/component/sw-product-price-card-form/sw-product-price-card-form.html.twig
++++ b/src/Administration/Resources/app/administration/src/module/sw-product/component/sw-product-price-card-form/sw-product-price-card-form.html.twig
+@@ @@
+-                :show-setting-price="showModeSetting"
+-        v-if="!isLoading && showModeSetting"
++        v-if="!isLoading"
+diff --git a/src/Administration/Resources/app/administration/src/module/sw-product/component/sw-product-price-card-form/sw-product-price-card-form.spec.ts b/src/Administration/Resources/app/administration/src/module/sw-product/component/sw-product-price-card-form/sw-product-price-card-form.spec.ts
+--- a/src/Administration/Resources/app/administration/src/module/sw-product/component/sw-product-price-card-form/sw-product-price-card-form.spec.ts
++++ b/src/Administration/Resources/app/administration/src/module/sw-product/component/sw-product-price-card-form/sw-product-price-card-form.spec.ts
+@@ @@
+-function setAdvancedMode(enabled: boolean) {
+-    const store = Shopware.Store.get('swProductDetail');
+-
+-    store.advancedModeSetting = {
+-        value: { settings: [], advancedMode: { enabled } },
+-    } as unknown as typeof store.advancedModeSetting;
+-}
+-
+-    setAdvancedMode(true);
+-
+-    it('should show the purchase prices and list prices only in advanced mode', async () => {
+-        const wrapper = await createWrapper();
