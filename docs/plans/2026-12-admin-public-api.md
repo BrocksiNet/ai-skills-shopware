@@ -82,6 +82,13 @@ Facts we can use:
 
 ### Phase 2: core workflow (sw-admin-js on trunk, sw-change-impact before the PR)
 
+Done small, 2026-12-17: one sentence in `ADM-049` (run
+`admin:check-public-api` before you push, fix each `Break` by its `Fix:`
+line). No new rule: the rest was `ADM-049` already, the command cannot run
+in an eval workdir, accepted-break files do not exist on trunk yet, and the
+override review tasks have no `.api.md` reports to A/B step 2 with. The
+steps below stay as the original idea.
+
 1. Add a short "before you push an Administration change" step: run
    `composer admin:generate-public-api`, read the `public-api/` diff, run
    `composer admin:check-public-api -- origin/trunk HEAD`, and fix every
@@ -117,7 +124,9 @@ Facts we can use:
    directives, data sets and stores we do not index today.
 2. Until then, a cross-check (like `src/cross-check.ts`): our admin ids vs
    `index.json` on trunk, so drift in our parser shows up.
-3. When [#24073](https://github.com/shopware/shopware/pull/24073) and
-   [#24079](https://github.com/shopware/shopware/pull/24079) merge, the
-   plugin-side upgrade skill points to `admin:check-extensions --target=6.8`
-   first and to `shopware-api-index facts` for 6.5–6.7.
+3. Done 2026-12-17: [#24073](https://github.com/shopware/shopware/pull/24073) and
+   [#24079](https://github.com/shopware/shopware/pull/24079) merged (ship in
+   6.7.18.0). The plugin-side upgrade skill points to
+   `administration:check-extensions -- --target=6.8` first and to
+   `shopware-api-index facts` for 6.5–6.7.17; `extension-api.md` and the
+   extension review lens name the check too.
