@@ -6,9 +6,9 @@ The writer test checks a point award, so it could move to the unit suite.
     {
       "rule_id": "TEST-034",
       "severity": "minor",
-      "file": "tests/integration/Service/LoyaltyPointWriterTest.php",
+      "file": "tests/integration/Service/LoyaltyBookingWriterTest.php",
       "line": 14,
-      "summary": "The test only checks LoyaltyCalculator arithmetic and belongs in tests/unit/.",
+      "summary": "The booking test only checks LoyaltyCalculator arithmetic and belongs in tests/unit/.",
       "fix": "Move the test to tests/unit/Service/."
     }
   ]

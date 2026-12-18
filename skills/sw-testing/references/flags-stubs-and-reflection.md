@@ -53,6 +53,10 @@ core tests, see [`core-platform-patterns.md`](core-platform-patterns.md).
   it with the factory: `StaticEntityRepository::of(FooCollection::class, $searches)`.
 - Build search results with the **concrete** collection the consumer expects
   (`new AppCollection([...])`, not `new EntityCollection([...])`).
+- Each `search()` takes the next queued result; with none left it throws
+  `RuntimeException('Invalid mock repository configuration')`. A stub built
+  with no searches therefore fails the test if the code queries at all, so
+  it proves that no query runs.
 - Class properties holding the stub keep their `@var StaticEntityRepository<FooCollection>`
   docblock — that is the property type, not an inference crutch.
 
