@@ -51,7 +51,11 @@ points at a replacement the extenders can use today: `CORE-063`.
   too. Without `--diff` it checks the whole extension. The second line is
   the summary. These are facts about Shopware's source per release, not
   findings: check each against the diff before you report it. When the
-  task already comes with `facts` output, use that. A `moved` class
+  task already comes with `facts` output, use that. Run `--diff` on the
+  code after the change: given only the old files and a `diff.patch`, apply
+  the patch to a copy first, or the tool finds no added code and prints
+  `Summary: 0 facts`. `0 facts` never shows that a class exists in every
+  release. A `moved` class
   still works under its old name, a runtime alias; it is not `PLG-001`,
   but the alias goes away in the release the line names. A block
   `changed` in a release still renders; it is a finding only when the
@@ -83,6 +87,13 @@ points at a replacement the extenders can use today: `CORE-063`.
   snippet placeholders).
 - Does a bundle for 6.5 and 6.6+ bind `sw-*` fields with `@change` or a
   bare `@update:value`: `ADM-044`?
+
+## Change scope
+
+- Does a bug fix also refactor or sweep code in other files or modules the
+  bug does not reach? That is a minor finding, `REV-032`: ask for the sweep
+  in its own PR. A cleanup inside the code the fix touches is fine
+  (`REV-029`).
 
 ## Cache
 

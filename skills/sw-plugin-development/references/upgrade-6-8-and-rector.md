@@ -66,7 +66,7 @@ and compare results. Confirm against the Shopware version you actually run:
   flow must not be what completes checkout. Transaction-critical work stays
   in a synchronous subscriber.
 
-Storefront Twig 4 (`spaceless`, macro defaults, `null` HTML attributes) is
+Storefront Twig 4 (`spaceless`, macro defaults, `null` component attributes) is
 `sw-storefront`. An Administration Twig override is not migrated to the
 experimental Vue single-file API for this upgrade; that refusal is
 `sw-admin-js`.

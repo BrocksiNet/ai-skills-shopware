@@ -18,6 +18,14 @@ reviews keep finding.
   folklore is often wrong (`CacheInvalidator` did not come with the 6.7 cache
   rework, it exists in every release since 6.5.0.0). A guard on a class whose
   method arrived later is the opposite mistake, covered by `PLG-024`.
+  With no Shopware checkout, run the API index on the code after the change
+  (apply the diff to a copy of the old files first):
+  `git diff | npx -y shopware-api-index@0.1.0-beta.2 facts --diff - .`.
+  It prints `guarded, but present in every release of the range` for a dead
+  guard and `missing in …` for a needed one; say nothing about a needed
+  guard. `Summary: 0 facts` on the old files proves nothing. Report a guard
+  as dead only when the source or the index shows the oldest release has
+  the class; a guard you could not check is not a finding.
 
 ## Done
 
