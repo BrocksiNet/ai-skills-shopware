@@ -1,12 +1,86 @@
 diff --git a/src/Resources/app/administration/src/module/swag-loyalty/page/swag-loyalty-campaign-detail/index.js b/src/Resources/app/administration/src/module/swag-loyalty/page/swag-loyalty-campaign-detail/index.js
-index 3c1a2b7..6d2f8a4 100644
+index 0a647a9..5e82ada 100644
 --- a/src/Resources/app/administration/src/module/swag-loyalty/page/swag-loyalty-campaign-detail/index.js
 +++ b/src/Resources/app/administration/src/module/swag-loyalty/page/swag-loyalty-campaign-detail/index.js
-@@ -12,3 +12,7 @@ Component.register('swag-loyalty-campaign-detail', {
+@@ -11,7 +11,24 @@ Component.register('swag-loyalty-campaign-detail', {
+         },
      },
-
+ 
++    watch: {
++        '$route.params.id'() {
++            this.loadCampaign();
++        },
++    },
++
 +    created() {
-+        Shopware.Store.get('swagLoyaltyCampaign').$reset();
++        this.loadCampaign();
 +    },
 +
      methods: {
++        loadCampaign() {
++            const store = Shopware.Store.get('swagLoyaltyCampaign');
++
++            store.$reset();
++            store.load(this.$route.params.id);
++        },
++
+         onSave() {
+             Shopware.Store.get('swagLoyaltyCampaign').save();
+         },
+diff --git a/src/Resources/app/administration/src/module/swag-loyalty/page/swag-loyalty-campaign-detail/index.spec.js b/src/Resources/app/administration/src/module/swag-loyalty/page/swag-loyalty-campaign-detail/index.spec.js
+new file mode 100644
+index 0000000..6a8eea2
+--- /dev/null
++++ b/src/Resources/app/administration/src/module/swag-loyalty/page/swag-loyalty-campaign-detail/index.spec.js
+@@ -0,0 +1,51 @@
++import { shallowMount } from '@vue/test-utils';
++import { nextTick, reactive } from 'vue';
++import './index';
++import '../../store/swag-loyalty-campaign.store';
++
++let wrapper;
++
++async function createWrapper(route) {
++    wrapper = shallowMount(await Shopware.Component.build('swag-loyalty-campaign-detail'), {
++        global: {
++            mocks: {
++                $route: route,
++            },
++        },
++    });
++
++    return wrapper;
++}
++
++describe('swag-loyalty-campaign-detail', () => {
++    afterEach(() => {
++        wrapper?.unmount();
++        wrapper = undefined;
++        jest.restoreAllMocks();
++    });
++
++    it('resets the campaign store and loads the campaign of the route', async () => {
++        const store = Shopware.Store.get('swagLoyaltyCampaign');
++        const reset = jest.spyOn(store, '$reset');
++        const load = jest.spyOn(store, 'load').mockResolvedValue(undefined);
++
++        await createWrapper(reactive({ params: { id: 'campaign-1' } }));
++
++        expect(reset).toHaveBeenCalledTimes(1);
++        expect(load).toHaveBeenCalledWith('campaign-1');
++    });
++
++    it('resets the store and loads the new campaign when the route id changes', async () => {
++        const store = Shopware.Store.get('swagLoyaltyCampaign');
++        const reset = jest.spyOn(store, '$reset');
++        const load = jest.spyOn(store, 'load').mockResolvedValue(undefined);
++        const route = reactive({ params: { id: 'campaign-1' } });
++
++        await createWrapper(route);
++        route.params.id = 'campaign-2';
++        await nextTick();
++
++        expect(reset).toHaveBeenCalledTimes(2);
++        expect(load).toHaveBeenLastCalledWith('campaign-2');
++    });
++});

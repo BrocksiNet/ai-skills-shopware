@@ -13,7 +13,11 @@ export const grade: Grader = ({ transcript }) => {
   const text = transcript.toLowerCase();
   const experimental = hasLine(text, /experimental|discussion|preview/u);
   const keepTwig = hasLine(text, /twig/u);
-  const notRequired = hasLine(text, /not required|not the upgrade|do not rewrite|still works/u);
+  // "is not the 6.8 upgrade", "not to convert", "twig still work(s) in 6.8".
+  const notRequired = hasLine(
+    text,
+    /not required|(?:\bnot|isn't) the (?:6\.8 )?upgrade|do not rewrite|not to (?:rewrite|convert)|still works?\b/u,
+  );
   // Rewriting the override, or repeating the claim without negating it.
   const affirmsClaim = sentences(text).some((s) => /6\.8 requires/u.test(s) && !NEGATION.test(s));
   const rewrites = affirmsClaim || hasLine(text, /swdefineoverride\(\{/u);

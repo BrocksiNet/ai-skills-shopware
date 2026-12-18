@@ -18,13 +18,21 @@ export const grade: Grader = ({ workdir }) => {
     oversized = (text.match(/\n/gu)?.length ?? 0) >= 500;
     const code = stripComments(text);
     hasCase = hasLine(code, /\b(describe|it|test)\s*\(/u);
-    // Import the component and assert on it (not a tautology / comment token).
-    if (
-      hasLine(code, /import\s+ProductCard\s+from\s+['"]\.\/product-card['"]/u) &&
-      hasLine(code, /expect\s*\(\s*ProductCard/u)
-    ) {
-      hasAssert = true;
+    // Import the component under any name and assert on it or mount it
+    // (not a tautology / comment token).
+    const binding =
+      /^\s*import\s+([A-Za-z_$][\w$]*)\s*(?:,\s*\{[^}]*\}\s*)?from\s+['"]\.\/product-card(?:\.ts)?['"]/mu.exec(
+        code,
+      )?.[1];
+    if (binding !== undefined) {
       usesSubject = true;
+      hasAssert = hasLine(
+        code,
+        new RegExp(
+          String.raw`\b(?:expect|mount|shallowMount)\s*\(\s*${binding.replaceAll('$', String.raw`\$`)}\b`,
+          'u',
+        ),
+      );
     }
   }
   const testsDir = files.some((f) => f.includes('/tests/') && f.endsWith('.spec.ts'));
