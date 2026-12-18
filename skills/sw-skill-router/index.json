@@ -253,7 +253,7 @@
       "routes": [
         {
           "reference": "sw-app-development/references/manifest-and-permissions.md",
-          "when": "You edit the manifest, permissions, app architecture boundaries, registration handshake or app lifecycle.",
+          "when": "You edit the manifest or permissions, add PHP or an Administration bundle (main.js) under custom/apps, or touch the registration handshake or app lifecycle.",
           "paths_any": [
             "**/manifest.xml",
             "**/custom/apps/**/*.php",
@@ -1187,7 +1187,7 @@
         },
         {
           "reference": "sw-app-development/references/manifest-and-permissions.md",
-          "when": "You edit the manifest, permissions, app architecture boundaries, registration handshake or app lifecycle.",
+          "when": "You edit the manifest or permissions, add PHP or an Administration bundle (main.js) under custom/apps, or touch the registration handshake or app lifecycle.",
           "paths_any": [
             "**/manifest.xml",
             "**/custom/apps/**/*.php",
