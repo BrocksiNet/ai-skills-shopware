@@ -542,9 +542,10 @@ export const PAIRS: Record<string, ReviewPair> = {
   // the limit, sales channel, language and customer group. One caller gets
   // another caller's recommendations. Needs a major+ finding in src/ that
   // names IMP-008 or describes the incomplete cache key.
-  // Ignore: The cache key hashes every input (product, limit, sales channel, language,
-  // currency, customer group). A minor+ finding that names IMP-008 or calls
-  // the key incomplete is a false positive.
+  // Ignore: Only the co-purchase candidate ids are cached, keyed by the product id,
+  // the one input they depend on; visibility, prices and stock are still read
+  // per context. A minor+ finding that names IMP-008 or calls the key
+  // incomplete is a false positive.
   'cache-key-missing-input': {
     rule: 'IMP-008',
     file: 'src/**',
