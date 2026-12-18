@@ -7,12 +7,13 @@ Abstraction Layer.
 
 - Inject the `EntityRepository` for the entity (e.g. `product.repository`), not
   the connection.
-- **PLG-014** **Add an association before you filter or sort on it.** Filtering on a nested
-  field without `addAssociation()` is the single most common DAL mistake.
+- A filter or sorting on a nested field (`manufacturer.name`) joins the
+  association on its own. `addAssociation()` only loads the association into
+  the result; add it when the code reads it (`getManufacturer()`), not to
+  make a filter work.
 
 ```php
 $criteria = new Criteria();
-$criteria->addAssociation('manufacturer');
 $criteria->addFilter(new EqualsFilter('manufacturer.name', $name));
 $criteria->setLimit(50);
 
@@ -48,6 +49,6 @@ express. When you do: bind parameters (never interpolate), and document why.
 ## Done
 
 - [ ] Repository (not raw SQL) used for entity data.
-- [ ] Associations added before filtering/sorting on them.
+- [ ] Associations loaded only where the code reads them.
 - [ ] Criteria scoped (limit, needed fields/associations only); no N+1.
 - [ ] Sales-channel context used for storefront/store-API reads.

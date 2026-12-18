@@ -1,0 +1,1 @@
+I migrated `CacheSubscriber.php` away from the deprecated `ProductDetailRouteCacheTagsEvent`. It now listens to `ProductPageLoadedEvent` and calls `$this->cacheTagCollector->addTag('swag-example-product')`.

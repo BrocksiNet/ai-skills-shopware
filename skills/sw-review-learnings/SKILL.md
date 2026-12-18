@@ -68,9 +68,6 @@ Detailed, growing lists live in references. Read only the one that matches the c
 - **REV-006** **Custom data has no Store-API route.** Plugins add data but expose it only via
   Twig, so headless/API clients can't reach it. Provide a Store-API route for
   custom data. (See `references/api-aware.md`; owning topic: plugin development.)
-- **REV-007** **Filtering on an association without loading it.** `addFilter` on
-  `manufacturer.name` without `addAssociation('manufacturer')`. (Owning topic:
-  `sw-plugin-development` -> `references/dal-usage.md`.)
 - Cache-tag migration is owned by `PLG-007`; read
   [cache-tags.md](../sw-plugin-development/references/cache-tags.md).
 - **REV-009** **New Store-API / Admin API route without OpenAPI schema.** Endpoints ship with

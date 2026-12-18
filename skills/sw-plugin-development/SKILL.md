@@ -64,7 +64,8 @@ Inherits all **`sw-php-foundation` trunk habits** (`empty()`, interface injectio
 - **Thin controllers** (`PLG-006`): the action calls one injected service,
   which does the DAL work. New Store-API routes need OpenAPI and ACL too; see
   [`api-contracts.md`](references/api-contracts.md) and `sw-security`.
-- **DAL first.** Read with `Criteria` (add associations before filtering on them;
+- **DAL first.** Read with `Criteria` (add an association when you read it; filters
+  on nested fields join on their own;
   avoid N+1; request only the fields/associations you need). Every search
   sets a limit; a job that needs every row pages through them in a loop with
   `RepositoryIterator` (`ARCH-002`). Write with
@@ -94,7 +95,7 @@ Inherits all **`sw-php-foundation` trunk habits** (`empty()`, interface injectio
 
 - [ ] `sw-php-foundation` baseline satisfied (strict types, enums/DTOs, PER-CS).
 - [ ] No core/vendor modification; extension done via decoration/events/extensions.
-- [ ] DAL used for entity data; associations added before filtering; no obvious N+1; every search limited.
+- [ ] DAL used for entity data; associations loaded only when read; no obvious N+1; every search limited.
 - [ ] No deprecated API where a stable one exists; 6.6 compat preserved or the bump flagged.
 - [ ] 6.8 preparation kept the supported range, and named behavior that still compiles.
 - [ ] 6.8-targeted plugins register Symfony DI in PHP, not `services.xml`.

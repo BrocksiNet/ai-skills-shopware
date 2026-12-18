@@ -29,8 +29,20 @@ index 0000000..7ef2fac
 +        );
 +    }
 +}
+diff --git a/src/Resources/config/packages/feature.yaml b/src/Resources/config/packages/feature.yaml
+new file mode 100644
+index 0000000..c73d0b5
+--- /dev/null
++++ b/src/Resources/config/packages/feature.yaml
+@@ -0,0 +1,6 @@
++shopware:
++  feature:
++    flags:
++      - name: SWAG_LOYALTY_LIFETIME_TIERS
++        default: false
++        description: "Resolve loyalty tiers from lifetime points, not only the current balance."
 diff --git a/src/Tier/LoyaltyTierResolver.php b/src/Tier/LoyaltyTierResolver.php
-index cbba783..ed17f8c 100644
+index cbba783..191e740 100644
 --- a/src/Tier/LoyaltyTierResolver.php
 +++ b/src/Tier/LoyaltyTierResolver.php
 @@ -3,6 +3,7 @@
@@ -41,14 +53,15 @@ index cbba783..ed17f8c 100644
  use Swag\Loyalty\LoyaltyLedger;
  
  class LoyaltyTierResolver
-@@ -13,7 +14,9 @@ class LoyaltyTierResolver
- 
+@@ -14,6 +15,11 @@ class LoyaltyTierResolver
      public function resolve(string $customerId, Context $context): string
      {
--        $points = $this->ledger->points($customerId, $context);
-+        $points = Feature::isActive('SWAG_LOYALTY_LIFETIME_TIERS')
-+            ? $this->ledger->lifetimePoints($customerId, $context)
-+            : $this->ledger->points($customerId, $context);
+         $points = $this->ledger->points($customerId, $context);
++        if (Feature::isActive('SWAG_LOYALTY_LIFETIME_TIERS')) {
++            // Lifetime points only ever raise the tier: an account whose
++            // lifetime_points are still 0 keeps the tier its balance gives it.
++            $points = max($points, $this->ledger->lifetimePoints($customerId, $context));
++        }
  
          return match (true) {
              $points >= 5000 => 'gold',
