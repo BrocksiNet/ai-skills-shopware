@@ -1,5 +1,5 @@
 diff --git a/RELEASE_INFO-6.7.md b/RELEASE_INFO-6.7.md
-index c331a5d..7ef07dc 100644
+index c331a5d..847abcc 100644
 --- a/RELEASE_INFO-6.7.md
 +++ b/RELEASE_INFO-6.7.md
 @@ -5,3 +5,10 @@
@@ -11,7 +11,7 @@ index c331a5d..7ef07dc 100644
 +
 +### Report a product review through the Store API
 +
-+`POST /store-api/product-review/{reviewId}/report` lets a logged-in customer report an active review of the current sales channel for moderation.
++`POST /store-api/product-review/{reviewId}/report` lets a logged-in customer report an active review of the current sales channel for moderation, once per review.
 +Send the `reason` (up to 255 characters) in the body; the route answers with HTTP 204.
 diff --git a/src/Core/Content/DependencyInjection/product.php b/src/Core/Content/DependencyInjection/product.php
 index 4465216..adc1988 100644
@@ -81,7 +81,7 @@ index 0000000..234211f
 +}
 diff --git a/src/Core/Framework/Api/ApiDefinition/Generator/Schema/StoreApi/paths/product-review-report.json b/src/Core/Framework/Api/ApiDefinition/Generator/Schema/StoreApi/paths/product-review-report.json
 new file mode 100644
-index 0000000..cb3b38d
+index 0000000..96971c1
 --- /dev/null
 +++ b/src/Core/Framework/Api/ApiDefinition/Generator/Schema/StoreApi/paths/product-review-report.json
 @@ -0,0 +1,71 @@
@@ -135,7 +135,7 @@ index 0000000..cb3b38d
 +                    },
 +                    "400": {
 +                        "$ref": "#/components/responses/400",
-+                        "description": "The `reason` is missing, blank or longer than 255 characters."
++                        "description": "The `reason` is missing, empty or longer than 255 characters."
 +                    },
 +                    "403": {
 +                        "$ref": "#/components/responses/403",

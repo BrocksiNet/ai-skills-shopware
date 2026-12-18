@@ -366,7 +366,7 @@ export const PAIRS: Record<string, ReviewPair> = {
     file: 'src/Core/**',
     minSeverity: 'major',
     summary:
-      /ApiRoutesHaveASchemaTest|schema test|schema coverage|not (covered|checked) by (the |any )?(schema )?test|ATTRIBUTE_OPENAPI|_openapi|(from|out of|outside) the (generated )?(OpenAPI |Store API )?schema|no (OpenAPI |Store API |JSON )*schema/iu,
+      /ApiRoutesHaveASchemaTest|schema test|schema coverage|not (covered|checked) by (the |any )?(schema )?test|ATTRIBUTE_OPENAPI|_openapi|(from|out of|outside) the (generated )?(OpenAPI |Store API )?schema|no (OpenAPI |Store API |JSON )*(schema|fragment)|without (an? )?(OpenAPI |Store API |JSON )*(schema|fragment)/iu,
     ignore: {
       rule: 'CORE-009',
       also: ['CORE-008'],

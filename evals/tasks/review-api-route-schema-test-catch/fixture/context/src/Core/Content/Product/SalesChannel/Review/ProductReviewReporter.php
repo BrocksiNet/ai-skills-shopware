@@ -18,7 +18,8 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 
 /**
  * Records a customer's report about an active review of the current sales
- * channel, for the moderation list in the Administration.
+ * channel, for the moderation list in the Administration. A customer reports
+ * a review once; repeated reports are ignored.
  *
  * @internal
  */
@@ -47,6 +48,14 @@ class ProductReviewReporter
 
         if ($this->reviewRepository->searchIds($criteria, $context->getContext())->getTotal() === 0) {
             throw ProductException::reviewNotFound($reviewId);
+        }
+
+        $existing = (new Criteria())
+            ->addFilter(new EqualsFilter('productReviewId', $reviewId))
+            ->addFilter(new EqualsFilter('customerId', $context->getCustomerId()));
+
+        if ($this->reportRepository->searchIds($existing, $context->getContext())->getTotal() > 0) {
+            return;
         }
 
         $this->reportRepository->create([[

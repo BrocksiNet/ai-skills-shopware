@@ -42,7 +42,9 @@ planning metadata, not a deprecation. The code keeps its current shape until
 the announced version: a class with `#[BecomesFinal]` is not `final` yet, a
 method with `#[ParameterTypeNarrowing]` keeps the wide type. Making the change
 now is the break the attribute exists to avoid; trunk PHPStan rejects an
-attribute whose change is already true.
+attribute whose change is already true. The `UPGRADE` entry in the same PR
+still says the class "was made final": it is read after the major, so a
+past-tense entry next to an unchanged class is the convention, not a mismatch.
 
 ```php
 use Shopware\Core\Framework\Deprecation\BCChange\ParameterTypeNarrowing;
