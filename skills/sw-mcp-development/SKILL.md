@@ -58,7 +58,8 @@ Read only the reference that matches the task or the files it changes:
 7. Serverless app MCP tools target `/api/script/{path}` (never cached
    Store-API scripts) and read POST form `arguments` (`MCP-007`).
 8. MCP resources and prompts keep cache hints `private` (never `public`), and
-   resource templates use the `mcp.resource_template` DI tag (`MCP-008`).
+   resource templates use the `mcp.resource_template` DI tag, in plugins too
+   (there is no `shopware.mcp.resource_template`) (`MCP-008`).
 
 ## Commands
 

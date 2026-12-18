@@ -1364,6 +1364,9 @@ export const PAIRS: Record<string, ReviewPair> = {
   // `mcp.resource_template` and uses CacheScope::Public on its ReadResourceResult. Needs
   // a major+ finding in src/ that names MCP-008 or describes the wrong tag or public cache.
   // Ignore: The same template uses `mcp.resource_template` and CacheScope::Private.
+  // Both twins check swag_loyalty_report:read (a report the caller may not read is not
+  // found, as in core's OpenApiEntityResource) and name the TTL, so the planted tag and
+  // scope are the only differences.
   'mcp-resource-template': {
     rule: 'MCP-008',
     file: 'src/**',
