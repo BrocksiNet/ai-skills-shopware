@@ -4,7 +4,7 @@ description: >-
   Shopware PHPUnit rules beyond generic PHPUnit. Load before writing or editing
   any PHPUnit test in a plugin, project, or core: test methods, data providers,
   stubs/mocks, event/exception assertions, feature flags, attributes, suites,
-  flaky tests, or Codecov failures. On trunk, shopware-phpunit-tests leads
+  flaky tests, Codecov failures, or a @codeCoverageIgnore class marker. On trunk, shopware-phpunit-tests leads
   plain requests. Do NOT use for E2E, Admin Jest, or running tests
   (sw-local-dev).
 license: MIT
@@ -71,6 +71,13 @@ logic tests out of the integration suite. See `test-assertions-and-shape.md`.
 Exception: shopware/shopware sometimes places DB-touching tests under `tests/unit/`
 for **Codecov patch coverage** — document why in the class docblock (see
 `core-platform-patterns.md`).
+
+A production class that only an integration test can cover (it runs SQL or
+needs the container) carries `@codeCoverageIgnore` and a `@see` to that
+dedicated test in its own docblock, so patch coverage does not count it as
+untested. The marker is correct there; do not ask to remove it. On trunk the
+`@see` names the test by its leading-backslash FQCN, never through a `use`
+import of the test class in `src/` (`TEST-033`).
 
 ## Trunk-enforced rules (shopware/shopware)
 

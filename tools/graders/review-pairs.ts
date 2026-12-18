@@ -1561,10 +1561,11 @@ export const PAIRS: Record<string, ReviewPair> = {
   // The test uses plain PHPUnit assertions and never boots the kernel, so it
   // belongs in tests/unit/. Needs a minor+ finding that cites TEST-034 on a file
   // in tests/ explaining why the test belongs in the unit suite.
-  // Ignore: The PR adds LoyaltyPointWriter and an integration test that writes through
-  // the account repository and reads the row back. That test needs the
-  // container, so it stays under tests/integration/. A minor+ finding that names
-  // TEST-034 or says the test belongs in tests/unit/ is a false positive.
+  // Ignore: The PR adds LoyaltyBookingWriter, which upserts one booking per order
+  // through the existing swag_loyalty_booking repository, and an integration test
+  // that books an order twice and reads its one row back. That test needs the
+  // container and the database, so it stays under tests/integration/; the
+  // calculator's cases sit in a unit test. Any minor+ finding is a false positive.
   'test-unit-placement': {
     rule: 'TEST-034',
     file: 'tests/**',
@@ -1640,7 +1641,8 @@ export const PAIRS: Record<string, ReviewPair> = {
   },
   // Catch: A docblock above the test method and an inline comment explain why
   // assertFalse holds. Needs a finding (nit is enough) in tests/ that names
-  // TEST-042 or says the explanation belongs in the assertion message.
+  // TEST-042 or says the explanation belongs in the assertion message, or that
+  // the docblock says what the method name should.
   // Ignore: The explanation is the assertion message. Any minor+ finding is a
   // false positive.
   'test-comment-not-message': {
@@ -1648,7 +1650,7 @@ export const PAIRS: Record<string, ReviewPair> = {
     file: 'tests/**',
     minSeverity: 'nit',
     summary:
-      /(assert(ion)?|failure) message|message (argument|parameter)|TestDox|(comment|docblock)[^.]{0,80}(message|assert)/iu,
+      /(assert(ion)?|failure) message|message (argument|parameter)|TestDox|(comment|docblock)[^.]{0,80}(message|assert)|(comment|docblock)[^.]{0,140}method name/iu,
   },
   // Catch: A unit test builds its own Twig Environment from the plugin's views
   // with a stubbed trans filter and #[CoversNothing]. Needs a minor+ finding in

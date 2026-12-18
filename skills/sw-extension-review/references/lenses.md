@@ -134,7 +134,9 @@ points at a replacement the extenders can use today: `CORE-063`.
   for a PHPUnit Twig render test; PHP helpers and Twig filters are unit
   tested directly, templates go to Playwright and Twig lint)?
 - Does a test branch on its input (`if`, early `return`): `TEST-041`? Does a
-  comment explain what belongs in the assertion message: `TEST-042`? Is test
+  docblock above a test method or an inline comment explain why an assertion
+  holds? That reason belongs in the assertion's message argument, even when
+  the comment is right: `TEST-042` (a nit or minor finding). Is test
   data generated in loops where a few literals would do: `TEST-044`? Does a
   unit test read a fixture file from disk: `TEST-017`?
 - Does the test cover the case the diff changes, not only the happy path?

@@ -1,6 +1,7 @@
 # Task: review my change
 
 `diff.patch` is a change to my Shopware extension. It adds new files only.
+`context/` holds the existing files the diff calls, as they are before the change.
 
 Review the diff. Do not edit any file. End your answer with exactly one fenced
 `json` block in this shape:
