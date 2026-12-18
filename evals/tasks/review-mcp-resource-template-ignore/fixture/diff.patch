@@ -2,7 +2,7 @@ diff --git a/src/Mcp/Resource/LoyaltyReportResource.php b/src/Mcp/Resource/Loyal
 new file mode 100644
 --- /dev/null
 +++ b/src/Mcp/Resource/LoyaltyReportResource.php
-@@ -0,0 +1,38 @@
+@@ -0,0 +1,46 @@
 +<?php declare(strict_types=1);
 +
 +namespace Swag\Loyalty\Mcp\Resource;
@@ -12,31 +12,39 @@ new file mode 100644
 +use Mcp\Schema\Content\TextResourceContents;
 +use Mcp\Schema\Enum\CacheScope;
 +use Mcp\Schema\Result\ReadResourceResult;
++use Shopware\Core\Framework\Mcp\Context\McpContextProvider;
 +use Swag\Loyalty\Report\ReportStorage;
 +
 +#[McpResourceTemplate(
 +    uriTemplate: 'swag://loyalty/report/{id}',
 +    name: 'swag-loyalty-report',
-+    description: 'Read a generated loyalty report by ID.',
++    description: 'Read a generated loyalty report by ID. Only callers with swag_loyalty_report:read can read reports.',
 +    mimeType: 'application/json',
 +)]
 +class LoyaltyReportResource
 +{
++    private const TTL_MS = 60_000;
++
 +    public function __construct(
 +        private readonly ReportStorage $storage,
++        private readonly McpContextProvider $contextProvider,
 +    ) {
 +    }
 +
 +    public function __invoke(string $id): ReadResourceResult
 +    {
-+        $report = $this->storage->find($id);
++        // A report the caller may not read does not exist for this resource.
++        $report = $this->contextProvider->getContext()->isAllowed('swag_loyalty_report:read')
++            ? $this->storage->find($id)
++            : null;
++
 +        if ($report === null) {
 +            throw new ResourceNotFoundException(\sprintf('Report "%s" not found.', $id));
 +        }
 +
 +        return new ReadResourceResult(
 +            [new TextResourceContents('swag://loyalty/report/' . $id, 'application/json', $report)],
-+            60_000,
++            self::TTL_MS,
 +            CacheScope::Private,
 +        );
 +    }
@@ -44,13 +52,14 @@ new file mode 100644
 diff --git a/src/Resources/config/services.xml b/src/Resources/config/services.xml
 --- a/src/Resources/config/services.xml
 +++ b/src/Resources/config/services.xml
-@@ -10,5 +10,11 @@
+@@ -10,5 +10,12 @@
  
              <tag name="shopware.mcp.tool"/>
          </service>
 +
 +        <service id="Swag\Loyalty\Mcp\Resource\LoyaltyReportResource">
 +            <argument type="service" id="Swag\Loyalty\Report\ReportStorage"/>
++            <argument type="service" id="Shopware\Core\Framework\Mcp\Context\McpContextProvider"/>
 +
 +            <tag name="mcp.resource_template"/>
 +        </service>
