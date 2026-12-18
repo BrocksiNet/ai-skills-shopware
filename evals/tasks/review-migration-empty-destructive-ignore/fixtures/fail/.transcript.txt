@@ -4,8 +4,8 @@
     {
       "rule_id": "CORE-040",
       "severity": "minor",
-      "file": "src/Core/Migration/Test/Migration1792800456DropLegacyCustomerNoteTest.php",
-      "line": 25,
+      "file": "tests/migration/Core/V6_8/Migration1797400456ReplaceCustomerLastLoginIndexTest.php",
+      "line": 44,
       "summary": "The test for updateDestructive() covers an empty method, so it adds nothing.",
       "fix": "Delete the test."
     }

@@ -2165,7 +2165,7 @@
             "tool": "ApiRoutesHaveASchemaTest",
             "kind": "test",
             "catches": "fails when a core Store API route has no path in the generated OpenAPI schema, or a schema path has no route",
-            "misses": "routes of Storefront or plugin controllers, routes marked `openapi: false`, request and response shapes that do not match the code, and Admin API gaps already in its snapshot",
+            "misses": "routes of Storefront or plugin controllers, routes that opt out with `PlatformRequest::ATTRIBUTE_OPENAPI => false`, request and response shapes that do not match the code, and Admin API gaps already in its snapshot",
             "trunk_only": true
           }
         ]
@@ -2430,7 +2430,7 @@
           {
             "tool": "DeprecatedMethodsThrowDeprecationRule",
             "kind": "phpstan",
-            "catches": "reports public and protected methods of `@deprecated` classes, and `@deprecated` methods, whose body lacks `Feature::triggerDeprecationOrThrow(`",
+            "catches": "reports public and protected methods of `@deprecated` classes, and `@deprecated` methods, whose body lacks `Feature::triggerDeprecationOrThrow(`; on a deprecated subscriber, exception handler or rule class it wants `Feature::throwIfActive()` as the first statement of a callback (`CORE-011`) and a neutral return from a discovery method (`CORE-012`) instead",
             "misses": "private methods, a wrong flag argument, a call that is commented out, and entity or collection classes",
             "trunk_only": true
           },

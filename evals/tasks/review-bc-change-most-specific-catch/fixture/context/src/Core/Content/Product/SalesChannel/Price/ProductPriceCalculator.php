@@ -2,7 +2,9 @@
 
 namespace Shopware\Core\Content\Product\SalesChannel\Price;
 
+use Shopware\Core\Content\Product\SalesChannel\SalesChannelProductEntity;
 use Shopware\Core\Framework\Log\Package;
+use Shopware\Core\Framework\Plugin\Exception\DecorationPatternException;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 
 #[Package('inventory')]

@@ -54,6 +54,8 @@ Details: [`service-architecture.md`](service-architecture.md#classes-final-and-i
 - **CORE-039** **Never edit a shipped migration** — add a new class with a new timestamp.
 - **CORE-040** Do **not** add tests for empty/no-op `updateDestructive()` implementations;
   cover meaningful behavior in `update()` or destructive migrations that change state.
+  The usual shape is a test that calls the empty method under
+  `expectNotToPerformAssertions()`; in review, report it on the test file.
 - Data migrations that affect indexers may need **refresh-index** follow-up; check
   existing migration tests and Danger rules for DAL entities you touch.
 

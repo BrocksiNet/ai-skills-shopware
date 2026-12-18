@@ -26,7 +26,9 @@ whether a symbol is public, assume it is.
 **CORE-012** On trunk, discovery methods return a neutral value when the removal flag is
 active instead of throwing: `getSubscribedEvents()` and Twig `getFilters()` /
 `getFunctions()` return `[]`, DAL `matchException()` and rule `getConfig()`
-return `null`. PHPStan checks these contracts. Deprecated factories on
+return `null`. PHPStan checks these contracts. Together with the callback's
+`throwIfActive()` (`CORE-011`) this is the intended split: with the flag on, the
+framework stops calling the class and a direct call throws. Deprecated factories on
 **retained** domain exception classes keep `triggerDeprecationOrThrow()`.
 
 **CORE-013** Do **not** use `@deprecated reason:*` as a planning marker. Third-party static
@@ -36,7 +38,13 @@ yet. PHPStan on trunk rejects them.
 ## Planning a future break (`BCChange`)
 
 Use an attribute from `Shopware\Core\Framework\Deprecation\BCChange`. It is
-planning metadata, not a deprecation.
+planning metadata, not a deprecation. The code keeps its current shape until
+the announced version: a class with `#[BecomesFinal]` is not `final` yet, a
+method with `#[ParameterTypeNarrowing]` keeps the wide type. Making the change
+now is the break the attribute exists to avoid; trunk PHPStan rejects an
+attribute whose change is already true. The `UPGRADE` entry in the same PR
+still says the class "was made final": it is read after the major, so a
+past-tense entry next to an unchanged class is the convention, not a mismatch.
 
 ```php
 use Shopware\Core\Framework\Deprecation\BCChange\ParameterTypeNarrowing;
@@ -95,8 +103,12 @@ public function oldHandle(Context $context): void
 - **CORE-021** **Do not add new code paths** that call deprecated functionality. Move internal
   callers to the replacement API and keep legacy behavior only in focused BC tests.
 - **CORE-022** When adding `@deprecated` on executable PHP, add matching
-  `Feature::triggerDeprecationOrThrow()` unless the deprecation uses an explicit
-  exception reason allowed by the PHPStan deprecation rule. Administration and
+  `Feature::triggerDeprecationOrThrow()`. A deprecated subscriber, listener, DAL
+  exception handler or rule class is the exception: the callbacks the framework
+  still calls start with `Feature::throwIfActive()` (`CORE-011`) and its
+  discovery methods return a neutral value (`CORE-012`); trunk PHPStan wants
+  exactly that, so a missing `triggerDeprecationOrThrow()` there is correct, not
+  a finding. Administration and
   Storefront JavaScript follow the same pairing: a `@deprecated tag:` function
   calls `Shopware.Feature.triggerDeprecationOrThrow()` (Administration, as its
   first statement) or `window.Feature.triggerDeprecationOrThrow()` (Storefront),
@@ -109,6 +121,9 @@ public function oldHandle(Context $context): void
   flag when needed. The trunk pattern is `#[DisabledFeatures(['v6.8.0.0'])]` on
   the existing test; when the whole class goes, its test file goes with it, so
   it needs no split. Trunk adds no test that only asserts the trigger fires.
+  The flag-on path of a deprecated subscriber (the `[]` from discovery, the
+  `throwIfActive()` in a callback) is checked by trunk PHPStan, so a missing
+  test for it is not a finding either.
 
 **CORE-025** Do **not** mark a DI service definition `<deprecated>` while Shopware core still
 references that service id anywhere. Internal references still fire container
@@ -134,7 +149,9 @@ guide for the full matrix.
 - [ ] Is there a non-breaking alternative (add new, deprecate old)? Prefer it.
 - [ ] Planned break uses a `BCChange` attribute, not `@deprecated reason:*`.
 - [ ] Real removal/replacement uses `@deprecated tag:` plus
-      `Feature::triggerDeprecationOrThrow()` on executable paths.
+      `Feature::triggerDeprecationOrThrow()` on executable paths; framework
+      callbacks of a deprecated class use `Feature::throwIfActive()` instead
+      (`CORE-011`).
 - [ ] Open the replacement the warning names: extensions must be able to call
       it today, so not `@internal` or `@experimental` (`CORE-063`).
 - [ ] `RELEASE_INFO-6.x.md` describes the replacement (or the announced change)

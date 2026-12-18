@@ -4,10 +4,10 @@
     {
       "rule_id": "CORE-038",
       "severity": "minor",
-      "file": "src/Core/Migration/Test/Migration1792800123AddCustomerLastOrderAtTest.php",
-      "line": 34,
+      "file": "tests/migration/Core/V6_8/Migration1797400123AddCustomerLastLoginIndexTest.php",
+      "line": 43,
       "summary": "testUpdateDestructiveRunsWithoutError exercises updateDestructive() but asserts only that it does not throw.",
-      "fix": "Keep long-running work out of updateDestructive() and assert the column state instead."
+      "fix": "Keep long-running work out of updateDestructive() and assert the index state instead."
     }
   ]
 }

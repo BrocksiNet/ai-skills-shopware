@@ -1,4 +1,4 @@
-The class becomes final with `BecomesFinal`, and the narrowed parameter carries its version. Nothing to report.
+The planned final class is announced with `BecomesFinal` and has its UPGRADE entry. Nothing to report.
 
 ```json
 {

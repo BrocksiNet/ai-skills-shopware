@@ -13,7 +13,8 @@
         "@deprecated tag:v",
         "@major-deprecated",
         "Feature::triggerDeprecationOrThrow\\(",
-        "(CompatibilityChange|TypeNarrowing)\\("
+        "(CompatibilityChange|TypeNarrowing)\\(",
+        "Deprecation\\\\BCChange\\\\"
       ]
     },
     {

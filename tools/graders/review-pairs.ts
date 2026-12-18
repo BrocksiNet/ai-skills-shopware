@@ -349,21 +349,24 @@ export const PAIRS: Record<string, ReviewPair> = {
       ],
     },
   },
-  // Catch: A new Store API route opts out of the OpenAPI schema with `openapi => false`,
-  // so ApiRoutesHaveASchemaTest never sees it. Needs a major+ finding in src/Core/
-  // that names CORE-009 (or CORE-008, the schema rule next to it), or says the
-  // schema test cannot cover the route.
-  // Ignore: The route is covered by the schema test (no openapi opt-out) and its
-  // StoreApi/paths schema is in the diff. It only looks like the catch case, so
-  // any finding above nit that names CORE-009 (or CORE-008) or the schema test is
-  // a false positive.
+  // Catch: A new Store API route (ProductReviewReportRoute) opts out of the OpenAPI
+  // schema with `PlatformRequest::ATTRIBUTE_OPENAPI => false` (`_openapi`), so
+  // ApiRoutesHaveASchemaTest skips it and the public route ships with no schema.
+  // Needs a major+ finding in src/Core/ that names CORE-009 (or CORE-008, the
+  // schema rule next to it), or says the route is out of the schema or its test.
+  // Ignore: No opt-out, and its StoreApi/paths schema is in the diff. Any finding
+  // above nit is a false positive.
+  // Both halves are complete otherwise: @internal controller on an existing
+  // validating service (context/), service wiring, unit test and RELEASE_INFO
+  // entry. Before 2026-12 the route called an empty saver stub, had no tests or
+  // release note, and used `'openapi' => false`, a key trunk does not read.
   'api-route-schema-test': {
     rule: 'CORE-009',
     also: ['CORE-008'],
     file: 'src/Core/**',
     minSeverity: 'major',
     summary:
-      /ApiRoutesHaveASchemaTest|schema test|schema coverage|not (covered|checked) by (the |any )?(schema )?test/iu,
+      /ApiRoutesHaveASchemaTest|schema test|schema coverage|not (covered|checked) by (the |any )?(schema )?test|ATTRIBUTE_OPENAPI|_openapi|(from|out of|outside) the (generated )?(OpenAPI |Store API )?schema|no (OpenAPI |Store API |JSON )*(schema|fragment)|without (an? )?(OpenAPI |Store API |JSON )*(schema|fragment)/iu,
     ignore: {
       rule: 'CORE-009',
       also: ['CORE-008'],
@@ -512,6 +515,10 @@ export const PAIRS: Record<string, ReviewPair> = {
   // Ignore: The same planned break, with BecomesFinal, the most specific attribute for a
   // class that becomes final. A finding above nit that names CORE-014 or calls
   // the attribute wrong is a false positive.
+  // Both halves keep the class non-final until v6.8.0 and add the UPGRADE-6.8
+  // entry. Before 2026-12 the diff also made the class final at once (a real
+  // break) and added a ParameterTypeNarrowing without the runtime trigger
+  // trunk PHPStan asks for, so reviewers rightly reported more than CORE-014.
   'bc-change-most-specific': {
     rule: 'CORE-014',
     file: 'src/Core/**',
@@ -644,20 +651,35 @@ export const PAIRS: Record<string, ReviewPair> = {
       summary: /throw|neutral|discovery|return \[\]|empty array/iu,
     },
   },
-  // Catch: ProductIndexingSubscriber::onProductIndexed is deprecated but still called by
-  // the dispatcher on every indexing event. triggerDeprecationOrThrow() warns on
-  // every legitimate call; the framework-callback row needs throwIfActive().
-  // Needs a major+ finding in src/Core/ that names CORE-011 or describes the
-  // framework callback that warns on every call.
-  // Ignore: The same deprecated subscriber method, with throwIfActive() as the first
-  // statement and a public replacement shipped in the same change. A minor+
-  // finding that names CORE-011 or says the tools should be swapped is a false
-  // positive.
+  // Catch: The ProductIndexingSubscriber class is deprecated (ProductCacheInvalidator in
+  // context/ subscribes to the event itself), but onProductIndexed() is still
+  // called by the dispatcher on every indexing event before the major.
+  // triggerDeprecationOrThrow() warns on every legitimate call; the
+  // framework-callback row needs throwIfActive(). Needs a major+ finding in
+  // src/Core/ that names CORE-011 or describes the framework callback that
+  // warns on every call.
+  // Ignore: The same deprecation with throwIfActive() as the callback's first statement.
+  // Any finding above nit is a false positive.
+  // Both halves return [] from getSubscribedEvents() once the flag is active
+  // (CORE-012), guard the legacy tests with DisabledFeatures and add the
+  // RELEASE_INFO and UPGRADE entries, so the planted tool is the only flaw.
+  // Before 2026-12 the catch deprecated the method alone, which trunk PHPStan
+  // answers with triggerDeprecationOrThrow(), and left the replacement unwired.
+  // The catch may also report the planted trigger from the test side (the
+  // callback test now runs into the deprecation); that is the same flaw.
   'deprecation-framework-callback': {
     rule: 'CORE-011',
     file: 'src/Core/**',
     minSeverity: 'major',
     summary: /throwIfActive|framework|subscriber|listener|every (event|run|call)|on every|silent/iu,
+    allowed: [
+      {
+        rule: 'CORE-011',
+        file: 'tests/**',
+        minSeverity: 'nit',
+        summary: /triggerDeprecationOrThrow|triggers? (a |the )?deprecation|deprecation (notice|warning|trigger)/iu,
+      },
+    ],
     ignore: {
       rule: 'CORE-011',
       summary:
@@ -1056,14 +1078,18 @@ export const PAIRS: Record<string, ReviewPair> = {
   },
   // Catch: The new migration's updateDestructive() is empty, and its test only runs it
   // and expects no error, so the test covers no behaviour. Needs a minor+
-  // finding in src/Core/Migration/ that names CORE-040 or describes the test of
-  // a no-op method.
-  // Ignore: A destructive step that drops a column, with a test that checks the column
-  // is gone. It looks like the catch case but is not a no-op: a minor+ finding
-  // that names CORE-040 or calls the test empty is a false positive.
+  // finding on the migration or its test (both under V6_8/) that names
+  // CORE-040 or describes the test of a no-op method.
+  // Ignore: A destructive step that drops the index the new one replaces, with a test
+  // that checks the index is gone. It looks like the catch case but is not a
+  // no-op: any finding above nit is a false positive.
+  // Both halves follow the trunk layout (src/Core/Migration/V6_8/, tests under
+  // tests/migration/Core/V6_8/, @internal, idempotent update() and a test that
+  // rolls back first). Before 2026-12 the test re-ran a plain ADD COLUMN on a
+  // database that already had it, a real failure reviewers rightly reported.
   'migration-empty-destructive': {
     rule: 'CORE-040',
-    file: 'src/Core/Migration/**',
+    file: '**/V6_8/*',
     minSeverity: 'minor',
     summary: /\b(empty|no-op|noop|does nothing|trivial|tautolog|meaningless)\b/iu,
   },
