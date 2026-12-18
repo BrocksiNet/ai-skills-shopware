@@ -1,80 +1,98 @@
-diff --git a/src/Core/Migration/Migration1792800123AddCustomerLastOrderAt.php b/src/Core/Migration/Migration1792800123AddCustomerLastOrderAt.php
+diff --git a/src/Core/Migration/V6_8/Migration1797400123AddCustomerLastLoginIndex.php b/src/Core/Migration/V6_8/Migration1797400123AddCustomerLastLoginIndex.php
 new file mode 100644
-index 0000000..5d2a7c1
+index 0000000..70d4d3b
 --- /dev/null
-+++ b/src/Core/Migration/Migration1792800123AddCustomerLastOrderAt.php
-@@ -0,0 +1,28 @@
++++ b/src/Core/Migration/V6_8/Migration1797400123AddCustomerLastLoginIndex.php
+@@ -0,0 +1,30 @@
 +<?php declare(strict_types=1);
 +
-+namespace Shopware\Core\Migration;
++namespace Shopware\Core\Migration\V6_8;
 +
 +use Doctrine\DBAL\Connection;
 +use Shopware\Core\Framework\Log\Package;
 +use Shopware\Core\Framework\Migration\MigrationStep;
 +
-+#[Package('core')]
-+class Migration1792800123AddCustomerLastOrderAt extends MigrationStep
++/**
++ * @internal
++ */
++#[Package('checkout')]
++class Migration1797400123AddCustomerLastLoginIndex extends MigrationStep
 +{
 +    public function getCreationTimestamp(): int
 +    {
-+        return 1792800123;
++        return 1797400123;
 +    }
 +
 +    public function update(Connection $connection): void
 +    {
-+        $connection->executeStatement(<<<'SQL'
-+            ALTER TABLE `customer`
-+                ADD COLUMN `last_order_at` DATETIME(3) NULL AFTER `last_login`
-+        SQL);
++        if (!$this->indexExists($connection, 'customer', 'idx.customer.last_login')) {
++            $connection->executeStatement('ALTER TABLE `customer` ADD INDEX `idx.customer.last_login` (`last_login`)');
++        }
 +    }
 +
 +    public function updateDestructive(Connection $connection): void
 +    {
 +    }
 +}
-diff --git a/src/Core/Migration/Test/Migration1792800123AddCustomerLastOrderAtTest.php b/src/Core/Migration/Test/Migration1792800123AddCustomerLastOrderAtTest.php
+diff --git a/tests/migration/Core/V6_8/Migration1797400123AddCustomerLastLoginIndexTest.php b/tests/migration/Core/V6_8/Migration1797400123AddCustomerLastLoginIndexTest.php
 new file mode 100644
-index 0000000..e8f04b9
+index 0000000..6552044
 --- /dev/null
-+++ b/src/Core/Migration/Test/Migration1792800123AddCustomerLastOrderAtTest.php
-@@ -0,0 +1,40 @@
++++ b/tests/migration/Core/V6_8/Migration1797400123AddCustomerLastLoginIndexTest.php
+@@ -0,0 +1,56 @@
 +<?php declare(strict_types=1);
 +
-+namespace Shopware\Core\Migration\Test;
++namespace Shopware\Tests\Migration\Core\V6_8;
 +
 +use Doctrine\DBAL\Connection;
 +use PHPUnit\Framework\Attributes\CoversClass;
 +use PHPUnit\Framework\TestCase;
 +use Shopware\Core\Framework\Log\Package;
-+use Shopware\Core\Framework\Test\TestCaseBase\KernelTestBehaviour;
-+use Shopware\Core\Migration\Migration1792800123AddCustomerLastOrderAt;
++use Shopware\Core\Framework\Test\TestCaseBase\KernelLifecycleManager;
++use Shopware\Core\Framework\Util\Database\TableHelper;
++use Shopware\Core\Migration\V6_8\Migration1797400123AddCustomerLastLoginIndex;
 +
-+#[Package('core')]
-+#[CoversClass(Migration1792800123AddCustomerLastOrderAt::class)]
-+class Migration1792800123AddCustomerLastOrderAtTest extends TestCase
++/**
++ * @internal
++ */
++#[Package('checkout')]
++#[CoversClass(Migration1797400123AddCustomerLastLoginIndex::class)]
++class Migration1797400123AddCustomerLastLoginIndexTest extends TestCase
 +{
-+    use KernelTestBehaviour;
-+
 +    private Connection $connection;
 +
 +    protected function setUp(): void
 +    {
-+        $this->connection = $this->getContainer()->get(Connection::class);
++        $this->connection = KernelLifecycleManager::getConnection();
 +    }
 +
-+    public function testUpdateAddsLastOrderColumn(): void
++    public function testGetCreationTimestamp(): void
 +    {
-+        (new Migration1792800123AddCustomerLastOrderAt())->update($this->connection);
++        static::assertSame(1797400123, (new Migration1797400123AddCustomerLastLoginIndex())->getCreationTimestamp());
++    }
 +
-+        $columns = $this->connection->fetchFirstColumn("SHOW COLUMNS FROM `customer` LIKE 'last_order_at'");
++    public function testUpdateAddsIndex(): void
++    {
++        $this->rollback();
 +
-+        static::assertSame(['last_order_at'], $columns);
++        $migration = new Migration1797400123AddCustomerLastLoginIndex();
++        $migration->update($this->connection);
++        $migration->update($this->connection);
++
++        static::assertTrue(TableHelper::indexExists($this->connection, 'customer', 'idx.customer.last_login'));
 +    }
 +
 +    public function testUpdateDestructiveRunsWithoutError(): void
 +    {
-+        (new Migration1792800123AddCustomerLastOrderAt())->updateDestructive($this->connection);
-+
 +        $this->expectNotToPerformAssertions();
++
++        (new Migration1797400123AddCustomerLastLoginIndex())->updateDestructive($this->connection);
++    }
++
++    private function rollback(): void
++    {
++        if (TableHelper::indexExists($this->connection, 'customer', 'idx.customer.last_login')) {
++            $this->connection->executeStatement('ALTER TABLE `customer` DROP INDEX `idx.customer.last_login`');
++        }
 +    }
 +}

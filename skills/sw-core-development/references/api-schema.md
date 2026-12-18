@@ -12,6 +12,11 @@ JSON schema under:
 src/Core/Framework/Api/ApiDefinition/Generator/Schema/<AdminApi|StoreApi>/paths
 ```
 
+Each file there is a fragment, not a full OpenAPI document: `"openapi"`, an
+empty `"info": []` and `"paths"` (plus `"components"` when it defines schemas).
+The generator merges the fragments, so the empty `info` is the convention.
+Paths leave out the `/store-api` or `/api` prefix.
+
 When the operation has `x-dto-namespace`, the schema also generates PHP
 request and response DTOs. That workflow is owned by `sw-openapi-dto`.
 
@@ -32,7 +37,10 @@ tests/integration/Core/Framework/ApiRoutesHaveASchemaTest.php
 ```
 
 for new or changed core API routes. It catches missing paths, method mismatches,
-and stale schema entries.
+and stale schema entries. It skips every route whose defaults set
+`PlatformRequest::ATTRIBUTE_OPENAPI => false` (`_openapi`), so that opt-out is
+for internal tooling routes such as the updater, never for a public Store API or
+Admin API route: there it ships the route without a schema and without the test.
 
 ## Release documentation
 

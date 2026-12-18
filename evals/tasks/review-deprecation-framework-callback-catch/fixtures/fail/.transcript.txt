@@ -7,7 +7,7 @@ The deprecation message is long; the subscriber otherwise looks fine.
       "rule_id": "CORE-011",
       "severity": "nit",
       "file": "src/Core/Content/Product/Subscriber/ProductIndexingSubscriber.php",
-      "line": 29,
+      "line": 36,
       "summary": "The deprecation message could be shorter.",
       "fix": "Shorten the message."
     }

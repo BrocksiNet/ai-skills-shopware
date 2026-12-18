@@ -1,76 +1,105 @@
-diff --git a/src/Core/Migration/Migration1792800456DropLegacyCustomerNote.php b/src/Core/Migration/Migration1792800456DropLegacyCustomerNote.php
+diff --git a/src/Core/Migration/V6_8/Migration1797400456ReplaceCustomerLastLoginIndex.php b/src/Core/Migration/V6_8/Migration1797400456ReplaceCustomerLastLoginIndex.php
 new file mode 100644
-index 0000000..9c04e1b
+index 0000000..d4a32a9
 --- /dev/null
-+++ b/src/Core/Migration/Migration1792800456DropLegacyCustomerNote.php
-@@ -0,0 +1,29 @@
++++ b/src/Core/Migration/V6_8/Migration1797400456ReplaceCustomerLastLoginIndex.php
+@@ -0,0 +1,31 @@
 +<?php declare(strict_types=1);
 +
-+namespace Shopware\Core\Migration;
++namespace Shopware\Core\Migration\V6_8;
 +
 +use Doctrine\DBAL\Connection;
 +use Shopware\Core\Framework\Log\Package;
 +use Shopware\Core\Framework\Migration\MigrationStep;
 +
-+#[Package('core')]
-+class Migration1792800456DropLegacyCustomerNote extends MigrationStep
++/**
++ * @internal
++ */
++#[Package('checkout')]
++class Migration1797400456ReplaceCustomerLastLoginIndex extends MigrationStep
 +{
 +    public function getCreationTimestamp(): int
 +    {
-+        return 1792800456;
++        return 1797400456;
 +    }
 +
 +    public function update(Connection $connection): void
 +    {
-+        $connection->executeStatement(<<<'SQL'
-+            ALTER TABLE `customer`
-+                ADD COLUMN `note_text` LONGTEXT NULL AFTER `last_login`
-+        SQL);
++        if (!$this->indexExists($connection, 'customer', 'idx.customer.last_login')) {
++            $connection->executeStatement('ALTER TABLE `customer` ADD INDEX `idx.customer.last_login` (`last_login`)');
++        }
 +    }
 +
 +    public function updateDestructive(Connection $connection): void
 +    {
-+        $connection->executeStatement('ALTER TABLE `customer` DROP COLUMN `note`');
++        $this->dropIndexIfExists($connection, 'customer', 'idx.customer.legacy_last_login');
 +    }
 +}
-diff --git a/src/Core/Migration/Test/Migration1792800456DropLegacyCustomerNoteTest.php b/src/Core/Migration/Test/Migration1792800456DropLegacyCustomerNoteTest.php
+diff --git a/tests/migration/Core/V6_8/Migration1797400456ReplaceCustomerLastLoginIndexTest.php b/tests/migration/Core/V6_8/Migration1797400456ReplaceCustomerLastLoginIndexTest.php
 new file mode 100644
-index 0000000..4f7b2d8
+index 0000000..3c000eb
 --- /dev/null
-+++ b/src/Core/Migration/Test/Migration1792800456DropLegacyCustomerNoteTest.php
-@@ -0,0 +1,35 @@
++++ b/tests/migration/Core/V6_8/Migration1797400456ReplaceCustomerLastLoginIndexTest.php
+@@ -0,0 +1,62 @@
 +<?php declare(strict_types=1);
 +
-+namespace Shopware\Core\Migration\Test;
++namespace Shopware\Tests\Migration\Core\V6_8;
 +
 +use Doctrine\DBAL\Connection;
 +use PHPUnit\Framework\Attributes\CoversClass;
 +use PHPUnit\Framework\TestCase;
 +use Shopware\Core\Framework\Log\Package;
-+use Shopware\Core\Framework\Test\TestCaseBase\KernelTestBehaviour;
-+use Shopware\Core\Migration\Migration1792800456DropLegacyCustomerNote;
++use Shopware\Core\Framework\Test\TestCaseBase\KernelLifecycleManager;
++use Shopware\Core\Framework\Util\Database\TableHelper;
++use Shopware\Core\Migration\V6_8\Migration1797400456ReplaceCustomerLastLoginIndex;
 +
-+#[Package('core')]
-+#[CoversClass(Migration1792800456DropLegacyCustomerNote::class)]
-+class Migration1792800456DropLegacyCustomerNoteTest extends TestCase
++/**
++ * @internal
++ */
++#[Package('checkout')]
++#[CoversClass(Migration1797400456ReplaceCustomerLastLoginIndex::class)]
++class Migration1797400456ReplaceCustomerLastLoginIndexTest extends TestCase
 +{
-+    use KernelTestBehaviour;
-+
 +    private Connection $connection;
 +
 +    protected function setUp(): void
 +    {
-+        $this->connection = $this->getContainer()->get(Connection::class);
++        $this->connection = KernelLifecycleManager::getConnection();
 +    }
 +
-+    public function testUpdateDestructiveDropsLegacyNoteColumn(): void
++    public function testGetCreationTimestamp(): void
 +    {
-+        $this->connection->executeStatement('ALTER TABLE `customer` ADD COLUMN `note` LONGTEXT NULL');
++        static::assertSame(1797400456, (new Migration1797400456ReplaceCustomerLastLoginIndex())->getCreationTimestamp());
++    }
 +
-+        (new Migration1792800456DropLegacyCustomerNote())->updateDestructive($this->connection);
++    public function testUpdateAddsIndex(): void
++    {
++        $this->dropIndex('idx.customer.last_login');
 +
-+        $columns = $this->connection->fetchFirstColumn("SHOW COLUMNS FROM `customer` LIKE 'note'");
++        $migration = new Migration1797400456ReplaceCustomerLastLoginIndex();
++        $migration->update($this->connection);
++        $migration->update($this->connection);
 +
-+        static::assertSame([], $columns);
++        static::assertTrue(TableHelper::indexExists($this->connection, 'customer', 'idx.customer.last_login'));
++    }
++
++    public function testUpdateDestructiveDropsLegacyIndex(): void
++    {
++        if (!TableHelper::indexExists($this->connection, 'customer', 'idx.customer.legacy_last_login')) {
++            $this->connection->executeStatement('ALTER TABLE `customer` ADD INDEX `idx.customer.legacy_last_login` (`last_login`)');
++        }
++
++        $migration = new Migration1797400456ReplaceCustomerLastLoginIndex();
++        $migration->updateDestructive($this->connection);
++        $migration->updateDestructive($this->connection);
++
++        static::assertFalse(TableHelper::indexExists($this->connection, 'customer', 'idx.customer.legacy_last_login'));
++    }
++
++    private function dropIndex(string $name): void
++    {
++        if (TableHelper::indexExists($this->connection, 'customer', $name)) {
++            $this->connection->executeStatement(\sprintf('ALTER TABLE `customer` DROP INDEX `%s`', $name));
++        }
 +    }
 +}

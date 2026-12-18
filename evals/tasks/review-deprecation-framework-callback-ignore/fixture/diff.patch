@@ -1,55 +1,95 @@
+diff --git a/RELEASE_INFO-6.7.md b/RELEASE_INFO-6.7.md
+index c331a5d..d140020 100644
+--- a/RELEASE_INFO-6.7.md
++++ b/RELEASE_INFO-6.7.md
+@@ -5,3 +5,9 @@
+ ### Technical name in payment method tooltip
+ 
+ The order detail page now shows the technical name of the payment method in its tooltip.
++
++## Core
++
++### Deprecation of `ProductIndexingSubscriber`
++
++`ProductIndexingSubscriber` is deprecated and will be removed in 6.8.0.0. `ProductCacheInvalidator` already subscribes to `ProductIndexerEvent` and invalidates the product caches, so remove any decoration or extension of the subscriber.
+diff --git a/UPGRADE-6.8.md b/UPGRADE-6.8.md
+index 0b22d86..e000852 100644
+--- a/UPGRADE-6.8.md
++++ b/UPGRADE-6.8.md
+@@ -1,5 +1,10 @@
+ # 6.8.0.0
+ 
++## Removal of `ProductIndexingSubscriber`
++
++`\Shopware\Core\Content\Product\Subscriber\ProductIndexingSubscriber` was removed.
++`ProductCacheInvalidator` already invalidates the product caches after indexing, so remove any decoration or extension of `ProductIndexingSubscriber`.
++
+ ## Removal of `PromotionItemBuilder::buildPlaceholderItem()`
+ 
+ `\Shopware\Core\Checkout\Promotion\Cart\PromotionItemBuilder::buildPlaceholderItem()` was removed.
 diff --git a/src/Core/Content/Product/Subscriber/ProductIndexingSubscriber.php b/src/Core/Content/Product/Subscriber/ProductIndexingSubscriber.php
-index 3c1e0a2..9b7d4f1 100644
+index a067d1a..152b534 100644
 --- a/src/Core/Content/Product/Subscriber/ProductIndexingSubscriber.php
 +++ b/src/Core/Content/Product/Subscriber/ProductIndexingSubscriber.php
-@@ -5,6 +5,7 @@ namespace Shopware\Core\Content\Product\Subscriber;
+@@ -3,9 +3,13 @@
+ namespace Shopware\Core\Content\Product\Subscriber;
+ 
  use Shopware\Core\Content\Product\Events\ProductIndexerEvent;
 +use Shopware\Core\Framework\Feature;
  use Shopware\Core\Framework\Log\Package;
  use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-
+ 
++/**
++ * @deprecated tag:v6.8.0 - Will be removed. ProductCacheInvalidator subscribes to ProductIndexerEvent itself.
++ */
  #[Package('inventory')]
  class ProductIndexingSubscriber implements EventSubscriberInterface
-@@ -24,7 +25,15 @@ class ProductIndexingSubscriber implements EventSubscriberInterface
-     }
-
-+    /**
-+     * @deprecated tag:v6.8.0 - Will be removed, use ProductCacheRefresher::refresh() instead.
-+     */
+ {
+@@ -18,6 +22,10 @@ class ProductIndexingSubscriber implements EventSubscriberInterface
+      */
+     public static function getSubscribedEvents(): array
+     {
++        if (Feature::isActive('v6.8.0.0')) {
++            return [];
++        }
++
+         return [
+             ProductIndexerEvent::class => 'onProductIndexed',
+         ];
+@@ -25,6 +33,8 @@ class ProductIndexingSubscriber implements EventSubscriberInterface
+ 
      public function onProductIndexed(ProductIndexerEvent $event): void
      {
-+        Feature::throwIfActive(
-+            'v6.8.0.0',
-+            Feature::deprecatedMethodMessage(self::class, __METHOD__, 'v6.8.0.0', 'ProductCacheRefresher::refresh()'),
-+        );
++        Feature::throwIfActive('v6.8.0.0', Feature::deprecatedClassMessage(self::class, 'v6.8.0.0'));
 +
          $this->invalidator->invalidate($event->getIds());
      }
  }
-diff --git a/src/Core/Content/Product/Subscriber/ProductCacheRefresher.php b/src/Core/Content/Product/Subscriber/ProductCacheRefresher.php
-new file mode 100644
-index 0000000..5d2a8e7
---- /dev/null
-+++ b/src/Core/Content/Product/Subscriber/ProductCacheRefresher.php
-@@ -0,0 +1,21 @@
-+<?php declare(strict_types=1);
-+
-+namespace Shopware\Core\Content\Product\Subscriber;
-+
-+use Shopware\Core\Framework\Log\Package;
-+
-+#[Package('inventory')]
-+class ProductCacheRefresher
-+{
-+    public function __construct(private readonly ProductCacheInvalidator $invalidator)
-+    {
-+    }
-+
-+    /**
-+     * @param list<string> $ids
-+     */
-+    public function refresh(array $ids): void
-+    {
-+        $this->invalidator->invalidate($ids);
-+    }
-+}
+diff --git a/tests/unit/Core/Content/Product/Subscriber/ProductIndexingSubscriberTest.php b/tests/unit/Core/Content/Product/Subscriber/ProductIndexingSubscriberTest.php
+index 1f6a5f2..adba910 100644
+--- a/tests/unit/Core/Content/Product/Subscriber/ProductIndexingSubscriberTest.php
++++ b/tests/unit/Core/Content/Product/Subscriber/ProductIndexingSubscriberTest.php
+@@ -9,6 +9,7 @@ use Shopware\Core\Content\Product\Subscriber\ProductCacheInvalidator;
+ use Shopware\Core\Content\Product\Subscriber\ProductIndexingSubscriber;
+ use Shopware\Core\Framework\Context;
+ use Shopware\Core\Framework\Log\Package;
++use Shopware\Core\Test\Annotation\DisabledFeatures;
+ 
+ /**
+  * @internal
+@@ -17,6 +18,7 @@ use Shopware\Core\Framework\Log\Package;
+ #[CoversClass(ProductIndexingSubscriber::class)]
+ class ProductIndexingSubscriberTest extends TestCase
+ {
++    #[DisabledFeatures(['v6.8.0.0'])]
+     public function testSubscribedEvents(): void
+     {
+         static::assertSame(
+@@ -25,6 +27,7 @@ class ProductIndexingSubscriberTest extends TestCase
+         );
+     }
+ 
++    #[DisabledFeatures(['v6.8.0.0'])]
+     public function testOnProductIndexedInvalidatesCache(): void
+     {
+         $invalidator = $this->createMock(ProductCacheInvalidator::class);
