@@ -1,9 +1,9 @@
 diff --git a/src/Migration/Migration1729900000MoveTierToTable.php b/src/Migration/Migration1729900000MoveTierToTable.php
 new file mode 100644
-index 0000000..2df796c
+index 0000000..32e6375
 --- /dev/null
 +++ b/src/Migration/Migration1729900000MoveTierToTable.php
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,86 @@
 +<?php declare(strict_types=1);
 +
 +namespace Swag\Loyalty\Migration;
@@ -39,6 +39,7 @@ index 0000000..2df796c
 +                'INSERT INTO `swag_loyalty_tier` (`id`, `name`) VALUES (:id, :name)
 +                ON DUPLICATE KEY UPDATE `name` = `name`',
 +                ['id' => Uuid::randomBytes(), 'name' => $name],
++                ['id' => ParameterType::BINARY],
 +            );
 +        }
 +
@@ -84,11 +85,6 @@ index 0000000..2df796c
 +
 +    public function updateDestructive(Connection $connection): void
 +    {
-+        $connection->executeStatement(
-+            'DELETE FROM `system_config` WHERE `configuration_key` = :key',
-+            ['key' => 'SwagLoyalty.config.legacyTierMode'],
-+        );
-+
 +        if ($this->columnExists($connection, 'swag_loyalty_account', 'tier')) {
 +            $connection->executeStatement('ALTER TABLE `swag_loyalty_account` DROP COLUMN `tier`');
 +        }

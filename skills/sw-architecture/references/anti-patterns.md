@@ -7,7 +7,7 @@ Recurring mistakes — see owning references for fixes.
 - Unbounded `Criteria::search()` on products, orders, customers.
 - `Connection` in application services for entity reads/writes.
 - Admin repository in Store-API code paths (missing sales-channel context).
-- Association filters without `addAssociation()`.
+- Reading an association the criteria never loaded with `addAssociation()`.
 
 ## Layering
 

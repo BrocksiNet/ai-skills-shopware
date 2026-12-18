@@ -10,6 +10,19 @@ index da0c102..15fa099 100644
  # 2.4.0
  
  - Apply `cancelled` from the provider to the order transaction.
+diff --git a/composer.json b/composer.json
+index 9b9602d..bdee659 100644
+--- a/composer.json
++++ b/composer.json
+@@ -2,7 +2,7 @@
+     "name": "swag/payment-sync",
+     "description": "Applies capture and refund states from the payment provider",
+     "type": "shopware-platform-plugin",
+-    "version": "2.4.0",
++    "version": "2.4.1",
+     "license": "MIT",
+     "require": {
+         "shopware/core": "~6.6.0 || ~6.7.0"
 diff --git a/src/Service/PaymentStatusSync.php b/src/Service/PaymentStatusSync.php
 index 54d081e..2e0d27b 100644
 --- a/src/Service/PaymentStatusSync.php

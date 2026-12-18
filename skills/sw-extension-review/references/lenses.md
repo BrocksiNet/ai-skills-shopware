@@ -36,6 +36,13 @@ points at a replacement the extenders can use today: `CORE-063`.
   git diff origin/main...HEAD | npx -y shopware-api-index@0.1.0-beta.2 facts --diff - .
   ```
 
+  The directory must hold the code after the change: the tool reads the
+  diff's line numbers from those files. With only a patch file and the
+  files from before it, copy them to a temporary folder, run
+  `git apply <patch>` there, and run `facts --diff <patch> .` in that
+  folder; on the old files it checks the removed lines and misses new
+  files, so it reports nothing new.
+
   It lists, for every release in the `shopware/core` range, the API the
   change adds that is missing, deprecated or internal there, with the
   `file:line` that uses it. That covers PHP classes and members, admin
@@ -52,9 +59,10 @@ points at a replacement the extenders can use today: `CORE-063`.
 - The `facts` command reads releases from a weekly index it downloads
   once. To compare two refs of a shopware/shopware clone instead, use
   `diff --repo <clone> --base <ref> --head <ref>` (`--help` lists the
-  options). Without Node 26 or newer the script refuses to run: check the
-  oldest tag of the range by hand (`git show v6.6.0.0:src/...` in a clone)
-  and say that the facts did not run.
+  options). Run it before you decide it cannot run; do not assume Node or
+  the network is missing. Without Node 26 or newer the script refuses to
+  run: check the oldest tag of the range by hand (`git show
+  v6.6.0.0:src/...` in a clone) and say that the facts did not run.
 - Does code that loads on every request use a package that `composer.json`
   only suggests, outside its guard: `PLG-032`?
 - Does an admin override replace a core method without `$super`:
@@ -91,6 +99,9 @@ points at a replacement the extenders can use today: `CORE-063`.
   or backfill a large table in one statement: `PLG-028`, `PLG-030`,
   `PLG-019`?
 - Is a migration behind a feature flag: `PLG-029`?
+- Does a migration compute a value from other tables, such as a hash,
+  keywords or a listing value: `PLG-020`, batched or not? Does
+  `updateDestructive()` run a backfill or other long work: `PLG-018`?
 - Does the plugin write its entities with raw SQL, so DAL events, indexers
   and cache invalidation never run: `PLG-003`, `PLG-007`?
 - Does a hot path load associations per row: `REV-021`?
@@ -140,6 +151,9 @@ points at a replacement the extenders can use today: `CORE-063`.
   data generated in loops where a few literals would do: `TEST-044`? Does a
   unit test read a fixture file from disk: `TEST-017`?
 - Does the test cover the case the diff changes, not only the happy path?
+- A diff without a test is not a finding by itself. Report a missing test
+  only where a rule asks for one (`TEST-039`); otherwise name the failure
+  it would let through under that failure's own rule.
 
 ## Near misses
 

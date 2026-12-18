@@ -1,0 +1,1 @@
+The subscriber should call `$this->cacheTagCollector->addTag('swag-example-product')` from a `CacheTagCollector` injected in the constructor. I left a TODO for that.

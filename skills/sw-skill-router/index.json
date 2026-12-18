@@ -1009,10 +1009,6 @@
               "title": "Entity data goes through the DAL, not raw SQL"
             },
             {
-              "id": "PLG-014",
-              "title": "Add an association before filtering or sorting on it"
-            },
-            {
               "id": "PLG-015",
               "title": "Load associations in the Criteria, not per row"
             },
@@ -2699,10 +2695,6 @@
             {
               "id": "PLG-003",
               "title": "Entity data goes through the DAL, not raw SQL"
-            },
-            {
-              "id": "PLG-014",
-              "title": "Add an association before filtering or sorting on it"
             },
             {
               "id": "PLG-015",
