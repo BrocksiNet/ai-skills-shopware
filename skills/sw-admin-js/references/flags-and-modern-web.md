@@ -3,7 +3,15 @@
 ## Feature flags
 
 - **ADM-022** Flags are temporary rollout/deprecation branches, not permanent config.
+  A major flag such as `v6.8.0.0` (`V6_8_0_0` in the Administration) goes
+  away with that major, so a branch on it is already temporary.
 - **ADM-025** Keep the old behavior in the branch that will be deleted with the flag.
+  `if (Feature.isActive(...)) { new } return old;` is that shape: the
+  fall-through after the flag check is the old branch. With the flag off the
+  code must return what it returned before the change, for every input,
+  negative and edge values included. A refactor that routes the old branch
+  through a new helper that differs for some input changes every shop that
+  has not turned the flag on: report it as major.
 - **ADM-026** Test both relevant flag states while both branches exist.
 
 ## Deprecations

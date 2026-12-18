@@ -44,7 +44,8 @@ Read only the reference that matches the task or the files it changes:
    with raw `<dialog>`, Popover API, or a custom select.
 3. **ACL in the same change** as UI that reads or writes a DAL entity.
    Existing roles need a privileges migration; mapping-only fixes future
-   roles.
+   roles. That migration calls `$this->addAdditionalPrivileges()` from
+   `MigrationStep`; never raw SQL or `$connection->update()` on `acl_role`.
 4. **ADM-005** **Do not rewrite a working Twig / Options API override into a Vue SFC
    because of 6.8.** `swDefinePublic`, `swDefineOverride`, and
    `useSwPreviousState()` are an experimental Composition API
@@ -56,8 +57,11 @@ Read only the reference that matches the task or the files it changes:
 
 - **ADM-041** New components are TypeScript and export
   `Shopware.Component.wrapComponentConfig({ ... })`, which types `this` in
-  the options. Shared logic comes from composables such as
-  `useNotification()`, not mixins (`ADM-007`). On trunk, copy the shape of
+  the options. It is a runtime global set up in core's `src/core/shopware.ts`
+  and needs no import, so use it even when the checkout does not define it
+  and no file next to the change uses it yet. Shared logic comes from
+  composables such as `useNotification()`, not mixins (`ADM-007`). On
+  trunk, copy the shape of
   the reference implementations named in the Administration `AGENTS.md`
   (component `sw-media-folder-thumbnail`, composable `use-theme.ts`, store
   `tabs.store.ts`), not the code next to the change, which often predates

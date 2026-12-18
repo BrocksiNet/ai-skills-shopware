@@ -124,12 +124,16 @@ curl -s https://public-admin-api-compare.shopware-team.workers.dev/api/reports/<
   `itemIndex` inside a slot that only exposes `{ item }`) compiles cleanly and
   silently evaluates to `undefined` at runtime. Verify the enclosing `v-for`
   and slot bindings in the core template (or `[scope: ...]` in
-  `public-api/*.api.md` on 6.8+).
+  `public-api/*.api.md` on 6.8+). In `sw-data-grid`, `#column-<property>`
+  (for example `#column-label`) is the body cell slot: `item` is the row
+  entity, not the column. The header slot is `#column-label-<property>`
+  with `{ column, columnIndex }`.
 - **ADM-048** **Do not access `this.$parent` or import directly from core's
   internal `src/` tree in a plugin.** Wrapping a core component (such as
   migrating to Meteor `mt-*` containers) shifts the `$parent` chain and breaks
   parent property or method access; importing core internal paths (like
-  `src/app/...` or relative paths into `vendor/shopware/administration/src/`)
+  `src/app/...` or relative paths into
+  `vendor/shopware/administration/Resources/app/administration/src/`)
   bypasses `Shopware.Component`, `Shopware.Service()`, and `Shopware.Store`,
   breaks on internal file moves, and fails in Vite builds. Use props, emits,
   `provide`/`inject`, and the public `Shopware` globals instead. Reading a

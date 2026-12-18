@@ -1,12 +1,18 @@
 diff --git a/src/Resources/app/administration/src/module/swag-loyalty/page/swag-loyalty-campaign-detail/index.js b/src/Resources/app/administration/src/module/swag-loyalty/page/swag-loyalty-campaign-detail/index.js
-index 3c1a2b7..6d2f8a4 100644
+index 0a647a9..add989a 100644
 --- a/src/Resources/app/administration/src/module/swag-loyalty/page/swag-loyalty-campaign-detail/index.js
 +++ b/src/Resources/app/administration/src/module/swag-loyalty/page/swag-loyalty-campaign-detail/index.js
-@@ -12,3 +12,7 @@ Component.register('swag-loyalty-campaign-detail', {
+@@ -11,6 +11,13 @@ Component.register('swag-loyalty-campaign-detail', {
+         },
      },
-
+ 
 +    created() {
-+        Shopware.Store.get('swagLoyaltyCampaign').$reset();
++        const store = Shopware.Store.get('swagLoyaltyCampaign');
++
++        store.$reset();
++        store.load(this.$route.params.id);
 +    },
 +
      methods: {
+         onSave() {
+             Shopware.Store.get('swagLoyaltyCampaign').save();

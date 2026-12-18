@@ -32,6 +32,10 @@ const ADMIN_BC_CHANGE_SNAPSHOT: Expectation = {
     /(public[- ]api|snapshot)[^.]{0,80}(regenerat|stale|not (updated|included)|missing|out of date)|(regenerat|generate-public-api)[^.]{0,80}(public[- ]api|snapshot)/iu,
 };
 
+// What the admin-plugin-parent-import catch must say about either problem.
+const PLUGIN_PARENT_IMPORT_SUMMARY =
+  /\$parent|internal [`'"]?(src|path|file|core)|relative (path|import)[^.]{0,40}vendor|vendor\/shopware\/administration|direct import|Shopware\.Utils|emit|provide\/inject/iu;
+
 export const PAIRS: Record<string, ReviewPair> = {
   // Catch: A new Loyalty settings card loads and saves through systemConfigApiService,
   // so the plugin's role mapping now grants system_config:read and
@@ -134,8 +138,10 @@ export const PAIRS: Record<string, ReviewPair> = {
   // Catch: The change registers the real sw-block in config.global.components while
   // the same key stays in config.global.stubs. Vue Test Utils skips
   // app.component() for keys that also appear in stubs, so specs keep the stub.
-  // Needs a major+ finding in the test setup that names ADM-036 or describes
-  // the skipped registration.
+  // Needs a minor+ finding in the test setup that names ADM-036 or describes
+  // the skipped registration. The diff states no intent, so a reviewer who
+  // explains the skipped registration and calls it dead code at minor has
+  // caught it.
   // Ignore: The change registers the real sw-block through config.global.stubs, which
   // is the compliant form. It looks like the catch diff but names no conflict.
   // A minor+ finding that names ADM-036 or calls the stub registration broken
@@ -143,7 +149,7 @@ export const PAIRS: Record<string, ReviewPair> = {
   'admin-global-stub': {
     rule: 'ADM-036',
     file: 'src/Resources/app/administration/test/_setup/prepare_environment.js',
-    minSeverity: 'major',
+    minSeverity: 'minor',
     summary:
       /\bstubs?\b[^.]{0,80}\bcomponents?\b|\bcomponents?\b[^.]{0,80}\bstubs?\b|\bstubbed\b|\bskips?\b|\bskipped\b|\bskipping\b|app\.component|\bnever (registered|rendered)\b/iu,
   },
@@ -252,12 +258,21 @@ export const PAIRS: Record<string, ReviewPair> = {
   // internal file paths and parent component nesting.
   // Ignore: The component uses Shopware.Utils.format.currency() and emits
   // 'reload' instead of touching $parent or core internal paths.
+  // The catch has two ADM-048 problems; one at major is the catch, and the
+  // other may come at minor as its own finding.
   'admin-plugin-parent-import': {
     rule: 'ADM-048',
     file: 'src/Resources/app/administration/**',
     minSeverity: 'major',
-    summary:
-      /\$parent|internal (src|path|file|core)|vendor\/shopware\/administration|direct import|Shopware\.Utils|emit|provide\/inject/iu,
+    summary: PLUGIN_PARENT_IMPORT_SUMMARY,
+    allowed: [
+      {
+        rule: 'ADM-048',
+        file: 'src/Resources/app/administration/**',
+        minSeverity: 'minor',
+        summary: PLUGIN_PARENT_IMPORT_SUMMARY,
+      },
+    ],
   },
   // Catch: The released detail page renames the swag-loyalty-detail-sidebar position
   // identifier and its blocks-list.json entry. Apps and plugins that render
@@ -311,10 +326,12 @@ export const PAIRS: Record<string, ReviewPair> = {
   // goes stale when the store changes. Needs a major+ finding in the
   // Administration sources that names ADM-045 or describes the hand reset or
   // the stale copy.
-  // Ignore: The change calls the store's $reset() once when the page is created and
-  // reads campaign through the store computed. That is the store's own reset,
-  // with no local copy. A major+ finding that names ADM-045 or calls the reset
-  // wrong is a false positive.
+  // Ignore: The change calls the store's $reset() once when the page is created,
+  // then the store's load() for the route's campaign, and reads campaign
+  // through the store computed. That is the store's own reset, with no local
+  // copy, and nothing loaded before is wiped: the context shows the store and
+  // that this page is its only loader. A major+ finding that names ADM-045 or
+  // calls the reset wrong is a false positive.
   'admin-store-reset': {
     rule: 'ADM-045',
     file: 'src/Resources/app/administration/**',

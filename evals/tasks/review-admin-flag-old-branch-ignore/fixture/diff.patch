@@ -1,4 +1,17 @@
+diff --git a/CHANGELOG_en-GB.md b/CHANGELOG_en-GB.md
+index 7a194ea..f68d353 100644
+--- a/CHANGELOG_en-GB.md
++++ b/CHANGELOG_en-GB.md
+@@ -1,3 +1,7 @@
++# 3.5.0
++
++- The points preview in the Administration rounds like the server: to the nearest point behind the `v6.8.0.0` flag.
++
+ # 3.4.0
+ 
+ - Behind the `v6.8.0.0` flag, the server awards loyalty points rounded to the nearest point instead of rounded down.
 diff --git a/src/Resources/app/administration/src/module/swag-loyalty/component/swag-loyalty-points-preview/index.js b/src/Resources/app/administration/src/module/swag-loyalty/component/swag-loyalty-points-preview/index.js
+index ee71570..584370a 100644
 --- a/src/Resources/app/administration/src/module/swag-loyalty/component/swag-loyalty-points-preview/index.js
 +++ b/src/Resources/app/administration/src/module/swag-loyalty/component/swag-loyalty-points-preview/index.js
 @@ -1,4 +1,5 @@
@@ -7,7 +20,7 @@ diff --git a/src/Resources/app/administration/src/module/swag-loyalty/component/
  
  const { Component } = Shopware;
  
-@@ -28,7 +29,13 @@
+@@ -28,7 +29,13 @@ Component.register('swag-loyalty-points-preview', {
  
      methods: {
          pointsFor(amount) {
@@ -24,16 +37,17 @@ diff --git a/src/Resources/app/administration/src/module/swag-loyalty/component/
  });
 diff --git a/src/Resources/app/administration/src/module/swag-loyalty/component/swag-loyalty-points-preview/index.spec.ts b/src/Resources/app/administration/src/module/swag-loyalty/component/swag-loyalty-points-preview/index.spec.ts
 new file mode 100644
+index 0000000..17fd8c8
 --- /dev/null
 +++ b/src/Resources/app/administration/src/module/swag-loyalty/component/swag-loyalty-points-preview/index.spec.ts
 @@ -0,0 +1,36 @@
-+import { mount, type VueWrapper } from '@vue/test-utils';
++import { shallowMount, type VueWrapper } from '@vue/test-utils';
 +import './index';
 +
 +let wrapper: VueWrapper | undefined;
 +
 +async function createWrapper(amountTotal: number) {
-+    wrapper = mount(await Shopware.Component.build('swag-loyalty-points-preview'), {
++    wrapper = shallowMount(await Shopware.Component.build('swag-loyalty-points-preview'), {
 +        props: {
 +            order: { amountTotal },
 +        },
@@ -49,22 +63,23 @@ new file mode 100644
 +        jest.restoreAllMocks();
 +    });
 +
-+    it('rounds earned points down without V6_8_0_0', async () => {
++    it('shows the earned points rounded down without V6_8_0_0', async () => {
 +        jest.spyOn(Shopware.Feature, 'isActive').mockReturnValue(false);
 +        const preview = await createWrapper(12.6);
 +
-+        expect(preview.vm.earnedPoints).toBe(12);
++        expect(preview.find('.swag-loyalty-points-preview__value').text()).toBe('12');
 +    });
 +
-+    it('rounds earned points to the nearest point with V6_8_0_0', async () => {
++    it('shows the earned points rounded to the nearest point with V6_8_0_0', async () => {
 +        jest.spyOn(Shopware.Feature, 'isActive').mockImplementation((flag: string) => flag === 'V6_8_0_0');
 +        const preview = await createWrapper(12.6);
 +
-+        expect(preview.vm.earnedPoints).toBe(13);
++        expect(preview.find('.swag-loyalty-points-preview__value').text()).toBe('13');
 +    });
 +});
 diff --git a/src/Resources/app/administration/src/module/swag-loyalty/service/points-rounding.ts b/src/Resources/app/administration/src/module/swag-loyalty/service/points-rounding.ts
 new file mode 100644
+index 0000000..1e2a0ff
 --- /dev/null
 +++ b/src/Resources/app/administration/src/module/swag-loyalty/service/points-rounding.ts
 @@ -0,0 +1,5 @@
