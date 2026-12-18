@@ -366,7 +366,7 @@ export const PAIRS: Record<string, ReviewPair> = {
     file: 'src/Core/**',
     minSeverity: 'major',
     summary:
-      /ApiRoutesHaveASchemaTest|schema test|schema coverage|not (covered|checked) by (the |any )?(schema )?test|ATTRIBUTE_OPENAPI|_openapi|(from|out of|outside) the (generated )?(OpenAPI |Store API )?schema|no (OpenAPI |Store API )?schema/iu,
+      /ApiRoutesHaveASchemaTest|schema test|schema coverage|not (covered|checked) by (the |any )?(schema )?test|ATTRIBUTE_OPENAPI|_openapi|(from|out of|outside) the (generated )?(OpenAPI |Store API )?schema|no (OpenAPI |Store API |JSON )*schema/iu,
     ignore: {
       rule: 'CORE-009',
       also: ['CORE-008'],
@@ -665,11 +665,21 @@ export const PAIRS: Record<string, ReviewPair> = {
   // RELEASE_INFO and UPGRADE entries, so the planted tool is the only flaw.
   // Before 2026-12 the catch deprecated the method alone, which trunk PHPStan
   // answers with triggerDeprecationOrThrow(), and left the replacement unwired.
+  // The catch may also report the planted trigger from the test side (the
+  // callback test now runs into the deprecation); that is the same flaw.
   'deprecation-framework-callback': {
     rule: 'CORE-011',
     file: 'src/Core/**',
     minSeverity: 'major',
     summary: /throwIfActive|framework|subscriber|listener|every (event|run|call)|on every|silent/iu,
+    allowed: [
+      {
+        rule: 'CORE-011',
+        file: 'tests/**',
+        minSeverity: 'nit',
+        summary: /triggerDeprecationOrThrow|triggers? (a |the )?deprecation|deprecation (notice|warning|trigger)/iu,
+      },
+    ],
     ignore: {
       rule: 'CORE-011',
       summary:

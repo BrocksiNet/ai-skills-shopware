@@ -79,6 +79,110 @@ index 0000000..2f2bec8
 +        return new NoContentResponse();
 +    }
 +}
+diff --git a/tests/integration/Core/Content/Product/SalesChannel/Review/ProductReviewReportRouteTest.php b/tests/integration/Core/Content/Product/SalesChannel/Review/ProductReviewReportRouteTest.php
+new file mode 100644
+index 0000000..c3877ae
+--- /dev/null
++++ b/tests/integration/Core/Content/Product/SalesChannel/Review/ProductReviewReportRouteTest.php
+@@ -0,0 +1,98 @@
++<?php declare(strict_types=1);
++
++namespace Shopware\Tests\Integration\Core\Content\Product\SalesChannel\Review;
++
++use PHPUnit\Framework\Attributes\Group;
++use PHPUnit\Framework\TestCase;
++use Shopware\Core\Content\Test\Product\ProductBuilder;
++use Shopware\Core\Defaults;
++use Shopware\Core\Framework\Context;
++use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
++use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
++use Shopware\Core\Framework\Log\Package;
++use Shopware\Core\Framework\Test\TestCaseBase\IntegrationTestBehaviour;
++use Shopware\Core\Framework\Test\TestCaseBase\SalesChannelApiTestBehaviour;
++use Shopware\Core\Framework\Uuid\Uuid;
++use Shopware\Core\Test\Stub\Framework\IdsCollection;
++use Symfony\Bundle\FrameworkBundle\KernelBrowser;
++use Symfony\Component\HttpFoundation\Response;
++
++/**
++ * @internal
++ */
++#[Package('after-sales')]
++#[Group('store-api')]
++class ProductReviewReportRouteTest extends TestCase
++{
++    use IntegrationTestBehaviour;
++    use SalesChannelApiTestBehaviour;
++
++    private KernelBrowser $browser;
++
++    private IdsCollection $ids;
++
++    protected function setUp(): void
++    {
++        $this->ids = new IdsCollection();
++        $this->browser = $this->createCustomSalesChannelBrowser(['id' => $this->ids->create('sales-channel')]);
++
++        $product = (new ProductBuilder($this->ids, 'p1'))
++            ->price(10)
++            ->visibility($this->ids->get('sales-channel'))
++            ->build();
++        static::getContainer()->get('product.repository')->create([$product], Context::createDefaultContext());
++
++        static::getContainer()->get('product_review.repository')->create([[
++            'id' => $this->ids->create('review'),
++            'productId' => $this->ids->get('p1'),
++            'salesChannelId' => $this->ids->get('sales-channel'),
++            'languageId' => Defaults::LANGUAGE_SYSTEM,
++            'title' => 'Great',
++            'content' => 'Works as described.',
++            'points' => 5,
++            'status' => true,
++        ]], Context::createDefaultContext());
++    }
++
++    public function testRequiresLogin(): void
++    {
++        $this->browser->request('POST', $this->url($this->ids->get('review')), ['reason' => 'Spam']);
++
++        static::assertSame(Response::HTTP_FORBIDDEN, $this->browser->getResponse()->getStatusCode());
++    }
++
++    public function testReportIsSaved(): void
++    {
++        $this->login($this->browser);
++
++        $this->browser->request('POST', $this->url($this->ids->get('review')), ['reason' => 'Spam']);
++
++        static::assertSame(Response::HTTP_NO_CONTENT, $this->browser->getResponse()->getStatusCode());
++
++        $criteria = (new Criteria())->addFilter(new EqualsFilter('productReviewId', $this->ids->get('review')));
++        static::assertSame(1, static::getContainer()->get('product_review_report.repository')->searchIds($criteria, Context::createDefaultContext())->getTotal());
++    }
++
++    public function testBlankReasonIsRejected(): void
++    {
++        $this->login($this->browser);
++
++        $this->browser->request('POST', $this->url($this->ids->get('review')), ['reason' => '']);
++
++        static::assertSame(Response::HTTP_BAD_REQUEST, $this->browser->getResponse()->getStatusCode());
++    }
++
++    public function testUnknownReviewIsNotFound(): void
++    {
++        $this->login($this->browser);
++
++        $this->browser->request('POST', $this->url(Uuid::randomHex()), ['reason' => 'Spam']);
++
++        static::assertSame(Response::HTTP_NOT_FOUND, $this->browser->getResponse()->getStatusCode());
++    }
++
++    private function url(string $reviewId): string
++    {
++        return '/store-api/product-review/' . $reviewId . '/report';
++    }
++}
 diff --git a/tests/unit/Core/Content/Product/SalesChannel/Review/ProductReviewReportRouteTest.php b/tests/unit/Core/Content/Product/SalesChannel/Review/ProductReviewReportRouteTest.php
 new file mode 100644
 index 0000000..aae9201

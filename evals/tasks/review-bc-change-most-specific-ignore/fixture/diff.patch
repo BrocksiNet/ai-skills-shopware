@@ -1,14 +1,28 @@
+diff --git a/RELEASE_INFO-6.7.md b/RELEASE_INFO-6.7.md
+index c331a5d..db5330e 100644
+--- a/RELEASE_INFO-6.7.md
++++ b/RELEASE_INFO-6.7.md
+@@ -5,3 +5,9 @@
+ ### Technical name in payment method tooltip
+ 
+ The order detail page now shows the technical name of the payment method in its tooltip.
++
++## Core
++
++### `ProductPriceCalculator` becomes final with 6.8
++
++`ProductPriceCalculator` will be `final` from Shopware 6.8. Extensions that extend it should decorate `AbstractProductPriceCalculator` instead; calls to the service are not affected.
 diff --git a/UPGRADE-6.8.md b/UPGRADE-6.8.md
-index 0b22d86..7f42c07 100644
+index 0b22d86..02ffd16 100644
 --- a/UPGRADE-6.8.md
 +++ b/UPGRADE-6.8.md
 @@ -1,5 +1,10 @@
  # 6.8.0.0
  
-+## `ProductPriceCalculator` is final
++## `ProductPriceCalculator` became final
 +
-+`\Shopware\Core\Content\Product\SalesChannel\Price\ProductPriceCalculator` is `final` and cannot be extended.
-+Decorate `AbstractProductPriceCalculator` instead of extending `ProductPriceCalculator`.
++`\Shopware\Core\Content\Product\SalesChannel\Price\ProductPriceCalculator` was made `final`, so it can no longer be extended.
++If you extended it, decorate `AbstractProductPriceCalculator` instead.
 +
  ## Removal of `PromotionItemBuilder::buildPlaceholderItem()`
  

@@ -26,7 +26,9 @@ whether a symbol is public, assume it is.
 **CORE-012** On trunk, discovery methods return a neutral value when the removal flag is
 active instead of throwing: `getSubscribedEvents()` and Twig `getFilters()` /
 `getFunctions()` return `[]`, DAL `matchException()` and rule `getConfig()`
-return `null`. PHPStan checks these contracts. Deprecated factories on
+return `null`. PHPStan checks these contracts. Together with the callback's
+`throwIfActive()` (`CORE-011`) this is the intended split: with the flag on, the
+framework stops calling the class and a direct call throws. Deprecated factories on
 **retained** domain exception classes keep `triggerDeprecationOrThrow()`.
 
 **CORE-013** Do **not** use `@deprecated reason:*` as a planning marker. Third-party static
@@ -36,7 +38,11 @@ yet. PHPStan on trunk rejects them.
 ## Planning a future break (`BCChange`)
 
 Use an attribute from `Shopware\Core\Framework\Deprecation\BCChange`. It is
-planning metadata, not a deprecation.
+planning metadata, not a deprecation. The code keeps its current shape until
+the announced version: a class with `#[BecomesFinal]` is not `final` yet, a
+method with `#[ParameterTypeNarrowing]` keeps the wide type. Making the change
+now is the break the attribute exists to avoid; trunk PHPStan rejects an
+attribute whose change is already true.
 
 ```php
 use Shopware\Core\Framework\Deprecation\BCChange\ParameterTypeNarrowing;
@@ -113,6 +119,9 @@ public function oldHandle(Context $context): void
   flag when needed. The trunk pattern is `#[DisabledFeatures(['v6.8.0.0'])]` on
   the existing test; when the whole class goes, its test file goes with it, so
   it needs no split. Trunk adds no test that only asserts the trigger fires.
+  The flag-on path of a deprecated subscriber (the `[]` from discovery, the
+  `throwIfActive()` in a callback) is checked by trunk PHPStan, so a missing
+  test for it is not a finding either.
 
 **CORE-025** Do **not** mark a DI service definition `<deprecated>` while Shopware core still
 references that service id anywhere. Internal references still fire container

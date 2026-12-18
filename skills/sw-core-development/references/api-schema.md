@@ -12,6 +12,11 @@ JSON schema under:
 src/Core/Framework/Api/ApiDefinition/Generator/Schema/<AdminApi|StoreApi>/paths
 ```
 
+Each file there is a fragment, not a full OpenAPI document: `"openapi"`, an
+empty `"info": []` and `"paths"` (plus `"components"` when it defines schemas).
+The generator merges the fragments, so the empty `info` is the convention.
+Paths leave out the `/store-api` or `/api` prefix.
+
 When the operation has `x-dto-namespace`, the schema also generates PHP
 request and response DTOs. That workflow is owned by `sw-openapi-dto`.
 
