@@ -38,6 +38,8 @@ change they cannot see in the version number.
   input the route accepted before. Integrations that worked yesterday get
   `400` or take the error path after a routine update. Add new parameters as
   optional with a default, and move the stricter check to the next major.
+  A new optional parameter may carry its own constraints (a `Length`, a
+  `Choice`): no client sent it before, so nothing that worked fails.
 
 ## Core vs extension
 

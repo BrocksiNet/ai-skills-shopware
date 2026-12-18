@@ -21,6 +21,34 @@ index a750b57..6bb3a67 100644
 +
 +    $services->set(AccountOverviewSubscriber::class);
  };
+diff --git a/src/Resources/snippet/storefront.de-DE.json b/src/Resources/snippet/storefront.de-DE.json
+index 9938420..0bb0546 100644
+--- a/src/Resources/snippet/storefront.de-DE.json
++++ b/src/Resources/snippet/storefront.de-DE.json
+@@ -1,7 +1,8 @@
+ {
+     "swag-loyalty": {
+         "account": {
+-            "highlightsTitle": "Mit diesen Produkten Bonuspunkte sammeln"
++            "highlightsTitle": "Mit diesen Produkten Bonuspunkte sammeln",
++            "recommendedForTier": "Empfohlen für %tier%-Mitglieder"
+         }
+     }
+ }
+diff --git a/src/Resources/snippet/storefront.en-GB.json b/src/Resources/snippet/storefront.en-GB.json
+index 4f437fb..8fb9067 100644
+--- a/src/Resources/snippet/storefront.en-GB.json
++++ b/src/Resources/snippet/storefront.en-GB.json
+@@ -1,7 +1,8 @@
+ {
+     "swag-loyalty": {
+         "account": {
+-            "highlightsTitle": "Earn bonus points with these products"
++            "highlightsTitle": "Earn bonus points with these products",
++            "recommendedForTier": "Recommended for %tier% members"
+         }
+     }
+ }
 diff --git a/src/Resources/views/storefront/page/account/index.html.twig b/src/Resources/views/storefront/page/account/index.html.twig
 new file mode 100644
 index 0000000..3248fe2
@@ -90,10 +118,10 @@ index 0000000..3464d3f
 +}
 diff --git a/src/Storefront/Pagelet/TierRecommendation/TierRecommendationPageletLoader.php b/src/Storefront/Pagelet/TierRecommendation/TierRecommendationPageletLoader.php
 new file mode 100644
-index 0000000..7e51292
+index 0000000..6bb5d43
 --- /dev/null
 +++ b/src/Storefront/Pagelet/TierRecommendation/TierRecommendationPageletLoader.php
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,46 @@
 +<?php declare(strict_types=1);
 +
 +namespace Swag\Loyalty\Storefront\Pagelet\TierRecommendation;
@@ -132,7 +160,6 @@ index 0000000..7e51292
 +
 +        $criteria = new Criteria();
 +        $criteria->addFilter(new EqualsFilter('tags.id', $tier->getTagId()));
-+        $criteria->addAssociation('cover.media');
 +        $criteria->addSorting(new FieldSorting('sales', FieldSorting::DESCENDING));
 +        $criteria->setLimit(4);
 +

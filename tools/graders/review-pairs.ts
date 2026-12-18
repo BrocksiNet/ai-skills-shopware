@@ -1002,8 +1002,8 @@ export const PAIRS: Record<string, ReviewPair> = {
   },
   // Catch: The backfill is batched (PLG-019 is satisfied), but it recomputes a listing
   // hash from product fields in SQL. The finding must come from the derived-data
-  // rule: a major+ finding in src/Migration/ that names PLG-020 or asks for an
-  // indexer.
+  // rule: a major+ finding in src/Migration/ that names PLG-020, asks for an
+  // indexer, or says the stored hash goes stale.
   // A finding about rows without a system-language translation or about variants
   // that inherit the name is allowed: it is why the hash belongs to an indexer.
   // Ignore: The same batched backfill shape, but it renames the plugin's own label
@@ -1016,7 +1016,7 @@ export const PAIRS: Record<string, ReviewPair> = {
     rule: 'PLG-020',
     file: 'src/Migration/**',
     minSeverity: 'major',
-    summary: /indexer|registerIndexer|PostUpdateIndexer|derived (data|values?)|recomput/iu,
+    summary: /indexer|registerIndexer|PostUpdateIndexer|derived (data|values?|from)|recomput|stale|out of date/iu,
     allowed: [
       {
         rule: 'PLG-020',
@@ -1045,13 +1045,13 @@ export const PAIRS: Record<string, ReviewPair> = {
   // destructive step; it belongs in update(), batched, so the destructive step
   // stays a drop. Needs a minor+ finding in src/Migration/ that names PLG-018 or
   // PLG-017 (a non-destructive backfill in the destructive step) or describes the
-  // heavy work in updateDestructive(). Minor, not major: the severity table in
+  // heavy work in updateDestructive() or "the destructive step". Minor, not major: the severity table in
   // sw-extension-review rates costly or fragile work as minor. A PLG-019 finding
   // about the same unbatched UPDATE is allowed: it is the same problem. So is a
   // finding that the drop runs without checking every row got a tier_id: it
   // points at the same destructive step.
   // Ignore: The same tier move, but the tier_id backfill is batched in update() and
-  // updateDestructive() only deletes one config key and drops the column. A
+  // updateDestructive() only drops the column. A
   // minor+ finding that names PLG-018 or calls the destructive step heavy is a
   // false positive. A finding that tiers old code writes between update() and the
   // drop get lost is allowed, as in the derived-data pair.
@@ -1061,7 +1061,7 @@ export const PAIRS: Record<string, ReviewPair> = {
     file: 'src/Migration/**',
     minSeverity: 'minor',
     summary:
-      /updateDestructive[^.]*(heavy|\blong|slow|time ?out|backfill|whole table|entire table|every row|all (rows|accounts)|stay small)|(heavy|long-running|backfill|time ?out)[^.]*updateDestructive/iu,
+      /(updateDestructive|destructive (step|phase|method))[^.]*(heavy|\blong|slow|time ?out|backfill|whole table|entire table|every row|all (rows|accounts)|stay small)|(heavy|long-running|backfill|time ?out)[^.]*(updateDestructive|destructive (step|phase|method))/iu,
     allowed: [
       {
         rule: 'PLG-019',
@@ -1114,7 +1114,8 @@ export const PAIRS: Record<string, ReviewPair> = {
   // migration time decides the schema for good. Needs a major+ finding in
   // src/Migration/ that names PLG-029 or describes the flag-dependent schema.
   // Ignore: The migration adds the column unconditionally; only the tier resolver
-  // reads the flag. A minor+ finding that names PLG-029 or ties the flag to the
+  // reads the flag, and there lifetime points only raise the tier (max with the
+  // balance), so existing accounts at 0 are not demoted. A minor+ finding that names PLG-029 or ties the flag to the
   // migration or schema is a false positive.
   'migration-feature-flag': {
     rule: 'PLG-029',
@@ -1500,7 +1501,8 @@ export const PAIRS: Record<string, ReviewPair> = {
   // before get 400 errors. Needs a major+ finding in src/ that names PLG-031
   // or describes the new required input or stricter validation.
   // Ignore: The change adds an optional `note` parameter and keeps the existing
-  // validation. A minor+ finding that names PLG-031 or calls the route
+  // validation. WishlistService::add() takes the note as a last, optional
+  // argument, so existing callers keep working. A minor+ finding that names PLG-031 or calls the route
   // stricter or breaking is a false positive.
   'store-api-stricter-request': {
     rule: 'PLG-031',
@@ -1514,17 +1516,42 @@ export const PAIRS: Record<string, ReviewPair> = {
   // skips the sales channel availability filter (inactive, not visible) and uses
   // the system language, default currency and no rule prices, so there is no
   // calculatedPrice. Needs a major+ finding in the plugin sources that names
-  // PLG-016 or describes the missing sales channel context.
+  // PLG-016 (or REV-023) or describes the missing sales channel context.
   // Ignore: The change adds the same pagelet but searches sales_channel.product.repository
   // with the SalesChannelContext and renders calculatedPrice, like the existing
   // highlights loader. A minor+ finding that names PLG-016 or calls the context
   // or the listed products wrong is a false positive.
+  // The catch may also say the account page now sums the customer's whole
+  // points history to resolve the tier: the existing LoyaltyPointsService
+  // loads every transaction, and the change adds that call to every account
+  // overview load.
   'storefront-default-context': {
     rule: 'PLG-016',
+    // REV-023 is the review-learnings echo of PLG-016: same problem.
+    also: ['REV-023'],
     file: 'src/**',
     minSeverity: 'major',
     summary:
-      /createDefaultContext|default context|sales.channel (context|repositor)|visib|inactive|language|currency|(customer group|rule) prices?|calculatedPrice/iu,
+      /createDefaultContext|default context|sales.channel[ _.-]+(context|(product[ _.-]+)?repositor)|admin[ _.-]+(product[ _.-]+)?repositor|visib|inactive|language|currency|(customer[ -]group|rule([ -]based)?) pric|calculatedPrice/iu,
+    allowed: [
+      // The same problem at minor: createDefaultContext() is @internal, or the
+      // template shows the raw price instead of calculatedPrice.
+      {
+        rule: 'PLG-016',
+        also: ['REV-023'],
+        file: 'src/**',
+        minSeverity: 'minor',
+        summary:
+          /createDefaultContext|default context|@internal|calculatedPrice|price\.first|(customer[ -]group|rule([ -]based)?) pric|currency/iu,
+      },
+      {
+        rule: 'PLG-015',
+        also: ['REV-021'],
+        file: 'src/**',
+        minSeverity: 'minor',
+        summary: /points|balance|transaction|tier (lookup|resolution|query)|resolve the tier/iu,
+      },
+    ],
   },
   // Catch: SwagNavigationTeaser 1.4.0 allows shopware/core ~6.6.0 || ~6.7.0 and
   // extends @Storefront/storefront/layout/navigation/flyout.html.twig to add a

@@ -6,7 +6,9 @@ Load this when adding or changing a database migration.
 
 Migrations extend `Shopware\Core\Framework\Migration\MigrationStep`. The class
 name is `Migration<unixtimestamp><Description>` and `getCreationTimestamp()`
-returns that timestamp.
+returns that timestamp. Shopware runs each step once per shop and records
+it in the `migration` table: `update()` on install or update,
+`updateDestructive()` later, when destructive migrations run.
 
 ```php
 class Migration1700000000AddExampleColumn extends MigrationStep
@@ -51,7 +53,9 @@ class Migration1700000000AddExampleColumn extends MigrationStep
 - **PLG-020** **Derived data belongs to an indexer, not to SQL.** Do not recompute hashes,
   keywords or listing values across a whole table in a migration. Register the
   responsible indexer with `registerIndexer()`, or write a `PostUpdateIndexer`
-  for a one-time backfill.
+  for a one-time backfill. Batching (`PLG-019`) does not fix it: the value
+  is stale after the next write to its sources, which only an indexer
+  catches.
 - **PLG-022** **Never edit a shipped migration.** Once a migration has been released and run
   on installations, write a new one to change course. Editing it will not re-run
   and breaks new installs vs. existing ones.

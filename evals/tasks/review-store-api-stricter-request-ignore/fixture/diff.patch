@@ -1,5 +1,48 @@
+diff --git a/src/Entity/WishlistItemDefinition.php b/src/Entity/WishlistItemDefinition.php
+index 1f07483..3f1d003 100644
+--- a/src/Entity/WishlistItemDefinition.php
++++ b/src/Entity/WishlistItemDefinition.php
+@@ -30,6 +30,7 @@ class WishlistItemDefinition extends EntityDefinition
+             (new FkField('product_id', 'productId', ProductDefinition::class))->addFlags(new Required()),
+             (new ReferenceVersionField(ProductDefinition::class))->addFlags(new Required()),
+             (new StringField('list', 'list', 16))->addFlags(new Required()),
++            new StringField('note', 'note', 255),
+         ]);
+     }
+ }
+diff --git a/src/Migration/Migration1730000000AddWishlistItemNote.php b/src/Migration/Migration1730000000AddWishlistItemNote.php
+new file mode 100644
+index 0000000..6d7f521
+--- /dev/null
++++ b/src/Migration/Migration1730000000AddWishlistItemNote.php
+@@ -0,0 +1,25 @@
++<?php declare(strict_types=1);
++
++namespace Swag\Wishlist\Migration;
++
++use Doctrine\DBAL\Connection;
++use Shopware\Core\Framework\Migration\MigrationStep;
++
++class Migration1730000000AddWishlistItemNote extends MigrationStep
++{
++    public function getCreationTimestamp(): int
++    {
++        return 1730000000;
++    }
++
++    public function update(Connection $connection): void
++    {
++        if ($this->columnExists($connection, 'swag_wishlist_item', 'note')) {
++            return;
++        }
++
++        $connection->executeStatement(
++            'ALTER TABLE `swag_wishlist_item` ADD COLUMN `note` VARCHAR(255) NULL'
++        );
++    }
++}
 diff --git a/src/Resources/Schema/StoreApi/wishlist.json b/src/Resources/Schema/StoreApi/wishlist.json
-index 164fef4..8e8fe1e 100644
+index 164fef4..a75cbc4 100644
 --- a/src/Resources/Schema/StoreApi/wishlist.json
 +++ b/src/Resources/Schema/StoreApi/wishlist.json
 @@ -16,7 +16,8 @@
@@ -8,46 +51,58 @@ index 164fef4..8e8fe1e 100644
                    "productId": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
 -                  "list": { "type": "string", "enum": ["default", "gift", "later"], "default": "default" }
 +                  "list": { "type": "string", "enum": ["default", "gift", "later"], "default": "default" },
-+                  "note": { "type": "string", "maxLength": 255, "description": "Optional note shown next to the item." }
++                  "note": { "type": "string", "nullable": true, "maxLength": 255, "description": "Optional note shown next to the item." }
                  }
                }
              }
 diff --git a/src/StoreApi/WishlistAddRoute.php b/src/StoreApi/WishlistAddRoute.php
-index 08f8a22..ee295b1 100644
+index 08f8a22..5d27ab5 100644
 --- a/src/StoreApi/WishlistAddRoute.php
 +++ b/src/StoreApi/WishlistAddRoute.php
-@@ -11,6 +11,7 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
+@@ -11,7 +11,9 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
  use Swag\Wishlist\WishlistService;
  use Symfony\Component\Routing\Attribute\Route;
  use Symfony\Component\Validator\Constraints\Choice;
 +use Symfony\Component\Validator\Constraints\Length;
  use Symfony\Component\Validator\Constraints\NotBlank;
++use Symfony\Component\Validator\Constraints\Type;
  use Symfony\Component\Validator\Constraints\Uuid;
  
-@@ -30,11 +31,13 @@ class WishlistAddRoute
+ #[Route(defaults: ['_routeScope' => ['store-api'], '_loginRequired' => true])]
+@@ -30,12 +32,16 @@ class WishlistAddRoute
          $definition = new DataValidationDefinition('swag_wishlist.add');
          $definition->add('productId', new NotBlank(), new Uuid(['strict' => false]));
          $definition->add('list', new Choice(['choices' => ['default', 'gift', 'later']]));
-+        $definition->add('note', new Length(['max' => 255]));
++        $definition->add('note', new Type('string'), new Length(['max' => 255]));
          $this->validator->validate($data->all(), $definition);
  
++        $note = $data->getString('note');
++
          $this->wishlist->add(
              $data->getString('productId'),
              $data->getString('list', 'default'),
-+            $data->has('note') ? $data->getString('note') : null,
              $context,
++            $note === '' ? null : $note,
          );
  
+         return new NoContentResponse();
 diff --git a/src/WishlistService.php b/src/WishlistService.php
-index 61d6f32..d7a3378 100644
+index 427d4bb..8e9378c 100644
 --- a/src/WishlistService.php
 +++ b/src/WishlistService.php
-@@ -6,7 +6,7 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
- 
- class WishlistService
- {
--    public function add(string $productId, string $list, SalesChannelContext $context): void
-+    public function add(string $productId, string $list, ?string $note, SalesChannelContext $context): void
+@@ -12,13 +12,14 @@ final class WishlistService
      {
-         // writes swag_wishlist_item through the DAL
      }
+ 
+-    public function add(string $productId, string $list, SalesChannelContext $context): void
++    public function add(string $productId, string $list, SalesChannelContext $context, ?string $note = null): void
+     {
+         $this->itemRepository->create([[
+             'id' => Uuid::randomHex(),
+             'customerId' => $context->getCustomerId(),
+             'productId' => $productId,
+             'list' => $list,
++            'note' => $note,
+         ]], $context->getContext());
+     }
+ }

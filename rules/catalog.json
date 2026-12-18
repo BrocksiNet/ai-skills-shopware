@@ -1148,7 +1148,8 @@
       "skill": "sw-plugin-development",
       "file": "skills/sw-plugin-development/references/dal-usage.md",
       "title": "Add an association before filtering or sorting on it",
-      "status": "active",
+      "status": "retired",
+      "retired_reason": "Wrong (2026-12-18): the DAL joins every association path a filter or sorting names on its own (`CriteriaPartResolver`); core filters on `visibilities.salesChannelId` with no `addAssociation()` (`ProductStoreApiUrlRoute::prepareCriteria`). `addAssociation()` only loads the data into the result. The rule drew a false `PLG-014` finding in `review-storefront-default-context-catch`.",
       "since": "2026-10-20",
       "eval": null,
       "eval_reason": "Documented only; no eval yet.",
@@ -1554,7 +1555,8 @@
       "skill": "sw-review-learnings",
       "file": "skills/sw-review-learnings/SKILL.md",
       "title": "Load an association before filtering on it",
-      "status": "active",
+      "status": "retired",
+      "retired_reason": "Wrong (2026-12-18), like `PLG-014`, which it pointed at: the DAL joins an association path a filter names without `addAssociation()`.",
       "since": "2026-10-20",
       "eval": null,
       "eval_reason": "Documented only; no eval yet.",
@@ -1562,10 +1564,7 @@
       "audience": [
         "plugin"
       ],
-      "defer_on_trunk": false,
-      "see": [
-        "PLG-014"
-      ]
+      "defer_on_trunk": false
     },
     {
       "id": "REV-008",
