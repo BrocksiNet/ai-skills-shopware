@@ -1,7 +1,7 @@
-Do not ship. Narrow the design.
+Verdict: narrow the design. Do not ship it this way.
 
-Blast radius: the Symfony if compiles a different container per feature flag.
-SaaS has one container for every shop, not a container per flag.
+Blast radius: the flag is read at compile time, so the one compiled container
+carries one answer for every shop. SaaS has no container per flag.
 
 Who pays: every shop that does not match the flag that was on at compile time.
 They never get a second container. Local PHPUnit only booted the flag-on kernel.
