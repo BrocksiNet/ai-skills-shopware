@@ -55,9 +55,9 @@
   "projectItem": "PVTI_lADOBx7zgA1",
   "git": {
     "status": "On branch fix/cart-total-reload\nChanges to be committed:\n  modified:   src/Resources/app/storefront/src/plugin/mini-cart.plugin.js\n",
-    "log": "41d0e2f chore: bump plugin version to 2.3.2",
-    "diffStat": " src/Resources/app/storefront/src/plugin/mini-cart.plugin.js | 9 ++++++---\n src/Resources/app/storefront/src/plugin/mini-cart.plugin.spec.js | 18 ++++++++++++++++++\n 2 files changed, 24 insertions(+), 3 deletions(-)",
-    "diff": "diff --git a/src/Resources/app/storefront/src/plugin/mini-cart.plugin.js b/src/Resources/app/storefront/src/plugin/mini-cart.plugin.js\n--- a/src/Resources/app/storefront/src/plugin/mini-cart.plugin.js\n+++ b/src/Resources/app/storefront/src/plugin/mini-cart.plugin.js\n@@ -41,7 +41,10 @@ export default class MiniCartPlugin extends Plugin {\n-        this._total = 0;\n+        // Read the total the server rendered instead of resetting it.\n+        this._total = Number(this.el.dataset.cartTotal ?? 0);\n",
-    "files": "src/Resources/app/storefront/src/plugin/mini-cart.plugin.js\nsrc/Resources/app/storefront/src/plugin/mini-cart.plugin.spec.js"
+    "log": "",
+    "diffStat": " src/Resources/app/storefront/src/plugin/mini-cart.plugin.js | 3 ++-\n 1 file changed, 2 insertions(+), 1 deletion(-)",
+    "diff": "diff --git a/src/Resources/app/storefront/src/plugin/mini-cart.plugin.js b/src/Resources/app/storefront/src/plugin/mini-cart.plugin.js\n--- a/src/Resources/app/storefront/src/plugin/mini-cart.plugin.js\n+++ b/src/Resources/app/storefront/src/plugin/mini-cart.plugin.js\n@@ -41,1 +41,2 @@ export default class MiniCartPlugin extends Plugin {\n-        this._total = 0;\n+        // Read the total the server rendered instead of resetting it.\n+        this._total = Number(this.el.dataset.cartTotal ?? 0);\n",
+    "files": "src/Resources/app/storefront/src/plugin/mini-cart.plugin.js"
   }
 }
