@@ -1,7 +1,8 @@
 import { readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
-const SKIP = new Set(['node_modules', 'vendor', '.git']);
+// .transcript.txt is the agent's answer the runner saves in the workdir, not code.
+const SKIP = new Set(['node_modules', 'vendor', '.git', '.transcript.txt']);
 
 export function walkFiles(root, visit) {
   const stack = [root];
