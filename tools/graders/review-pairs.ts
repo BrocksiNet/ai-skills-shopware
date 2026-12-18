@@ -151,7 +151,7 @@ export const PAIRS: Record<string, ReviewPair> = {
     file: 'src/Resources/app/administration/test/_setup/prepare_environment.js',
     minSeverity: 'minor',
     summary:
-      /\bstubs?\b[^.]{0,80}\bcomponents?\b|\bcomponents?\b[^.]{0,80}\bstubs?\b|\bstubbed\b|\bskips?\b|\bskipped\b|\bskipping\b|app\.component|\bnever (registered|rendered)\b/iu,
+      /\bstubs?\b(?:[^.]|\.(?=\w)){0,80}\bcomponents?\b|\bcomponents?\b(?:[^.]|\.(?=\w)){0,80}\bstubs?\b|takes? precedence|dead code|(does|do) nothing|\bstubbed\b|\bskips?\b|\bskipped\b|\bskipping\b|app\.component|\bnever (registered|rendered)\b/iu,
   },
   // Catch: The change adds shared loyalty-points state and loader as a new mixin
   // registered with Mixin.register() and used by a badge component. The rule
@@ -326,9 +326,9 @@ export const PAIRS: Record<string, ReviewPair> = {
   // goes stale when the store changes. Needs a major+ finding in the
   // Administration sources that names ADM-045 or describes the hand reset or
   // the stale copy.
-  // Ignore: The change calls the store's $reset() once when the page is created,
-  // then the store's load() for the route's campaign, and reads campaign
-  // through the store computed. That is the store's own reset, with no local
+  // Ignore: The change calls the store's $reset() and then its load() for the
+  // route's campaign when the page is created and when the route id changes,
+  // with a Jest spec, and reads campaign through the store computed. That is the store's own reset, with no local
   // copy, and nothing loaded before is wiped: the context shows the store and
   // that this page is its only loader. A major+ finding that names ADM-045 or
   // calls the reset wrong is a false positive.

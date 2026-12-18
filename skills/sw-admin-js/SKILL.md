@@ -44,8 +44,11 @@ Read only the reference that matches the task or the files it changes:
    with raw `<dialog>`, Popover API, or a custom select.
 3. **ACL in the same change** as UI that reads or writes a DAL entity.
    Existing roles need a privileges migration; mapping-only fixes future
-   roles. That migration calls `$this->addAdditionalPrivileges()` from
-   `MigrationStep`; never raw SQL or `$connection->update()` on `acl_role`.
+   roles. That migration calls `MigrationStep::addAdditionalPrivileges()`
+   with one map from the privilege a role already holds to the ones it gains:
+   `$this->addAdditionalPrivileges($connection, ['swag_example.viewer' => ['product:read']])`.
+   It finds the roles itself; never raw SQL or `$connection->update()` on
+   `acl_role`.
 4. **ADM-005** **Do not rewrite a working Twig / Options API override into a Vue SFC
    because of 6.8.** `swDefinePublic`, `swDefineOverride`, and
    `useSwPreviousState()` are an experimental Composition API
@@ -73,6 +76,9 @@ Read only the reference that matches the task or the files it changes:
   from `core`.
 - Prefer composables for new shared Vue logic over new mixins (`ADM-007`).
 - **ADM-008** BEM + Meteor design tokens. No inline styles. Snippets for visible text.
+  Core's `SnippetFinder` loads every `<locale>.json` under an active
+  plugin's `Resources/app/administration/src/`, so a snippet file there
+  needs no import or `Module.register()`.
 - Reload an entity after a repository save so origin / change-set stay in
   sync.
 - 6.7+ Admin build is Vite. Do not add a new `webpack.config.js`.
