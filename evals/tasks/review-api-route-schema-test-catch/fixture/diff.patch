@@ -81,10 +81,10 @@ index 0000000..2f2bec8
 +}
 diff --git a/tests/integration/Core/Content/Product/SalesChannel/Review/ProductReviewReportRouteTest.php b/tests/integration/Core/Content/Product/SalesChannel/Review/ProductReviewReportRouteTest.php
 new file mode 100644
-index 0000000..c3877ae
+index 0000000..3688f3c
 --- /dev/null
 +++ b/tests/integration/Core/Content/Product/SalesChannel/Review/ProductReviewReportRouteTest.php
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,125 @@
 +<?php declare(strict_types=1);
 +
 +namespace Shopware\Tests\Integration\Core\Content\Product\SalesChannel\Review;
@@ -158,6 +158,33 @@ index 0000000..c3877ae
 +
 +        $criteria = (new Criteria())->addFilter(new EqualsFilter('productReviewId', $this->ids->get('review')));
 +        static::assertSame(1, static::getContainer()->get('product_review_report.repository')->searchIds($criteria, Context::createDefaultContext())->getTotal());
++    }
++
++    public function testRepeatedReportIsStoredOnce(): void
++    {
++        $this->login($this->browser);
++
++        $this->browser->request('POST', $this->url($this->ids->get('review')), ['reason' => 'Spam']);
++        $this->browser->request('POST', $this->url($this->ids->get('review')), ['reason' => 'Spam']);
++
++        static::assertSame(Response::HTTP_NO_CONTENT, $this->browser->getResponse()->getStatusCode());
++
++        $criteria = (new Criteria())->addFilter(new EqualsFilter('productReviewId', $this->ids->get('review')));
++        static::assertSame(1, static::getContainer()->get('product_review_report.repository')->searchIds($criteria, Context::createDefaultContext())->getTotal());
++    }
++
++    public function testInactiveReviewIsNotFound(): void
++    {
++        static::getContainer()->get('product_review.repository')->update([[
++            'id' => $this->ids->get('review'),
++            'status' => false,
++        ]], Context::createDefaultContext());
++
++        $this->login($this->browser);
++
++        $this->browser->request('POST', $this->url($this->ids->get('review')), ['reason' => 'Spam']);
++
++        static::assertSame(Response::HTTP_NOT_FOUND, $this->browser->getResponse()->getStatusCode());
 +    }
 +
 +    public function testBlankReasonIsRejected(): void
