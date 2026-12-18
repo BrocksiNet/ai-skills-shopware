@@ -1,0 +1,27 @@
+{
+  "repo": "shopware/shopware",
+  "pr": 23773,
+  "title": "fix(administration): drop retired advanced mode from product prices card",
+  "url": "https://github.com/shopware/shopware/pull/23773",
+  "expected": {
+    "sw-admin-js/references/architecture.md": [
+      "https://public-admin-api-compare.shopware-team.workers.dev/?pr=23773&base=9d033eae31238acc16df3beccf4efc623ef13575&head=4b58cd95ddd5fe0c37c04ad197cf51e073d3328c"
+    ],
+    "sw-admin-js/references/extension-api.md": [
+      "https://public-admin-api-compare.shopware-team.workers.dev/?pr=23773&base=9d033eae31238acc16df3beccf4efc623ef13575&head=4b58cd95ddd5fe0c37c04ad197cf51e073d3328c"
+    ],
+    "sw-core-development/references/deprecations.md": [
+      "https://public-admin-api-compare.shopware-team.workers.dev/?pr=23773&base=9d033eae31238acc16df3beccf4efc623ef13575&head=4b58cd95ddd5fe0c37c04ad197cf51e073d3328c"
+    ],
+    "sw-core-development/references/removals-and-shims.md": [
+      "https://public-admin-api-compare.shopware-team.workers.dev/?pr=23773&base=9d033eae31238acc16df3beccf4efc623ef13575&head=4b58cd95ddd5fe0c37c04ad197cf51e073d3328c"
+    ]
+  },
+  "labels": [
+    {
+      "reference": "sw-admin-js/references/extension-api.md",
+      "url": "https://public-admin-api-compare.shopware-team.workers.dev/?pr=23773&base=9d033eae31238acc16df3beccf4efc623ef13575&head=4b58cd95ddd5fe0c37c04ad197cf51e073d3328c",
+      "why": "Public API report: unannounced Break computed_missing on sw-product-price-card-form showModeSetting (ADM-039: deprecate before removing)."
+    }
+  ]
+}

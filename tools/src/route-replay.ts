@@ -63,12 +63,16 @@ export function selectedKeys(root: string, diff: string): Set<RefKey> {
 /** The mapper of a skills tree, as the collector builds it. */
 export const replayIndex = (root: string): MapIndex => mapIndex(root, loadCatalog(root), loadSources(root));
 
-/** Reference -> comment URLs of one PR's signals, mapped with `index`. Only
- *  review comments count: a review body has no file or hunk to route. */
+/** Review comments and stored public API breaks carry a file and diff
+ *  lines to route; a review body has neither. */
+const routable = (s: Signal): boolean => s.kind === 'review-comment' || s.kind === 'api-break';
+
+/** Reference -> comment URLs of one PR's signals, mapped with `index`. A
+ *  public API break counts like a comment: its URL is the report. */
 export function expectedRefs(signals: Signal[], index: MapIndex): Record<RefKey, string[]> {
   const out = new Map<RefKey, string[]>();
   for (const s of signals) {
-    if (s.kind !== 'review-comment') continue;
+    if (!routable(s)) continue;
     for (const m of mapSignal(s, index)) {
       if (m.reference === undefined) continue;
       const key = ownerKey(m.skill, m.reference);
@@ -78,11 +82,11 @@ export function expectedRefs(signals: Signal[], index: MapIndex): Record<RefKey,
   return Object.fromEntries([...out].toSorted(([a], [b]) => compareText(a, b)));
 }
 
-/** Signals grouped by PR number, review comments only. */
+/** Routable signals grouped by PR number. */
 export function byPr(signals: Signal[]): Map<number, Signal[]> {
   const prs = new Map<number, Signal[]>();
   for (const s of signals) {
-    if (s.kind !== 'review-comment' || s.pr === undefined) continue;
+    if (!routable(s) || s.pr === undefined) continue;
     prs.set(s.pr.number, [...(prs.get(s.pr.number) ?? []), s]);
   }
   return prs;

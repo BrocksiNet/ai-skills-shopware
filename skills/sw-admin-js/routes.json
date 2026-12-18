@@ -26,7 +26,7 @@
       "reference": "references/extension-api.md",
       "when": "You change a shipped component, template block, deprecation marker or position identifier.",
       "exclude_paths": [
-        "**/*.md",
+        "**/!(*.api).md",
         "**/*.php",
         "**/Resources/app/storefront/**",
         "src/Storefront/**"

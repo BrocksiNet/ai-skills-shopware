@@ -1,0 +1,102 @@
+diff --git a/src/Administration/Resources/app/administration/public-api/core/service/api/documentV2.api.service.api.md b/src/Administration/Resources/app/administration/public-api/core/service/api/documentV2.api.service.api.md
+--- a/src/Administration/Resources/app/administration/public-api/core/service/api/documentV2.api.service.api.md
++++ b/src/Administration/Resources/app/administration/public-api/core/service/api/documentV2.api.service.api.md
+@@ @@
+-  previewDocument(orderId: string, documentTypeName: string, format: string, documentNumber: string, documentDate: string, documentComment?: any = '', additionalHeaders?: Record<string, string> = {}): Promise<DocumentFileResponse>  [private]
++  previewDocument(orderId: string, documentTypeName: string, format: string, documentNumber: string, documentDate: string, documentComment?: any = '', referencedDocumentId?: string | null = null, additionalHeaders?: Record<string, string> = {}): Promise<DocumentFileResponse>  [private]
+diff --git a/src/Administration/Resources/app/administration/public-api/module/sw-order/component/sw-order-document-card.api.md b/src/Administration/Resources/app/administration/public-api/module/sw-order/component/sw-order-document-card.api.md
+--- a/src/Administration/Resources/app/administration/public-api/module/sw-order/component/sw-order-document-card.api.md
++++ b/src/Administration/Resources/app/administration/public-api/module/sw-order/component/sw-order-document-card.api.md
+@@ @@
+-  onPreview(params: any, fileType: any): Promise<any>
++  onPreview(params: any, fileType: any, referencedDocumentId?: any = null): Promise<any>
+-  previewDocumentV2(params: any, fileType: any): any
++  previewDocumentV2(params: any, fileType: any, referencedDocumentId: any): any
+diff --git a/src/Administration/Resources/app/administration/src/core/service/api/documentV2.api.service.spec.js b/src/Administration/Resources/app/administration/src/core/service/api/documentV2.api.service.spec.js
+--- a/src/Administration/Resources/app/administration/src/core/service/api/documentV2.api.service.spec.js
++++ b/src/Administration/Resources/app/administration/src/core/service/api/documentV2.api.service.spec.js
+@@ @@
++            null,
++    /**
++     * Credit note and cancellation previews rendered against the latest invoice of the order,
++     * because the referenced invoice was not sent.
++     * @regression
++     * @see https://github.com/shopware/shopware/pull/23894
++     */
++    it('previews a document against the referenced invoice', async () => {
++        const { documentV2ApiService, clientMock } = createDocumentV2ApiService();
++
++        clientMock.onPost('/_action/order/document-v2/preview').reply(200, {
++            content: '<html></html>',
+diff --git a/src/Administration/Resources/app/administration/src/core/service/api/documentV2.api.service.ts b/src/Administration/Resources/app/administration/src/core/service/api/documentV2.api.service.ts
+--- a/src/Administration/Resources/app/administration/src/core/service/api/documentV2.api.service.ts
++++ b/src/Administration/Resources/app/administration/src/core/service/api/documentV2.api.service.ts
+@@ @@
++        referencedDocumentId: string | null = null,
++        if (referencedDocumentId) {
++            payload.referencedDocumentId = referencedDocumentId;
++        }
++
+diff --git a/src/Administration/Resources/app/administration/src/module/sw-order/component/sw-order-create-document-modal/index.ts b/src/Administration/Resources/app/administration/src/module/sw-order/component/sw-order-create-document-modal/index.ts
+--- a/src/Administration/Resources/app/administration/src/module/sw-order/component/sw-order-create-document-modal/index.ts
++++ b/src/Administration/Resources/app/administration/src/module/sw-order/component/sw-order-create-document-modal/index.ts
+@@ @@
++                this.getReferencedDocumentId(),
+-                this.order.documents.find((document) => document.documentNumber === this.referencedDocumentNumber)?.id ??
+-                null
++                this.documentV2Service
++                    .filterDocumentsByTypes(this.order.documents, INVOICE_DOCUMENT_TYPES)
++                    .find((document) => document.documentNumber === this.referencedDocumentNumber)?.id ?? null
+diff --git a/src/Administration/Resources/app/administration/src/module/sw-order/component/sw-order-create-document-modal/sw-order-create-document-modal.spec.js b/src/Administration/Resources/app/administration/src/module/sw-order/component/sw-order-create-document-modal/sw-order-create-document-modal.spec.js
+--- a/src/Administration/Resources/app/administration/src/module/sw-order/component/sw-order-create-document-modal/sw-order-create-document-modal.spec.js
++++ b/src/Administration/Resources/app/administration/src/module/sw-order/component/sw-order-create-document-modal/sw-order-create-document-modal.spec.js
+@@ @@
++                    filterDocumentsByTypes: (documents, types) =>
++                        documents.filter((document) => types.includes(document.type)),
++async function previewCancellationInvoiceOf(wrapper, invoiceNumber) {
++    await wrapper.find('.sw-order-create-document-modal__document-type .mt-select-selection-list__input').trigger('click');
++    await flushPromises();
++
++    await wrapper.find('.sw-order-create-document-modal__document-type .mt-select-option--storno').trigger('click');
++    await flushPromises();
++
++    await wrapper.find('.sw-order-create-document-modal__file-formats .mt-select-selection-list__input').trigger('click');
++    await flushPromises();
++
++    await wrapper.find('.sw-order-create-document-modal__file-formats .mt-select-option--pdf').trigger('click');
++    await flushPromises();
++
++    await wrapper
++    await flushPromises();
++    await flushPromises();
++        await flushPromises();
++        await flushPromises();
+diff --git a/src/Administration/Resources/app/administration/src/module/sw-order/component/sw-order-document-card/index.js b/src/Administration/Resources/app/administration/src/module/sw-order/component/sw-order-document-card/index.js
+--- a/src/Administration/Resources/app/administration/src/module/sw-order/component/sw-order-document-card/index.js
++++ b/src/Administration/Resources/app/administration/src/module/sw-order/component/sw-order-document-card/index.js
+@@ @@
+-        previewDocumentV2(params, fileType) {
++        previewDocumentV2(params, fileType, referencedDocumentId) {
++                referencedDocumentId,
+-        onPreview(params, fileType) {
++        onPreview(params, fileType, referencedDocumentId = null) {
+-                return this.previewDocumentV2(params, fileType)
++                return this.previewDocumentV2(params, fileType, referencedDocumentId)
+diff --git a/src/Administration/Resources/app/administration/src/module/sw-order/component/sw-order-document-card/sw-order-document-card.spec.js b/src/Administration/Resources/app/administration/src/module/sw-order/component/sw-order-document-card/sw-order-document-card.spec.js
+--- a/src/Administration/Resources/app/administration/src/module/sw-order/component/sw-order-document-card/sw-order-document-card.spec.js
++++ b/src/Administration/Resources/app/administration/src/module/sw-order/component/sw-order-document-card/sw-order-document-card.spec.js
+@@ @@
++                null,
++            );
++        },
++    );
++
++    /**
++     * Credit note and cancellation previews rendered against the latest invoice of the order,
++     * because the referenced invoice was not sent.
++     * @regression
++     * @see https://github.com/shopware/shopware/pull/23894
++     */
++    it.activeFeatureFlags(['DOCUMENT_GENERATION_REWORK'])(
++            await flushPromises();
++            await flushPromises();

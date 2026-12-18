@@ -156,7 +156,9 @@ every line an anchor matches, a few other changed lines) and the
 comment-mapped references at recording time. `N@SHA` records the diff at
 the commit a comment was written on, for a comment whose code was removed
 before the merge. Hand `labels` in `case.json` name the reference a
-comment needed, as ground truth independent of the routes.
+comment needed, as ground truth independent of the routes. A stored public API
+`Break` (`api-break` signal) counts like a review comment: it has a file
+and lines, and its URL is the report.
 `tools/test/route-replay.test.ts` checks the corpus offline against a
 recall floor, a noise ceiling and every hand label. Never record a private
 review source; the bin refuses it.

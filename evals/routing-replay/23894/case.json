@@ -1,0 +1,22 @@
+{
+  "repo": "shopware/shopware",
+  "pr": 23894,
+  "title": "fix(administration): preview credit notes against the selected invoice",
+  "url": "https://github.com/shopware/shopware/pull/23894",
+  "expected": {
+    "sw-admin-js/references/architecture.md": [
+      "https://github.com/shopware/shopware/pull/23894#discussion_r4843266262",
+      "https://public-admin-api-compare.shopware-team.workers.dev/?pr=23894&base=3af258100c6d1c805ac941da306231c561796b19&head=b32d711a66287e5829d2f03cea1574a4b684b095"
+    ],
+    "sw-admin-js/references/extension-api.md": [
+      "https://public-admin-api-compare.shopware-team.workers.dev/?pr=23894&base=3af258100c6d1c805ac941da306231c561796b19&head=b32d711a66287e5829d2f03cea1574a4b684b095"
+    ]
+  },
+  "labels": [
+    {
+      "reference": "sw-admin-js/references/extension-api.md",
+      "url": "https://public-admin-api-compare.shopware-team.workers.dev/?pr=23894&base=3af258100c6d1c805ac941da306231c561796b19&head=b32d711a66287e5829d2f03cea1574a4b684b095",
+      "why": "Public API report: unannounced Break param_now_required on sw-order-document-card previewDocumentV2 (ADM-039 / ADM-049 @bc-change NewRequiredParameter)."
+    }
+  ]
+}
