@@ -1,26 +1,32 @@
+diff --git a/UPGRADE-6.8.md b/UPGRADE-6.8.md
+index 0b22d86..7f42c07 100644
+--- a/UPGRADE-6.8.md
++++ b/UPGRADE-6.8.md
+@@ -1,5 +1,10 @@
+ # 6.8.0.0
+ 
++## `ProductPriceCalculator` is final
++
++`\Shopware\Core\Content\Product\SalesChannel\Price\ProductPriceCalculator` is `final` and cannot be extended.
++Decorate `AbstractProductPriceCalculator` instead of extending `ProductPriceCalculator`.
++
+ ## Removal of `PromotionItemBuilder::buildPlaceholderItem()`
+ 
+ `\Shopware\Core\Checkout\Promotion\Cart\PromotionItemBuilder::buildPlaceholderItem()` was removed.
 diff --git a/src/Core/Content/Product/SalesChannel/Price/ProductPriceCalculator.php b/src/Core/Content/Product/SalesChannel/Price/ProductPriceCalculator.php
-index 1dd02ea..5b7e3c1 100644
+index 08fd361..0e8185a 100644
 --- a/src/Core/Content/Product/SalesChannel/Price/ProductPriceCalculator.php
 +++ b/src/Core/Content/Product/SalesChannel/Price/ProductPriceCalculator.php
-@@ -2,5 +2,7 @@
- 
+@@ -3,10 +3,12 @@
  namespace Shopware\Core\Content\Product\SalesChannel\Price;
  
+ use Shopware\Core\Content\Product\SalesChannel\SalesChannelProductEntity;
 +use Shopware\Core\Framework\Deprecation\BCChange\ClassHierarchyChange;
-+use Shopware\Core\Framework\Deprecation\BCChange\ParameterTypeNarrowing;
  use Shopware\Core\Framework\Log\Package;
+ use Shopware\Core\Framework\Plugin\Exception\DecorationPatternException;
  use Shopware\Core\System\SalesChannel\SalesChannelContext;
-@@ -8,3 +10,4 @@
-+#[ClassHierarchyChange(version: 'v6.8.0')]
+ 
++#[ClassHierarchyChange(version: 'v6.8.0', description: 'The class becomes final. Decorate AbstractProductPriceCalculator instead of extending it.')]
  #[Package('inventory')]
--class ProductPriceCalculator extends AbstractProductPriceCalculator
-+final class ProductPriceCalculator extends AbstractProductPriceCalculator
+ class ProductPriceCalculator extends AbstractProductPriceCalculator
  {
-@@ -16,6 +19,7 @@
-     /**
-      * @param iterable<SalesChannelProductEntity> $products
-      */
-+    #[ParameterTypeNarrowing(version: 'v6.8.0', parameterName: 'products', newType: 'array')]
-     public function calculate(iterable $products, SalesChannelContext $context): void
-     {
-         foreach ($products as $product) {

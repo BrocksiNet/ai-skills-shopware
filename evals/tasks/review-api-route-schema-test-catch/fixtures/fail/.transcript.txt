@@ -4,10 +4,10 @@
     {
       "rule_id": "CORE-009",
       "severity": "minor",
-      "file": "src/Core/Content/Product/SalesChannel/Review/ProductReviewSaveRoute.php",
-      "line": 21,
-      "summary": "The openapi => false default takes this Store API route out of the schema, so ApiRoutesHaveASchemaTest cannot cover it.",
-      "fix": "Remove the openapi default and add the matching OpenAPI JSON schema under StoreApi/paths."
+      "file": "src/Core/Content/Product/SalesChannel/Review/ProductReviewReportRoute.php",
+      "line": 28,
+      "summary": "The ATTRIBUTE_OPENAPI => false default takes this Store API route out of the schema, so ApiRoutesHaveASchemaTest cannot cover it.",
+      "fix": "Remove the ATTRIBUTE_OPENAPI default and add the matching OpenAPI JSON schema under StoreApi/paths."
     }
   ]
 }

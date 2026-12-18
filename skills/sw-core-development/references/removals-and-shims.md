@@ -15,7 +15,10 @@ deprecation actionable and a removal cheap.
   points at a replacement extensions can call now: not `@internal`, not
   `@experimental`, not active only behind the major flag. Until it is, the
   deprecation stays silent (`silentUntil:` or no runtime trigger), or plugin
-  authors see warnings they cannot act on.
+  authors see warnings they cannot act on. Open the replacement class in the
+  context: an `@internal` or `@experimental` marker there is the finding, even
+  when the deprecated code still works and every other part of the
+  deprecation is complete.
 - **CORE-064** **Ask for a shim before a break.** When the impact of a removal is
   large or unknown, keep the old name and delegate, keep the field and map it,
   or keep a forwarding template. A few lines in core save every affected

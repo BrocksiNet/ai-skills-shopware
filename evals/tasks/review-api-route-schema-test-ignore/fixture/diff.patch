@@ -1,72 +1,197 @@
-diff --git a/src/Core/Content/Product/SalesChannel/Review/ProductReviewSaveRoute.php b/src/Core/Content/Product/SalesChannel/Review/ProductReviewSaveRoute.php
+diff --git a/RELEASE_INFO-6.7.md b/RELEASE_INFO-6.7.md
+index c331a5d..7ef07dc 100644
+--- a/RELEASE_INFO-6.7.md
++++ b/RELEASE_INFO-6.7.md
+@@ -5,3 +5,10 @@
+ ### Technical name in payment method tooltip
+ 
+ The order detail page now shows the technical name of the payment method in its tooltip.
++
++## API
++
++### Report a product review through the Store API
++
++`POST /store-api/product-review/{reviewId}/report` lets a logged-in customer report an active review of the current sales channel for moderation.
++Send the `reason` (up to 255 characters) in the body; the route answers with HTTP 204.
+diff --git a/src/Core/Content/DependencyInjection/product.php b/src/Core/Content/DependencyInjection/product.php
+index 4465216..adc1988 100644
+--- a/src/Core/Content/DependencyInjection/product.php
++++ b/src/Core/Content/DependencyInjection/product.php
+@@ -3,6 +3,7 @@
+ namespace Shopware\Core\Content\DependencyInjection;
+ 
+ use Shopware\Core\Content\Product\SalesChannel\Review\ProductReviewReporter;
++use Shopware\Core\Content\Product\SalesChannel\Review\ProductReviewReportRoute;
+ use Shopware\Core\Framework\Validation\DataValidator;
+ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+ 
+@@ -17,4 +18,10 @@ return static function (ContainerConfigurator $containerConfigurator): void {
+             service('product_review_report.repository'),
+             service(DataValidator::class),
+         ]);
++
++    $services->set(ProductReviewReportRoute::class)
++        ->public()
++        ->args([
++            service(ProductReviewReporter::class),
++        ]);
+ };
+diff --git a/src/Core/Content/Product/SalesChannel/Review/ProductReviewReportRoute.php b/src/Core/Content/Product/SalesChannel/Review/ProductReviewReportRoute.php
 new file mode 100644
-index 0000000..8d2b7f4
+index 0000000..234211f
 --- /dev/null
-+++ b/src/Core/Content/Product/SalesChannel/Review/ProductReviewSaveRoute.php
-@@ -0,0 +1,30 @@
++++ b/src/Core/Content/Product/SalesChannel/Review/ProductReviewReportRoute.php
+@@ -0,0 +1,37 @@
 +<?php declare(strict_types=1);
 +
 +namespace Shopware\Core\Content\Product\SalesChannel\Review;
 +
 +use Shopware\Core\Framework\Log\Package;
++use Shopware\Core\Framework\Routing\StoreApiRouteScope;
++use Shopware\Core\Framework\Validation\DataBag\RequestDataBag;
++use Shopware\Core\PlatformRequest;
++use Shopware\Core\System\SalesChannel\NoContentResponse;
 +use Shopware\Core\System\SalesChannel\SalesChannelContext;
-+use Shopware\Core\System\SalesChannel\SuccessResponse;
 +use Symfony\Component\HttpFoundation\Request;
 +use Symfony\Component\Routing\Attribute\Route;
 +
-+#[Package('inventory')]
-+class ProductReviewSaveRoute
++/**
++ * @internal
++ */
++#[Package('after-sales')]
++#[Route(defaults: [PlatformRequest::ATTRIBUTE_ROUTE_SCOPE => [StoreApiRouteScope::ID]])]
++class ProductReviewReportRoute
 +{
-+    public function __construct(private readonly ProductReviewSaver $saver)
++    public function __construct(private readonly ProductReviewReporter $reporter)
 +    {
 +    }
 +
 +    #[Route(
-+        path: '/store-api/product/{productId}/review',
-+        name: 'store-api.product.review.save',
-+        defaults: ['_routeScope' => ['store-api']],
-+        methods: ['POST'],
++        path: '/store-api/product-review/{reviewId}/report',
++        name: 'store-api.product-review.report',
++        defaults: [PlatformRequest::ATTRIBUTE_LOGIN_REQUIRED => true],
++        methods: [Request::METHOD_POST],
 +    )]
-+    public function save(string $productId, Request $request, SalesChannelContext $context): SuccessResponse
++    public function report(string $reviewId, RequestDataBag $data, SalesChannelContext $context): NoContentResponse
 +    {
-+        $this->saver->save($productId, $request->request->all(), $context);
++        $this->reporter->report($reviewId, $data, $context);
 +
-+        return new SuccessResponse();
++        return new NoContentResponse();
 +    }
 +}
-diff --git a/src/Core/Framework/Api/ApiDefinition/Generator/Schema/StoreApi/paths/product-review.json b/src/Core/Framework/Api/ApiDefinition/Generator/Schema/StoreApi/paths/product-review.json
+diff --git a/src/Core/Framework/Api/ApiDefinition/Generator/Schema/StoreApi/paths/product-review-report.json b/src/Core/Framework/Api/ApiDefinition/Generator/Schema/StoreApi/paths/product-review-report.json
 new file mode 100644
-index 0000000..5a1c2e9
+index 0000000..4477e5d
 --- /dev/null
-+++ b/src/Core/Framework/Api/ApiDefinition/Generator/Schema/StoreApi/paths/product-review.json
-@@ -0,0 +1,30 @@
++++ b/src/Core/Framework/Api/ApiDefinition/Generator/Schema/StoreApi/paths/product-review-report.json
+@@ -0,0 +1,71 @@
 +{
-+  "/store-api/product/{productId}/review": {
-+    "post": {
-+      "tags": ["Store API"],
-+      "summary": "Save a review for a product",
-+      "operationId": "saveProductReview",
-+      "parameters": [
-+        {
-+          "name": "productId",
-+          "in": "path",
-+          "required": true,
-+          "schema": { "type": "string" }
++    "openapi": "3.2.0",
++    "info": [],
++    "paths": {
++        "/product-review/{reviewId}/report": {
++            "post": {
++                "tags": [
++                    "Product"
++                ],
++                "summary": "Report a product review",
++                "description": "Reports an active review of the current sales channel for moderation. Only logged-in customers can report reviews.",
++                "operationId": "reportProductReview",
++                "parameters": [
++                    {
++                        "name": "reviewId",
++                        "in": "path",
++                        "description": "Identifier of the reported review.",
++                        "required": true,
++                        "schema": {
++                            "type": "string",
++                            "pattern": "^[0-9a-f]{32}$"
++                        }
++                    }
++                ],
++                "requestBody": {
++                    "required": true,
++                    "content": {
++                        "application/json": {
++                            "schema": {
++                                "type": "object",
++                                "required": [
++                                    "reason"
++                                ],
++                                "properties": {
++                                    "reason": {
++                                        "description": "Why the customer reports the review.",
++                                        "type": "string",
++                                        "maxLength": 255
++                                    }
++                                }
++                            }
++                        }
++                    }
++                },
++                "responses": {
++                    "204": {
++                        "description": "The report was saved."
++                    },
++                    "400": {
++                        "$ref": "#/components/responses/400",
++                        "description": "The `reason` is missing or longer than 255 characters."
++                    },
++                    "403": {
++                        "$ref": "#/components/responses/403",
++                        "description": "No customer is logged in."
++                    },
++                    "404": {
++                        "$ref": "#/components/responses/404",
++                        "description": "No active review exists for the given `reviewId` in this sales channel."
++                    }
++                },
++                "security": [
++                    {
++                        "ApiKey": [],
++                        "ContextToken": []
++                    }
++                ]
++            }
 +        }
-+      ],
-+      "requestBody": {
-+        "required": true,
-+        "content": {
-+          "application/json": {
-+            "schema": { "type": "object" }
-+          }
-+        }
-+      },
-+      "responses": {
-+        "200": {
-+          "description": "Review saved"
-+        }
-+      }
 +    }
-+  }
++}
+diff --git a/tests/unit/Core/Content/Product/SalesChannel/Review/ProductReviewReportRouteTest.php b/tests/unit/Core/Content/Product/SalesChannel/Review/ProductReviewReportRouteTest.php
+new file mode 100644
+index 0000000..aae9201
+--- /dev/null
++++ b/tests/unit/Core/Content/Product/SalesChannel/Review/ProductReviewReportRouteTest.php
+@@ -0,0 +1,33 @@
++<?php declare(strict_types=1);
++
++namespace Shopware\Tests\Unit\Core\Content\Product\SalesChannel\Review;
++
++use PHPUnit\Framework\Attributes\CoversClass;
++use PHPUnit\Framework\TestCase;
++use Shopware\Core\Content\Product\SalesChannel\Review\ProductReviewReporter;
++use Shopware\Core\Content\Product\SalesChannel\Review\ProductReviewReportRoute;
++use Shopware\Core\Framework\Log\Package;
++use Shopware\Core\Framework\Validation\DataBag\RequestDataBag;
++use Shopware\Core\System\SalesChannel\NoContentResponse;
++use Shopware\Core\Test\Generator;
++
++/**
++ * @internal
++ */
++#[Package('after-sales')]
++#[CoversClass(ProductReviewReportRoute::class)]
++class ProductReviewReportRouteTest extends TestCase
++{
++    public function testReportPassesTheRequestToTheReporter(): void
++    {
++        $data = new RequestDataBag(['reason' => 'Spam']);
++        $context = Generator::generateSalesChannelContext();
++
++        $reporter = $this->createMock(ProductReviewReporter::class);
++        $reporter->expects($this->once())->method('report')->with('review-id', $data, $context);
++
++        $response = (new ProductReviewReportRoute($reporter))->report('review-id', $data, $context);
++
++        static::assertInstanceOf(NoContentResponse::class, $response);
++    }
 +}

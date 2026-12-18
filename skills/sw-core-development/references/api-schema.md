@@ -32,7 +32,10 @@ tests/integration/Core/Framework/ApiRoutesHaveASchemaTest.php
 ```
 
 for new or changed core API routes. It catches missing paths, method mismatches,
-and stale schema entries.
+and stale schema entries. It skips every route whose defaults set
+`PlatformRequest::ATTRIBUTE_OPENAPI => false` (`_openapi`), so that opt-out is
+for internal tooling routes such as the updater, never for a public Store API or
+Admin API route: there it ships the route without a schema and without the test.
 
 ## Release documentation
 

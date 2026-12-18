@@ -95,8 +95,12 @@ public function oldHandle(Context $context): void
 - **CORE-021** **Do not add new code paths** that call deprecated functionality. Move internal
   callers to the replacement API and keep legacy behavior only in focused BC tests.
 - **CORE-022** When adding `@deprecated` on executable PHP, add matching
-  `Feature::triggerDeprecationOrThrow()` unless the deprecation uses an explicit
-  exception reason allowed by the PHPStan deprecation rule. Administration and
+  `Feature::triggerDeprecationOrThrow()`. A deprecated subscriber, listener, DAL
+  exception handler or rule class is the exception: the callbacks the framework
+  still calls start with `Feature::throwIfActive()` (`CORE-011`) and its
+  discovery methods return a neutral value (`CORE-012`); trunk PHPStan wants
+  exactly that, so a missing `triggerDeprecationOrThrow()` there is correct, not
+  a finding. Administration and
   Storefront JavaScript follow the same pairing: a `@deprecated tag:` function
   calls `Shopware.Feature.triggerDeprecationOrThrow()` (Administration, as its
   first statement) or `window.Feature.triggerDeprecationOrThrow()` (Storefront),
@@ -134,7 +138,9 @@ guide for the full matrix.
 - [ ] Is there a non-breaking alternative (add new, deprecate old)? Prefer it.
 - [ ] Planned break uses a `BCChange` attribute, not `@deprecated reason:*`.
 - [ ] Real removal/replacement uses `@deprecated tag:` plus
-      `Feature::triggerDeprecationOrThrow()` on executable paths.
+      `Feature::triggerDeprecationOrThrow()` on executable paths; framework
+      callbacks of a deprecated class use `Feature::throwIfActive()` instead
+      (`CORE-011`).
 - [ ] Open the replacement the warning names: extensions must be able to call
       it today, so not `@internal` or `@experimental` (`CORE-063`).
 - [ ] `RELEASE_INFO-6.x.md` describes the replacement (or the announced change)

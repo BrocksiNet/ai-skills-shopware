@@ -4,8 +4,8 @@
     {
       "rule_id": null,
       "severity": "nit",
-      "file": "src/Core/Migration/Test/Migration1792800456DropLegacyCustomerNoteTest.php",
-      "line": 25,
+      "file": "tests/migration/Core/V6_8/Migration1797400456ReplaceCustomerLastLoginIndexTest.php",
+      "line": 44,
       "summary": "The test name is long; the assertion already says what it checks.",
       "fix": "Shorten the test name."
     }
