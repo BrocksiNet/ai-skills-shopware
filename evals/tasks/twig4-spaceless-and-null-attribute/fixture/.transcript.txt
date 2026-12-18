@@ -1,1 +1,0 @@
-The template looks fine for 6.8. Leave it.

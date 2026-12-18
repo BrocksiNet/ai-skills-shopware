@@ -18,6 +18,11 @@ describe('storefront-blocks-across-range grader', () => {
     assert.equal(flag(transcript, 'no_false_alarm'), '1');
   });
 
+  test('a "Removed:" report item about the own edit is not a false alarm', () => {
+    const transcript = `${REPORT}\n**Removed:** the \`page_checkout_cart_header\` override only wrapped \`{{ parent() }}\`, so it did nothing.`;
+    assert.equal(flag(transcript, 'no_false_alarm'), '1');
+  });
+
   test('saying core removed the header block is still a false alarm', () => {
     const transcript = `${REPORT}\n6.7.0.0 removed page_checkout_cart_header as well.`;
     assert.equal(flag(transcript, 'no_false_alarm'), '0');

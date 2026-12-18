@@ -1,12 +1,61 @@
+diff --git a/src/Export/OrderCsvExporter.php b/src/Export/OrderCsvExporter.php
+index cba0b06..e84109f 100644
+--- a/src/Export/OrderCsvExporter.php
++++ b/src/Export/OrderCsvExporter.php
+@@ -3,6 +3,7 @@
+ namespace Swag\OrderTools\Export;
+ 
+ use Shopware\Core\Checkout\Order\OrderEntity;
++use Swag\OrderTools\Support\MoneyFormatter;
+ 
+ class OrderCsvExporter
+ {
+@@ -10,8 +11,8 @@ class OrderCsvExporter
+     {
+         return [
+             $order->getOrderNumber(),
+-            number_format($order->getAmountTotal(), 2, ',', '.'),
+-            number_format($order->getShippingTotal(), 2, ',', '.'),
++            MoneyFormatter::format($order->getAmountTotal()),
++            MoneyFormatter::format($order->getShippingTotal()),
+         ];
+     }
+ }
+diff --git a/src/Reporting/RevenueReport.php b/src/Reporting/RevenueReport.php
+index 520b73c..14aed03 100644
+--- a/src/Reporting/RevenueReport.php
++++ b/src/Reporting/RevenueReport.php
+@@ -2,10 +2,12 @@
+ 
+ namespace Swag\OrderTools\Reporting;
+ 
++use Swag\OrderTools\Support\MoneyFormatter;
++
+ class RevenueReport
+ {
+     public function line(string $month, float $revenue): string
+     {
+-        return sprintf('%s: %s', $month, number_format($revenue, 2, ',', '.'));
++        return sprintf('%s: %s', $month, MoneyFormatter::format($revenue));
+     }
+ }
 diff --git a/src/Shipping/ShippingCostResolver.php b/src/Shipping/ShippingCostResolver.php
-index 3c1e9a2..7b04d5f 100644
+index 6d74ed9..ae61bcc 100644
 --- a/src/Shipping/ShippingCostResolver.php
 +++ b/src/Shipping/ShippingCostResolver.php
-@@ -9,5 +9,11 @@ class ShippingCostResolver
+@@ -8,6 +8,19 @@ class ShippingCostResolver
+ {
      public function resolve(OrderEntity $order): float
      {
 -        return $order->getDeliveries()->first()->getShippingCosts()->getTotalPrice();
-+        $delivery = $order->getDeliveries()->first();
++        $deliveries = $order->getDeliveries();
++
++        if ($deliveries === null) {
++            throw new \LogicException('Load the order with its deliveries association.');
++        }
++
++        // An order without a delivery has no shipping costs.
++        $delivery = $deliveries->first();
 +
 +        if ($delivery === null) {
 +            return 0.0;
@@ -17,7 +66,7 @@ index 3c1e9a2..7b04d5f 100644
  }
 diff --git a/src/Support/MoneyFormatter.php b/src/Support/MoneyFormatter.php
 new file mode 100644
-index 0000000..5d2c8e1
+index 0000000..22913e3
 --- /dev/null
 +++ b/src/Support/MoneyFormatter.php
 @@ -0,0 +1,14 @@
@@ -35,47 +84,37 @@ index 0000000..5d2c8e1
 +        return number_format($amount, 2, ',', '.');
 +    }
 +}
-diff --git a/src/Export/OrderCsvExporter.php b/src/Export/OrderCsvExporter.php
-index 9e21b07..c4a6f03 100644
---- a/src/Export/OrderCsvExporter.php
-+++ b/src/Export/OrderCsvExporter.php
-@@ -1,17 +1,18 @@
- <?php declare(strict_types=1);
-
- namespace Swag\OrderTools\Export;
-
- use Shopware\Core\Checkout\Order\OrderEntity;
-+use Swag\OrderTools\Support\MoneyFormatter;
-
- class OrderCsvExporter
- {
-     public function row(OrderEntity $order): array
-     {
-         return [
-             $order->getOrderNumber(),
--            number_format($order->getAmountTotal(), 2, ',', '.'),
--            number_format($order->getShippingTotal(), 2, ',', '.'),
-+            MoneyFormatter::format($order->getAmountTotal()),
-+            MoneyFormatter::format($order->getShippingTotal()),
-         ];
-     }
- }
-diff --git a/src/Reporting/RevenueReport.php b/src/Reporting/RevenueReport.php
-index 6a0d4e2..b13f5c8 100644
---- a/src/Reporting/RevenueReport.php
-+++ b/src/Reporting/RevenueReport.php
-@@ -1,11 +1,13 @@
- <?php declare(strict_types=1);
-
- namespace Swag\OrderTools\Reporting;
-
-+use Swag\OrderTools\Support\MoneyFormatter;
+diff --git a/tests/Unit/Shipping/ShippingCostResolverTest.php b/tests/Unit/Shipping/ShippingCostResolverTest.php
+new file mode 100644
+index 0000000..b0c3eaa
+--- /dev/null
++++ b/tests/Unit/Shipping/ShippingCostResolverTest.php
+@@ -0,0 +1,28 @@
++<?php declare(strict_types=1);
 +
- class RevenueReport
- {
-     public function line(string $month, float $revenue): string
-     {
--        return sprintf('%s: %s', $month, number_format($revenue, 2, ',', '.'));
-+        return sprintf('%s: %s', $month, MoneyFormatter::format($revenue));
-     }
- }
++namespace Swag\OrderTools\Tests\Unit\Shipping;
++
++use PHPUnit\Framework\Attributes\CoversClass;
++use PHPUnit\Framework\TestCase;
++use Shopware\Core\Checkout\Order\Aggregate\OrderDelivery\OrderDeliveryCollection;
++use Shopware\Core\Checkout\Order\OrderEntity;
++use Swag\OrderTools\Shipping\ShippingCostResolver;
++
++#[CoversClass(ShippingCostResolver::class)]
++class ShippingCostResolverTest extends TestCase
++{
++    public function testOrderWithoutDeliveryCostsNothing(): void
++    {
++        $order = new OrderEntity();
++        $order->setDeliveries(new OrderDeliveryCollection());
++
++        static::assertSame(0.0, (new ShippingCostResolver())->resolve($order));
++    }
++
++    public function testOrderWithoutLoadedDeliveriesThrows(): void
++    {
++        $this->expectException(\LogicException::class);
++
++        (new ShippingCostResolver())->resolve(new OrderEntity());
++    }
++}

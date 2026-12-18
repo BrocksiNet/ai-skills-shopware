@@ -56,8 +56,12 @@ theme.
 - Remove the `spaceless` filter. `{% apply spaceless %}` is the same filter
   and goes away with it. Use whitespace control (`{{-`, `-}}`) only where the
   space itself matters.
-- Do not pass `null` as an HTML attribute. Twig 4 throws. Omit the attribute,
-  or remove it with `attributes.remove()`.
+- Do not hand `null` to a Twig component's `attributes` (Symfony UX Twig
+  Component 3 ships with 6.8). `{{ attributes.defaults({ 'data-tax': tax }) }}`
+  or `<twig:… :data-tax="tax">` with `tax` null throws when the attributes
+  render; 6.7 only logs a deprecation. Add the attribute only when the value
+  is set, or remove it with `attributes.remove()`. A plain HTML attribute
+  (`data-tax="{{ tax }}"`) prints an empty string and is not affected.
 - Custom components that use `cva` switch to `html_cva` and update lifecycle
   hooks. Shopware's own components are Shopware's to update.
 - A custom Twig extension that subclasses parser or node classes needs a

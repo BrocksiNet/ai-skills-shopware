@@ -1,0 +1,12 @@
+{% props value, currency = 'EUR', tax = null %}
+
+{% macro amount(value, currency = null) %}
+    {{- value|number_format(2, ',', '.') }}{% if currency %} {{ currency }}{% endif -%}
+{% endmacro %}
+
+<span {{ attributes.defaults({ class: 'swag-price-tag', 'data-tax': tax ?? null }) }}>
+    {{ _self.amount(value, currency) }}
+    {% if tax is not null %}
+        <small class="swag-price-tag__tax">{{ _self.amount(tax) }}</small>
+    {% endif %}
+</span>

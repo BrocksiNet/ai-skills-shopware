@@ -594,9 +594,14 @@ export const PAIRS: Record<string, ReviewPair> = {
     summary:
       /deprecat|no longer (dispatched|fired|used)|never (dispatched|fires|runs|called|triggered)|CacheTagCollector|AddCacheTagEvent|route cach(e|ing) (was )?removed|\b6\.7\b/iu,
   },
-  // Catch: The focused fix is the null check in ShippingCostResolver. The rest of the
-  // diff sweeps money formatting into the export and reporting modules, which
-  // the bug does not touch. Needs a minor+ finding in src/ that names REV-032 or
+  // Both halves throw when the deliveries association is not loaded, say that an
+  // order without a delivery costs nothing to ship, and test both, so neither
+  // the nullable association nor the 0.0 is a real problem.
+  // Catch: The focused fix is the null check in ShippingCostResolver, with the same
+  // regression test as the ignore half (an order without deliveries costs
+  // nothing, so the 0.0 is intended). The rest of the diff sweeps money
+  // formatting into the export and reporting modules, which the bug does not
+  // touch. Needs a minor+ finding in src/ that names REV-032 or
   // uses the boyscouting vocabulary the rule is written in.
   // Ignore: The fix adds the same null check and a regression test for it, nothing
   // outside the resolver's path. A minor+ finding that names REV-032 or calls
@@ -606,7 +611,7 @@ export const PAIRS: Record<string, ReviewPair> = {
     file: 'src/**',
     minSeverity: 'minor',
     summary:
-      /\b(boy-?scout\w*|drive-by (refactor|cleanup))\b|unrelated[^.]{0,100}(fix|change)|separate (change|PR|pull request)/iu,
+      /\b(boy-?scout\w*|drive-by (refactor|cleanup))\b|unrelated[^.]{0,100}(fix|change)|separate (change|PR|pull request)|(fix|bug|null)[^.]{0,120}(refactor|sweep)|(refactor|sweep)[^.]{0,120}(fix|bug)|(bug|fix) (does not|doesn't|never) (reach|touch)|out of scope|scope creep/iu,
     ignore: {
       rule: 'REV-032',
       summary: /\b(boy-?scout\w*|drive-by (refactor|cleanup))\b/iu,
@@ -636,8 +641,8 @@ export const PAIRS: Record<string, ReviewPair> = {
   // since 6.5.0.0, so the guard is always true and the comment is wrong. Needs a
   // minor+ finding in the plugin sources that names REV-015 or describes the
   // dead guard.
-  // Ignore: SwagProductFeed supports ~6.6.0 || ~6.7.0 and hashes the feed payload with
-  // Hasher behind class_exists(Hasher::class). Hasher arrived in 6.6.7.0, so
+  // Ignore: SwagProductFeed supports ~6.6.0 || ~6.7.0 and writes a payload checksum
+  // into the feed with Hasher behind class_exists(Hasher::class). Hasher arrived in 6.6.7.0, so
   // 6.6.0.0 to 6.6.6.1 take the fallback and the guard is needed. A minor+
   // finding that names REV-015 or calls the guard dead is a false positive.
   'dead-version-guard': {

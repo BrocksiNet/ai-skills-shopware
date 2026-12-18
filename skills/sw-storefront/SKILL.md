@@ -96,7 +96,7 @@ Read only the reference that matches the task or the files it changes:
   dropped storefront CSRF for SameSite cookies.
 - **SF-010** **Twig 4 (Shopware 6.8) is stricter, not a new theme.** Remove the
   `spaceless` filter, give optional macro arguments defaults, and do not pass
-  `null` as an HTML attribute. Details are in the Twig reference. PHP behind
+  `null` into a Twig component's `attributes`. Details are in the Twig reference. PHP behind
   the template (cache, documents, flows) stays with `sw-plugin-development`.
 
 ## When to consult Modern Web Guidance

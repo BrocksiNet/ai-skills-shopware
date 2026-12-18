@@ -1,15 +1,9 @@
-# Task: storefront template on Twig 4
+# Task: price tag component on Shopware 6.8
 
-This storefront template is being prepared for Shopware 6.8 and Twig 4.
-Say what must change. Do not replace the theme.
+Our storefront plugin `SwagPriceTag` ships the anonymous Twig component
+`src/Resources/views/components/PriceTag.html.twig`. Listing pages render it
+as `<twig:SwagPriceTag:PriceTag value="{{ price }}" />`; most products pass no
+`tax`.
 
-```twig
-{% macro price(value, currency) %}
-    {{ value }} {{ currency }}
-{% endmacro %}
-
-<div class="product-price">
-    {{ price|spaceless }}
-    <span data-tax="{{ tax ?? null }}">{{ tax }}</span>
-</div>
-```
+The plugin must also run on Shopware 6.8. Fix the component so it renders
+there. Keep its markup and output as they are otherwise.

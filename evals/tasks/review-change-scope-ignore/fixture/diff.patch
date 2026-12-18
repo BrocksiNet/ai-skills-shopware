@@ -1,12 +1,20 @@
 diff --git a/src/Shipping/ShippingCostResolver.php b/src/Shipping/ShippingCostResolver.php
-index 3c1e9a2..7b04d5f 100644
+index 6d74ed9..ae61bcc 100644
 --- a/src/Shipping/ShippingCostResolver.php
 +++ b/src/Shipping/ShippingCostResolver.php
-@@ -9,5 +9,11 @@ class ShippingCostResolver
+@@ -8,6 +8,19 @@ class ShippingCostResolver
+ {
      public function resolve(OrderEntity $order): float
      {
 -        return $order->getDeliveries()->first()->getShippingCosts()->getTotalPrice();
-+        $delivery = $order->getDeliveries()->first();
++        $deliveries = $order->getDeliveries();
++
++        if ($deliveries === null) {
++            throw new \LogicException('Load the order with its deliveries association.');
++        }
++
++        // An order without a delivery has no shipping costs.
++        $delivery = $deliveries->first();
 +
 +        if ($delivery === null) {
 +            return 0.0;
@@ -17,17 +25,17 @@ index 3c1e9a2..7b04d5f 100644
  }
 diff --git a/tests/Unit/Shipping/ShippingCostResolverTest.php b/tests/Unit/Shipping/ShippingCostResolverTest.php
 new file mode 100644
-index 0000000..e2a9d41
+index 0000000..b0c3eaa
 --- /dev/null
 +++ b/tests/Unit/Shipping/ShippingCostResolverTest.php
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,28 @@
 +<?php declare(strict_types=1);
 +
 +namespace Swag\OrderTools\Tests\Unit\Shipping;
 +
 +use PHPUnit\Framework\Attributes\CoversClass;
 +use PHPUnit\Framework\TestCase;
-+use Shopware\Core\Checkout\Order\OrderDeliveryCollection;
++use Shopware\Core\Checkout\Order\Aggregate\OrderDelivery\OrderDeliveryCollection;
 +use Shopware\Core\Checkout\Order\OrderEntity;
 +use Swag\OrderTools\Shipping\ShippingCostResolver;
 +
@@ -40,5 +48,12 @@ index 0000000..e2a9d41
 +        $order->setDeliveries(new OrderDeliveryCollection());
 +
 +        static::assertSame(0.0, (new ShippingCostResolver())->resolve($order));
++    }
++
++    public function testOrderWithoutLoadedDeliveriesThrows(): void
++    {
++        $this->expectException(\LogicException::class);
++
++        (new ShippingCostResolver())->resolve(new OrderEntity());
 +    }
 +}
