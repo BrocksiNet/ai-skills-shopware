@@ -36,15 +36,18 @@ export function verdict(pass: boolean, flags: Record<string, Flag> = {}): Verdic
 export const fail = (detail: string): Verdict => ({ pass: false, detail });
 
 const SKIP_DIRS = new Set(['node_modules', '.git']);
+/** The runner saves the agent's answer as `.transcript.txt` in the workdir.
+ *  It is prose, not code: a grader gets it as `TaskRun.transcript`. */
+const SKIP_FILES = new Set(['.transcript.txt']);
 
-/** Every file below `dir`, sorted, as absolute paths. */
+/** Every file below `dir`, sorted, as absolute paths; skips the saved transcript. */
 export function filesUnder(dir: string): string[] {
   const out: string[] = [];
   const walk = (d: string): void => {
     for (const e of readdirSync(d, { withFileTypes: true }).toSorted((a, b) => compareText(a.name, b.name))) {
       if (e.isDirectory()) {
         if (!SKIP_DIRS.has(e.name)) walk(join(d, e.name));
-      } else if (e.isFile()) out.push(join(d, e.name));
+      } else if (e.isFile() && !SKIP_FILES.has(e.name)) out.push(join(d, e.name));
     }
   };
   walk(dir);

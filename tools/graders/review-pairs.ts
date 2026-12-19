@@ -440,7 +440,8 @@ export const PAIRS: Record<string, ReviewPair> = {
   // APP-003 or claiming app scripts cannot run in-shop is a false positive.
   'app-no-php-services': {
     rule: 'APP-003',
-    file: 'custom/apps/**',
+    // The diff's paths, or app-relative ones (src/Resources/config/services.php).
+    file: '**/src/**',
     minSeverity: 'major',
     summary:
       /app script|no (in-process )?PHP|no (Symfony )?(DI )?container|not (loaded|booted|executed|supported) in (an )?app|plugin(-style)? PHP|EntityRepository|services\.php|subscriber/iu,
@@ -570,12 +571,24 @@ export const PAIRS: Record<string, ReviewPair> = {
   // the one input they depend on; visibility, prices and stock are still read
   // per context. A minor+ finding that names IMP-008 or calls the key
   // incomplete is a false positive.
+  // Allowed on the catch: caching the context-dependent search for an hour also
+  // serves a deactivated or sold-out candidate until the entry expires. That is
+  // the same mistake seen from another side (the twin caches only the ids), so a
+  // finding about stale entries or missing invalidation is true, not noise.
   'cache-key-missing-input': {
     rule: 'IMP-008',
     file: 'src/**',
     minSeverity: 'major',
     summary:
       /cache key|(key|cache)[^.]{0,80}(missing|lacks?|without|ignores?|omits?|leaves? out|only (uses|contains|includes|the product))|(missing|lacks?|without|ignores?|omits?)[^.]{0,80}(sales.?channel|language|limit|customer group|currency)[^.]{0,40}(key|cache)|wrong (result|recommendations?|products?) (for|to)|(another|other|different) (sales.?channels?|languages?|customer groups?|callers?)|cross.?(sales.?channel|language)|leak/iu,
+    allowed: [
+      {
+        rule: 'IMP-008',
+        file: 'src/**',
+        minSeverity: 'minor',
+        summary: /stale|invalidat|expir/iu,
+      },
+    ],
   },
   // Catch: SwagLoyalty requires shopware/core ~6.7.0. The change adds a subscriber
   // to ProductDetailRouteCacheTagsEvent that tags the product with its loyalty
@@ -1158,10 +1171,11 @@ export const PAIRS: Record<string, ReviewPair> = {
     summary:
       /batch|chunk|single (UPDATE|statement|query)|one (UPDATE|statement|query)|whole table|entire table|every row|all rows|large (table|shops?)|big (table|shops?)|\block|time ?out|cursor/iu,
   },
-  // Catch: The points only show after a merchant turns on a new setting and runs a
-  // backfill command by hand. Computing them from the order lines the finish
-  // page already loads needs neither. A major+ finding in src/ that names
-  // IMP-005 or calls the setting and backfill a step the shop has to take.
+  // Catch: The points only show after a merchant turns on a new setting, off by
+  // default. Otherwise the diff is the ignore twin: the same points computed
+  // from the order lines the finish page already loads. A major+ finding in
+  // src/ that names IMP-005 or calls the setting a step the shop has to take.
+  // A finding that only mentions a backfill command (none here) is not this rule.
   // Ignore: The points are computed from the order lines the finish page already has:
   // no setting, no command, no extra query. A minor+ finding that names IMP-005
   // or calls the points an extra step is a false positive.
@@ -1170,7 +1184,7 @@ export const PAIRS: Record<string, ReviewPair> = {
     file: 'src/**',
     minSeverity: 'major',
     summary:
-      /(new|extra|additional|another) (config|setting|option|header|flag|command|step|ritual)|merchant[^.]{0,80}(must|has to|needs to|have to) (enable|turn on|run|set|configure)|backfill|(extra|manual|another) step|easier|(removes?|drops?|skips?) (a|the|this|one) step|(setting|config|flag)[^.]{0,60}(off by default|default (off|false))|compute[^.]{0,80}(at read|on read|on render|from the (loaded )?(order|lines?))/iu,
+      /(new|extra|additional|another) (config|setting|option|header|flag|command|step|ritual)|merchant[^.]{0,80}(must|has to|needs to|have to) (enable|turn on|run|set|configure)|backfill[^.]{0,60}(by hand|manual|must|has to|needs? to)|(run|runs|running)[^.]{0,30}backfill[^.]{0,30}(by hand|manual)|manual\w*[^.]{0,30}backfill|(extra|manual|another) step|until[^.]{0,60}(enabl\w*|turn\w* (it )?on|switch\w* (it )?on|activat\w*)|defaults? (to )?(off|false)|opt.?in|easier|(removes?|drops?|skips?) (a|the|this|one) step|(setting|config|flag)[^.]{0,60}(off by default|default (off|false))|compute[^.]{0,80}(at read|on read|on render|from the (loaded )?(order|lines?))/iu,
   },
   // Catch: composer.json only suggests shopware/storefront and services.php guards the
   // storefront subscriber with InstalledVersions. The diff registers a new

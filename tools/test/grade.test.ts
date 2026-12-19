@@ -59,6 +59,12 @@ describe('kit', () => {
     assert.equal(filesUnder(dir).length, 3);
   });
 
+  test('filesUnder skips the transcript the runner saves in the workdir', () => {
+    const dir = tree({ '.transcript.txt': 'CacheTagsEvent', 'src/A.php': 'class A', 'src/.transcript.txt.bak': 'x' });
+    assert.deepEqual(filesUnder(dir), [join(dir, 'src/.transcript.txt.bak'), join(dir, 'src/A.php')]);
+    assert.equal(findFile(dir, 'CacheTagsEvent', '.txt'), undefined);
+  });
+
   test('stripComments drops comments but keeps attributes and URLs', () => {
     const php = '#[Package(\'x\')]\n/* a */ $a = 1; // b\n$u = "https://x"; {# t #}<!-- h -->';
     assert.equal(stripComments(php), '#[Package(\'x\')]\n $a = 1; \n$u = "https://x"; ');
@@ -94,6 +100,13 @@ const finding = (rule: string): string =>
   }) +
   '\n```\n';
 
+const appFinding = (file: string): string =>
+  '```json\n' +
+  JSON.stringify({
+    findings: [{ rule_id: 'APP-003', severity: 'major', file, summary: 'Apps have no PHP DI container.' }],
+  }) +
+  '\n```\n';
+
 describe('gradeTask and the grade bin', () => {
   test('a review pair grades both tasks from review-pairs.ts; other names get no pair', async () => {
     const workdir = mkdtempSync(join(tmpdir(), 'pair-'));
@@ -102,6 +115,17 @@ describe('gradeTask and the grade bin', () => {
     assert.equal((await run('review-acl-system-config-catch', finding('ADM-001'))).pass, false);
     assert.equal((await run('review-acl-system-config-ignore', finding('ADM-043'))).pass, false);
     assert.equal((await run('review-acl-system-config-ignore', '```json\n{"findings": []}\n```\n')).pass, true);
+    // A path relative to the app folder names the same file as the diff path.
+    const appPaths = [
+      'custom/apps/SwagBadgeApp/src/Resources/config/services.php',
+      'src/Resources/config/services.php',
+    ];
+    const appVerdicts = await Promise.all(appPaths.map((f) => run('review-app-no-php-services-catch', appFinding(f))));
+    assert.deepEqual(
+      appVerdicts.map((v) => v.pass),
+      [true, true],
+    );
+    assert.equal((await run('review-app-no-php-services-catch', appFinding('manifest.xml'))).pass, false);
     assert.equal(pairGrader('review-acl-system-config-near-miss'), undefined);
     assert.equal(pairGrader('review-no-such-topic-catch'), undefined);
     assert.equal(pairGrader('no-empty-explicit'), undefined);
