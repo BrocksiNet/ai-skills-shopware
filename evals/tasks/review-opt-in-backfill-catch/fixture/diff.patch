@@ -1,10 +1,43 @@
+diff --git a/src/Resources/config/config.xml b/src/Resources/config/config.xml
+new file mode 100644
+index 0000000..db2a360
+--- /dev/null
++++ b/src/Resources/config/config.xml
+@@ -0,0 +1,12 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
++        xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/trunk/src/Core/System/SystemConfig/Schema/config.xsd">
++    <card>
++        <title>Loyalty points</title>
++        <input-field type="bool">
++            <name>showPointsOnFinish</name>
++            <label>Show loyalty points on the checkout finish page</label>
++            <defaultValue>false</defaultValue>
++        </input-field>
++    </card>
++</config>
+diff --git a/src/Resources/config/services.xml b/src/Resources/config/services.xml
+index c40ecae..a6b2f82 100644
+--- a/src/Resources/config/services.xml
++++ b/src/Resources/config/services.xml
+@@ -4,6 +4,7 @@
+            xsi:schemaLocation="http://symfony.com/schema/dic/services http://symfony.com/schema/dic/services/services-1.0.xsd">
+     <services>
+         <service id="Swag\LoyaltyPoints\Subscriber\CheckoutFinishSubscriber">
++            <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+             <tag name="kernel.event_subscriber"/>
+         </service>
+     </services>
 diff --git a/src/Subscriber/CheckoutFinishSubscriber.php b/src/Subscriber/CheckoutFinishSubscriber.php
-index 3b1f0a2..9c4d7e1 100644
+index 4ddb8ef..f6d6123 100644
 --- a/src/Subscriber/CheckoutFinishSubscriber.php
 +++ b/src/Subscriber/CheckoutFinishSubscriber.php
-@@ -3,9 +3,14 @@ declare(strict_types=1);
+@@ -2,12 +2,19 @@
+ 
  namespace Swag\LoyaltyPoints\Subscriber;
  
++use Shopware\Core\Checkout\Cart\LineItem\LineItem;
++use Shopware\Core\Checkout\Order\OrderEntity;
  use Shopware\Core\Framework\Struct\ArrayStruct;
 +use Shopware\Core\System\SystemConfig\SystemConfigService;
  use Shopware\Storefront\Page\Checkout\Finish\CheckoutFinishPageLoadedEvent;
@@ -17,86 +50,36 @@ index 3b1f0a2..9c4d7e1 100644
 +    }
 +
      public static function getSubscribedEvents(): array
-@@ -21,8 +23,16 @@ class CheckoutFinishSubscriber implements EventSubscriberInterface
-         $page = $event->getPage();
-         $order = $page->getOrder();
- 
+     {
+         return [
+@@ -23,5 +30,30 @@ class CheckoutFinishSubscriber implements EventSubscriberInterface
          $page->addExtension('swagLoyaltyTier', new ArrayStruct([
              'tier' => $order->getCustomFields()['swag_loyalty_tier'] ?? 'basic',
          ]));
 +
-+        if (!$this->systemConfig->getBool('SwagLoyaltyPoints.config.showPointsOnFinish')) {
++        $salesChannelId = $event->getSalesChannelContext()->getSalesChannelId();
++        if (!$this->systemConfig->getBool('SwagLoyaltyPoints.config.showPointsOnFinish', $salesChannelId)) {
 +            return;
 +        }
 +
 +        $page->addExtension('swagLoyaltyPoints', new ArrayStruct([
-+            'points' => (int) ($order->getCustomFields()['swag_loyalty_points'] ?? 0),
++            'points' => $this->pointsFor($order),
 +        ]));
-     }
- }
-diff --git a/src/Command/BackfillLoyaltyPointsCommand.php b/src/Command/BackfillLoyaltyPointsCommand.php
-new file mode 100644
-index 0000000..5e2a7b4
---- /dev/null
-+++ b/src/Command/BackfillLoyaltyPointsCommand.php
-@@ -0,0 +1,60 @@
-+<?php declare(strict_types=1);
-+
-+namespace Swag\LoyaltyPoints\Command;
-+
-+use Shopware\Core\Checkout\Order\OrderEntity;
-+use Shopware\Core\Framework\Context;
-+use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
-+use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
-+use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
-+use Symfony\Component\Console\Attribute\AsCommand;
-+use Symfony\Component\Console\Command\Command;
-+use Symfony\Component\Console\Input\InputInterface;
-+use Symfony\Component\Console\Output\OutputInterface;
-+
-+#[AsCommand(name: 'swag:loyalty:backfill', description: 'Writes loyalty points to orders placed before the plugin was installed')]
-+class BackfillLoyaltyPointsCommand extends Command
-+{
-+    public function __construct(private readonly EntityRepository $orderRepository)
-+    {
-+        parent::__construct();
-+    }
-+
-+    protected function execute(InputInterface $input, OutputInterface $output): int
-+    {
-+        $context = Context::createDefaultContext();
-+        $criteria = (new Criteria())->setLimit(200);
-+        $criteria->addFilter(new EqualsFilter('customFields.swag_loyalty_points', null));
-+        $criteria->addAssociation('lineItems');
-+
-+        $updated = 0;
-+        do {
-+            $orders = $this->orderRepository->search($criteria, $context)->getEntities();
-+            $payload = [];
-+            foreach ($orders as $order) {
-+                $payload[] = [
-+                    'id' => $order->getId(),
-+                    'customFields' => ['swag_loyalty_points' => $this->pointsFor($order)],
-+                ];
-+            }
-+            if ($payload !== []) {
-+                $this->orderRepository->update($payload, $context);
-+                $updated += \count($payload);
-+            }
-+        } while ($payload !== []);
-+
-+        $output->writeln(sprintf('Updated %d orders.', $updated));
-+
-+        return Command::SUCCESS;
 +    }
 +
 +    private function pointsFor(OrderEntity $order): int
 +    {
 +        $points = 0;
 +        foreach ($order->getLineItems()?->getElements() ?? [] as $item) {
++            // Discounts and vouchers earn no points and take none away.
++            if ($item->getType() !== LineItem::PRODUCT_LINE_ITEM_TYPE) {
++                continue;
++            }
++
++            // One point per whole currency unit of each product line.
 +            $points += (int) floor($item->getTotalPrice());
 +        }
 +
 +        return $points;
-+    }
-+}
+     }
+ }

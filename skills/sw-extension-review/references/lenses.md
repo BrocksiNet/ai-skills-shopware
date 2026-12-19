@@ -95,6 +95,15 @@ points at a replacement the extenders can use today: `CORE-063`.
   in its own PR. A cleanup inside the code the fix touches is fine
   (`REV-029`).
 
+## Setup the merchant must do
+
+- Does the new feature do nothing until the merchant turns on a new setting
+  that is off by default, sends a new header, or runs a command by hand:
+  `IMP-005`? Report it `major`, even when the code behind the switch is
+  correct: ship the feature on, with no switch, or compute what it needs
+  from data the shop already has. A new switch that turns off behaviour the
+  shop already has is not this rule.
+
 ## Cache
 
 - Does a cached result still vary only by what its cache key holds:

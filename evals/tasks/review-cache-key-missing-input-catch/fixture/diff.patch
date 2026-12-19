@@ -1,5 +1,5 @@
 diff --git a/src/Recommendation/RecommendationLoader.php b/src/Recommendation/RecommendationLoader.php
-index dc6c8b0..e1c3239 100644
+index dc6c8b0..79d3b2f 100644
 --- a/src/Recommendation/RecommendationLoader.php
 +++ b/src/Recommendation/RecommendationLoader.php
 @@ -7,6 +7,8 @@ use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
@@ -19,7 +19,7 @@ index dc6c8b0..e1c3239 100644
      ) {
      }
  
-@@ -24,13 +27,19 @@ class RecommendationLoader
+@@ -24,13 +27,18 @@ class RecommendationLoader
       */
      public function load(string $productId, int $limit, SalesChannelContext $context): array
      {
@@ -29,7 +29,6 @@ index dc6c8b0..e1c3239 100644
 +        // Scoring is slow on large catalogs; cache the ranked ids for an hour.
 +        return $this->cache->get('swag-reco-' . $productId, function (ItemInterface $item) use ($productId, $limit, $context): array {
 +            $item->expiresAfter(3600);
-+            $item->tag(['swag-reco-' . $productId]);
  
 -        // Visibility, prices and stock depend on the sales channel and customer group.
 -        $products = $this->productRepository->search($criteria, $context)->getEntities();

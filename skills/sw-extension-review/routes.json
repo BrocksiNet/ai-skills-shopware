@@ -92,11 +92,13 @@
     },
     {
       "reference": "../sw-change-impact/references/impact-review.md",
-      "when": "The extension caches a computed value under its own key.",
-      "hint": "`CacheInterface` / `CacheItemPoolInterface`",
+      "when": "The extension caches a computed value under its own key, or adds a setting or console command the merchant must use.",
+      "hint": "`CacheInterface` / `CacheItemPoolInterface`, a new `config.xml` field, `#[AsCommand]`",
       "anchors_any": [
         "Contracts\\\\Cache\\\\(CacheInterface|TagAwareCacheInterface)",
-        "CacheItemPoolInterface"
+        "CacheItemPoolInterface",
+        "<input-field\\b",
+        "#\\[AsCommand\\("
       ]
     },
     {
