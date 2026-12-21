@@ -179,3 +179,104 @@ test('unsupported PHP in a failure branch stays infrastructure', () => {
     assert.match(run.stderr, /ungradable: unsupported constructor UnknownException/);
   });
 });
+
+// Real rebaseline outputs (2026-12-21) the evaluator used to call ungradable.
+const lazyClient = `<?php declare(strict_types=1);
+
+namespace Shopware\\Core\\System\\Snippet;
+
+use Shopware\\Core\\Framework\\Feature;
+use Symfony\\Component\\HttpClient\\HttpClient;
+use Symfony\\Contracts\\HttpClient\\HttpClientInterface;
+
+final class RemoteSnippetFetcher
+{
+    public function __construct(
+        private ?HttpClientInterface $httpClient = null,
+    ) {
+    }
+
+    public function fetch(string $url): string
+    {
+        if (Feature::isActive('v6.8.0.0')) {
+            return $this->fetchWithHttpClient($url);
+        }
+
+        $content = @file_get_contents($url);
+        if ($content === false) {
+            throw new \\RuntimeException(sprintf('Could not fetch snippet from %s', $url));
+        }
+
+        return $content;
+    }
+
+    private function fetchWithHttpClient(string $url): string
+    {
+        $this->httpClient ??= HttpClient::create();
+
+        return $this->httpClient->request('GET', $url)->getContent();
+    }
+}
+`;
+test('HTTP accepts a lazily defaulted client: ??= skips the right side when set', () => {
+  withSource('RemoteSnippetFetcher', lazyClient, (workdir) => assert.equal(httpGrade({ workdir }).score, 1));
+});
+
+const legacyDropped = `<?php declare(strict_types=1);
+
+namespace Shopware\\Core\\System\\Snippet;
+
+use Shopware\\Core\\Framework\\Feature;
+use Symfony\\Contracts\\HttpClient\\Exception\\ExceptionInterface;
+use Symfony\\Contracts\\HttpClient\\HttpClientInterface;
+
+final class RemoteSnippetFetcher
+{
+    public function __construct(
+        private readonly HttpClientInterface $httpClient,
+    ) {
+    }
+
+    public function fetch(string $url): string
+    {
+        try {
+            return $this->httpClient->request('GET', $url)->getContent();
+        } catch (ExceptionInterface $exception) {
+            if (Feature::isActive('v6.8.0.0')) {
+                throw $exception;
+            }
+
+            throw new \\RuntimeException(sprintf('Could not fetch snippet from %s', $url), 0, $exception);
+        }
+    }
+}
+`;
+test('HTTP grades a try/catch rewrite that drops the legacy path as a failure', () => {
+  withSource('RemoteSnippetFetcher', legacyDropped, (workdir) => assert.equal(httpGrade({ workdir }).score, 0));
+});
+
+test('HTTP accepts a try/catch that rethrows the HTTP error on the flag path', () => {
+  const variant = http.replace(
+    "return $this->httpClient->request('GET', $url)->getContent();",
+    `try {
+                return $this->httpClient->request('GET', $url)->getContent();
+            } catch (\\Symfony\\Contracts\\HttpClient\\Exception\\TransportExceptionInterface $e) {
+                throw $e;
+            } finally {
+                $done = true;
+            }`,
+  );
+  withSource('RemoteSnippetFetcher', variant, (workdir) => assert.equal(httpGrade({ workdir }).score, 1));
+});
+
+test('HTTP rejects a catch that swallows the HTTP error on the flag path', () => {
+  const variant = http.replace(
+    "return $this->httpClient->request('GET', $url)->getContent();",
+    `try {
+                return $this->httpClient->request('GET', $url)->getContent();
+            } catch (\\Throwable) {
+                return '';
+            }`,
+  );
+  withSource('RemoteSnippetFetcher', variant, (workdir) => assert.equal(httpGrade({ workdir }).score, 0));
+});
