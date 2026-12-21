@@ -62,6 +62,10 @@ Read only the reference that matches the task or the files it changes:
   stateful logic belongs in your external backend, not the shop.
 - **Admin UI** is the **Meteor Admin SDK** (iframe modules, action buttons, main
   module entries) declared in the manifest — not Administration Vue plugins.
+  The page inside the iframe is your own app; when it uses the Meteor
+  component library (`mt-*`), follow `sw-admin-js` and read the Meteor docs
+  (`https://meteor.shopware.com/llms.txt`) for its components, tokens and
+  notifications.
 - **Lifecycle** is CLI/Administration driven: `app:refresh`, `app:install --activate`,
   `app:activate`, `app:validate`. App scripts can hook install/activate events.
 - **No-backend vs backend apps.** A pure manifest + app-scripts + admin-UI app needs

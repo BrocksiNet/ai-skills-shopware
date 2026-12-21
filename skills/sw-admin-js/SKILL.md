@@ -79,6 +79,40 @@ Read only the reference that matches the task or the files it changes:
   Core's `SnippetFinder` loads every `<locale>.json` under an active
   plugin's `Resources/app/administration/src/`, so a snippet file there
   needs no import or `Module.register()`.
+- **Meteor docs, not memory.** Before you write an `mt-*` prop value,
+  event, slot, composable or design token you have not seen in this
+  codebase, read its page; Meteor renames and deprecates values between
+  releases, and guessed names fail silently. Each page is plain markdown, so
+  `curl` or a web fetch works: `https://meteor.shopware.com/raw/components/<name>.md`,
+  name without `mt-` (`button.md`: props, accepted values, deprecations),
+  `https://meteor.shopware.com/raw/documentation/design/tokens.md`, and the
+  index of all pages `https://meteor.shopware.com/llms.txt`. The docs follow
+  the latest release, not the `@shopware-ag/meteor-component-library`
+  version the Administration pins in its `package.json`; check
+  `https://meteor.shopware.com/raw/documentation/getting-started/whats-new.md`
+  before you use a component or prop newer than that version.
+  Optional MCP server with the same content:
+  `claude mcp add --transport http meteor https://meteor.shopware.com/mcp`.
+  When the docs are out of reach, these hold for the library 5.12 and
+  tokens 1.4.1 the 6.7 / trunk Administration ships:
+  - `mt-banner` `variant`: `neutral` (default), `info`, `attention`,
+    `critical`, `positive`, `inherited`. `warning`, `error` and `success`
+    are deprecated; they become `attention`, `critical` and `positive`.
+  - `mt-button` `variant`: `primary`, `secondary` (default), `tertiary`,
+    `critical`, `action`. Old `danger` is `critical`; old `ghost` is
+    `variant="primary"` plus the `ghost` prop.
+  - Short-lived notifications in a page built with the library: mount
+    `<mt-snackbar />` once and call
+    `useSnackbar().addSnackbar({ message, variant })`, `variant` one of
+    `success`, `error`, `warning`, `progress`. `useSnackbar` comes from the
+    package root. `mt-toast` (`type`, `msg`) is deprecated since 5.12.
+  - Semantic colour tokens are `--color-<text|icon|border|background>-<instance>-<state>`
+    with instances such as `primary`, `secondary`, `brand`, `critical`,
+    `attention`, `positive` (never `error`, `warning`, `success`), for
+    example `--color-text-critical-default`. Sizes: `--scale-size-<px>`
+    (`--scale-size-16` is 1rem), `--border-radius-xs` 0.25rem,
+    `--border-radius-s` 0.375rem, `--font-size-xs` 0.875rem,
+    `--font-size-s` 1rem, `--font-weight-semibold` 600.
 - Reload an entity after a repository save so origin / change-set stay in
   sync.
 - 6.7+ Admin build is Vite. Do not add a new `webpack.config.js`.

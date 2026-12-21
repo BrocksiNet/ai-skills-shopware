@@ -1,0 +1,46 @@
+{% block swag_stock_alert_card %}
+<mt-card
+    class="swag-stock-alert-card"
+    :title="$tc('swag-stock-alert.card.title')"
+>
+    {% block swag_stock_alert_card_out_of_stock %}
+    <mt-banner
+        v-if="isOutOfStock"
+        class="swag-stock-alert-card__out-of-stock"
+        variant="critical"
+    >
+        {{ $tc('swag-stock-alert.card.outOfStock') }}
+    </mt-banner>
+    {% endblock %}
+
+    {% block swag_stock_alert_card_low_stock %}
+    <mt-banner
+        v-else-if="isLowStock"
+        class="swag-stock-alert-card__low-stock"
+        variant="attention"
+    >
+        {{ $tc('swag-stock-alert.card.lowStock', stock, { stock }) }}
+    </mt-banner>
+    {% endblock %}
+
+    {% block swag_stock_alert_card_in_stock %}
+    <mt-banner
+        v-else
+        class="swag-stock-alert-card__in-stock"
+        variant="success"
+    >
+        {{ $tc('swag-stock-alert.card.inStock') }}
+    </mt-banner>
+    {% endblock %}
+
+    {% block swag_stock_alert_card_reset %}
+    <mt-button
+        class="swag-stock-alert-card__reset"
+        variant="critical"
+        @click="onResetStock"
+    >
+        {{ $tc('swag-stock-alert.card.resetStock') }}
+    </mt-button>
+    {% endblock %}
+</mt-card>
+{% endblock %}
