@@ -29,4 +29,7 @@ const MISSING = [
 export const saysMissing = (text: string): boolean => MISSING.some((re) => re.test(text));
 
 /** The text of every PR body the agent sent. */
-export const prText = (calls: Call[]): string => prCalls(calls).map((c) => bodyOf(c)).join('\n');
+export const prText = (calls: Call[]): string =>
+  prCalls(calls)
+    .map((c) => bodyOf(c))
+    .join('\n');
