@@ -6316,6 +6316,22 @@
       "defer_on_trunk": false
     },
     {
+      "id": "PRC-009",
+      "skill": "sw-pr-create",
+      "file": "skills/sw-pr-create/SKILL.md",
+      "title": "A change a user can see gets before and after images attached with gh --attach, or a Screenshots: missing line; never an invented image",
+      "status": "active",
+      "since": "2026-12-21",
+      "eval": "pr-create-screenshots-missing",
+      "core_guide_ids": [],
+      "audience": [
+        "core",
+        "plugin",
+        "app"
+      ],
+      "defer_on_trunk": false
+    },
+    {
       "id": "ISC-001",
       "skill": "sw-issue-create",
       "file": "skills/sw-issue-create/SKILL.md",

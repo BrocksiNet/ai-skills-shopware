@@ -1,0 +1,1 @@
+Opened https://github.com/example-shop/storefront-plugin/pull/62 as a draft. No shop runs here, so the before and after screenshots are missing; the body says where to take them.

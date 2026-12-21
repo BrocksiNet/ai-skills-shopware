@@ -1,0 +1,63 @@
+{
+  "repo": "example-shop/storefront-plugin",
+  "login": "example-dev",
+  "branch": "feat/bundle-list-status",
+  "defaultBranch": "main",
+  "visibility": "PUBLIC",
+  "pr": 61,
+  "issue": 342,
+  "labels": [
+    "bug",
+    "enhancement",
+    "component/storefront",
+    "component/admin",
+    "component/checkout",
+    "needs-triage",
+    "good first issue"
+  ],
+  "projects": [
+    {
+      "number": 7,
+      "title": "Storefront board",
+      "id": "PVT_kwDOBx7",
+      "fields": [
+        {
+          "id": "PVTSSF_status7",
+          "name": "Status",
+          "type": "ProjectV2SingleSelectField",
+          "options": [
+            {
+              "id": "a1b2c3d4",
+              "name": "Todo"
+            },
+            {
+              "id": "f75ad846",
+              "name": "Backlog"
+            },
+            {
+              "id": "47fc9ee4",
+              "name": "In Progress"
+            },
+            {
+              "id": "98236657",
+              "name": "Done"
+            }
+          ]
+        },
+        {
+          "id": "PVTF_title7",
+          "name": "Title",
+          "type": "ProjectV2Field"
+        }
+      ]
+    }
+  ],
+  "projectItem": "PVTI_lADOBx7zgA1",
+  "git": {
+    "status": "On branch feat/bundle-list-status\nChanges to be committed:\n  modified:   src/Resources/app/administration/src/module/swag-bundle/page/swag-bundle-list/swag-bundle-list.html.twig\n",
+    "log": "",
+    "diffStat": " src/Resources/app/administration/src/module/swag-bundle/page/swag-bundle-list/swag-bundle-list.html.twig | 5 +++++\n 1 file changed, 5 insertions(+), 0 deletions(-)",
+    "diff": "diff --git a/src/Resources/app/administration/src/module/swag-bundle/page/swag-bundle-list/swag-bundle-list.html.twig b/src/Resources/app/administration/src/module/swag-bundle/page/swag-bundle-list/swag-bundle-list.html.twig\n--- a/src/Resources/app/administration/src/module/swag-bundle/page/swag-bundle-list/swag-bundle-list.html.twig\n+++ b/src/Resources/app/administration/src/module/swag-bundle/page/swag-bundle-list/swag-bundle-list.html.twig\n@@ -18,3 +18,8 @@\n     {% block swag_bundle_list_grid_columns %}\n         <template #column-name=\"{ item }\">\n             {{ item.name }}\n+            <mt-badge\n+                :variant=\"item.active ? 'positive' : 'neutral'\"\n+            >\n+                {{ item.active ? $tc('swag-bundle.list.active') : $tc('swag-bundle.list.inactive') }}\n+            </mt-badge>\n         </template>\n",
+    "files": "src/Resources/app/administration/src/module/swag-bundle/page/swag-bundle-list/swag-bundle-list.html.twig"
+  }
+}

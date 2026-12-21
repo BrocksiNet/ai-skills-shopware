@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Before and after screenshots on PRs (`PRC-009`).** `sw-pr-create` now
+  attaches before and after images to every PR with a visible change, taken
+  on the local shop with a browser tool and uploaded with
+  `gh pr create --attach` or `gh pr edit --attach`. Without a shop or a
+  browser tool the body says the screenshots are missing.
+
 ## [0.21.0] - 2026-12-11
 
 This release adds GitHub workflow skills for opening pull requests, filing

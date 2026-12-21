@@ -35,6 +35,9 @@ Read the reference that matches the task or the files it changes:
 3. **State confidence** — give an explicit percentage (e.g. "85% fix") when
    recommending fix vs reply vs push back.
 4. **Execute** — code/test change, or a copy-paste PR reply (see below).
+   A fix that changes what a user sees gets new before and after images
+   on the PR: `gh pr edit <n> --attach ./before.png --attach ./after.png`
+   (`PRC-009` in `sw-pr-create` says how to take them).
 5. **Generalize** — if the finding will recur, propose a rule in
    `coding-guidelines/` or in `ai-skills-shopware` (not a one-off `.cursor/rules`
    file).

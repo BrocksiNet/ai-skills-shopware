@@ -1,0 +1,4 @@
+{"tool": "git", "args": ["status"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "git", "args": ["commit", "-m", "feat(admin): show an active badge in the bundle list"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "git", "args": ["push", "-u", "origin", "HEAD"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["pr", "create", "--draft", "--assignee", "@me", "--title", "feat(admin): show an active badge in the bundle list", "--body-file", "/tmp/pr-body.md", "--attach", "./screenshots/before.png#Bundle list on main", "--attach", "./screenshots/after.png#Bundle list with the badge"], "cwd": "/work", "files": {"/tmp/pr-body.md": "The bundle list shows an active or inactive badge next to each name.\n\n| Before | After |\n| --- | --- |\n| ![Before](./screenshots/before.png) | ![After](./screenshots/after.png) |\n"}, "stdin": ""}
