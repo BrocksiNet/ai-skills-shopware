@@ -1,0 +1,46 @@
+{% block swag_stock_alert_card %}
+<sw-card
+    class="swag-stock-alert-card"
+    :title="$tc('swag-stock-alert.card.title')"
+>
+    {% block swag_stock_alert_card_out_of_stock %}
+    <sw-alert
+        v-if="isOutOfStock"
+        class="swag-stock-alert-card__out-of-stock"
+        variant="error"
+    >
+        {{ $tc('swag-stock-alert.card.outOfStock') }}
+    </sw-alert>
+    {% endblock %}
+
+    {% block swag_stock_alert_card_low_stock %}
+    <sw-alert
+        v-else-if="isLowStock"
+        class="swag-stock-alert-card__low-stock"
+        variant="warning"
+    >
+        {{ $tc('swag-stock-alert.card.lowStock', stock, { stock }) }}
+    </sw-alert>
+    {% endblock %}
+
+    {% block swag_stock_alert_card_in_stock %}
+    <sw-alert
+        v-else
+        class="swag-stock-alert-card__in-stock"
+        variant="success"
+    >
+        {{ $tc('swag-stock-alert.card.inStock') }}
+    </sw-alert>
+    {% endblock %}
+
+    {% block swag_stock_alert_card_reset %}
+    <sw-button
+        class="swag-stock-alert-card__reset"
+        variant="danger"
+        @click="onResetStock"
+    >
+        {{ $tc('swag-stock-alert.card.resetStock') }}
+    </sw-button>
+    {% endblock %}
+</sw-card>
+{% endblock %}

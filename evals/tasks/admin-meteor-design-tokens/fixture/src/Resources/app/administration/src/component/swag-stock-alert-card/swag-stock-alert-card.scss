@@ -1,0 +1,26 @@
+.swag-stock-alert-card {
+    &__count {
+        display: inline-block;
+        padding: 16px;
+        border: 1px solid #cdced4;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    &__count--out-of-stock {
+        color: #e2262a;
+    }
+
+    &__count--low-stock {
+        color: #533600;
+    }
+
+    &__count--in-stock {
+        color: #00470a;
+    }
+
+    &__hint {
+        color: #696a6e;
+    }
+}

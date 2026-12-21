@@ -1,0 +1,25 @@
+{% block swag_stock_alert_card %}
+<mt-card
+    class="swag-stock-alert-card"
+    :title="$tc('swag-stock-alert.card.title')"
+>
+    {% block swag_stock_alert_card_count %}
+    <span
+        class="swag-stock-alert-card__count"
+        :class="{
+            'swag-stock-alert-card__count--out-of-stock': isOutOfStock,
+            'swag-stock-alert-card__count--low-stock': isLowStock,
+            'swag-stock-alert-card__count--in-stock': !isOutOfStock && !isLowStock,
+        }"
+    >
+        {{ stock }}
+    </span>
+    {% endblock %}
+
+    {% block swag_stock_alert_card_hint %}
+    <p class="swag-stock-alert-card__hint">
+        {{ $tc('swag-stock-alert.card.minStockHint', minStock, { minStock }) }}
+    </p>
+    {% endblock %}
+</mt-card>
+{% endblock %}
