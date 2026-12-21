@@ -75,6 +75,10 @@ names and paths against `compose.yaml` or the `Vagrantfile`.
 The service `web` and the folder `/vagrant` are the usual names; the
 references say where to check the real ones.
 
+The shop's URL, for a browser tool or PR screenshots (`PRC-009` in
+`sw-pr-create`): `ddev describe` on DDEV, `http://<instance>.localhost:8088`
+on a Podman lane, otherwise `APP_URL` in `.env.local` or `.env`.
+
 ## Shopware CLI projects and extensions
 
 For `.shopware-project.yml`, standalone extensions or a requested Shopware

@@ -118,6 +118,23 @@ The format is in [`people.example.md`](people.example.md).
   problem instead: "a shop with 40k variants", not the shop's name. Check
   before creating when the source was a private ticket.
 
+- **PRC-009** A change a user can see gets before and after images in the
+  PR: Administration and Storefront templates, styles and snippets, emails,
+  and backend changes that alter what is shown (a `config.xml` label or help
+  text, a message, a sort order). Take them yourself: reach the local shop
+  (`sw-local-dev` names the URL), open the same page at the same window size
+  with a browser tool (Chrome DevTools MCP `take_screenshot`, Playwright),
+  once on the base branch ("before") and once on the PR branch ("after").
+  Upload with `gh pr create --attach './before.png#<page> before' --attach
+  './after.png#<page> after'`, or `gh pr edit <n> --attach …` on an open PR
+  (gh 2.108+; `gh pr create --help` lists it). A body reference like
+  `![Before](./before.png)` is rewritten to the upload; without `--attach`
+  it is a broken image. Image files the user already took are attached the
+  same way. No shop or no browser tool: write `Screenshots: missing, take
+  them on <page>` in the body and say so in the reply. Never invent an
+  image or a placeholder. A change nothing visible depends on gets no
+  screenshot line.
+
 Your tool may add attribution on its own. Claude Code reads the `attribution`
 setting (`"attribution": false`, or `commit` and `pr` set to `""`); for other
 tools, check their attribution setting.
@@ -145,11 +162,9 @@ tools, check their attribution setting.
    labels, reviewers). No template: what changes and why, and how to try it,
    in a few lines. Write the body to a file and pass `--body-file`, so quotes
    and code fences survive the shell.
-6. **Screenshots.** For a visible change (Administration, Storefront, an
-   email), add before and after screenshots when you have them or the user
-   can give them: `--attach ./before.png --attach ./after.png` when
-   `gh pr create --help` lists `--attach`, otherwise say where to drop them
-   in. Never invent a screenshot or a placeholder image.
+6. **Screenshots** (`PRC-009`). Decide from the diff whether a user sees
+   the change; if so, attach before and after images or write the
+   `Screenshots: missing` line before you create.
 7. **Check.** Read every commit message you write, the title and the body
    once more for `PRC-005` and `PRC-007`, and
    for secrets (tokens, internal URLs, customer data in logs). Apply
@@ -175,5 +190,7 @@ tools, check their attribution setting.
 - [ ] Every alias resolved from `people.md`; unknown names asked, not guessed.
 - [ ] Title follows the `title` style; body follows the repository's template.
 - [ ] No attribution anywhere; no private names; no unrequested mentions.
+- [ ] A visible change has before and after images attached, or the body
+      says `Screenshots: missing, take them on <page>` (`PRC-009`).
 - [ ] Inferred values confirmed before creating.
 - [ ] Reply holds the full PR URL and every default that did not apply.

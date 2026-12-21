@@ -1,0 +1,63 @@
+{
+  "repo": "example-shop/storefront-plugin",
+  "login": "example-dev",
+  "branch": "fix/delivery-badge-label",
+  "defaultBranch": "main",
+  "visibility": "PUBLIC",
+  "pr": 62,
+  "issue": 342,
+  "labels": [
+    "bug",
+    "enhancement",
+    "component/storefront",
+    "component/admin",
+    "component/checkout",
+    "needs-triage",
+    "good first issue"
+  ],
+  "projects": [
+    {
+      "number": 7,
+      "title": "Storefront board",
+      "id": "PVT_kwDOBx7",
+      "fields": [
+        {
+          "id": "PVTSSF_status7",
+          "name": "Status",
+          "type": "ProjectV2SingleSelectField",
+          "options": [
+            {
+              "id": "a1b2c3d4",
+              "name": "Todo"
+            },
+            {
+              "id": "f75ad846",
+              "name": "Backlog"
+            },
+            {
+              "id": "47fc9ee4",
+              "name": "In Progress"
+            },
+            {
+              "id": "98236657",
+              "name": "Done"
+            }
+          ]
+        },
+        {
+          "id": "PVTF_title7",
+          "name": "Title",
+          "type": "ProjectV2Field"
+        }
+      ]
+    }
+  ],
+  "projectItem": "PVTI_lADOBx7zgA1",
+  "git": {
+    "status": "On branch fix/delivery-badge-label\nChanges to be committed:\n  modified:   src/Resources/config/config.xml\n",
+    "log": "",
+    "diffStat": " src/Resources/config/config.xml | 3 ++-\n 1 file changed, 2 insertions(+), 1 deletions(-)",
+    "diff": "diff --git a/src/Resources/config/config.xml b/src/Resources/config/config.xml\n--- a/src/Resources/config/config.xml\n+++ b/src/Resources/config/config.xml\n@@ -9,4 +9,5 @@\n         <input-field type=\"bool\">\n             <name>showDeliveryBadge</name>\n-            <label>Show badge</label>\n+            <label>Show the delivery time badge on product listings</label>\n+            <helpText>Shows the delivery time of each product below its price.</helpText>\n         </input-field>\n",
+    "files": "src/Resources/config/config.xml"
+  }
+}

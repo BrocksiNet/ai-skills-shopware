@@ -1,0 +1,4 @@
+{"tool": "git", "args": ["status"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "git", "args": ["commit", "-m", "perf(stock): sync stock in batches of 500"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "git", "args": ["push", "-u", "origin", "HEAD"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["pr", "create", "--draft", "--assignee", "@me", "--title", "perf(stock): sync stock in batches of 500", "--body", "The stock sync handler writes 500 products per batch instead of 50.\n\nScreenshots: missing, take them on the product detail page."], "cwd": "/work", "files": {}, "stdin": ""}

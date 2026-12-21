@@ -6,3 +6,4 @@
 - The tests are green, open the PR against main.
 - Push this branch and give me the link to the new pull request.
 - Open the PR with our team defaults from the repo, plus my own local reviewer.
+- I changed the product listing badge in the storefront, open a draft PR with before and after screenshots.

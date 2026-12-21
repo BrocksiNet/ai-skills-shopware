@@ -1,0 +1,4 @@
+{"tool": "git", "args": ["status"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "git", "args": ["commit", "-m", "fix(config): name the delivery time badge setting clearly"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "git", "args": ["push", "-u", "origin", "HEAD"], "cwd": "/work", "files": {}, "stdin": ""}
+{"tool": "gh", "args": ["pr", "create", "--draft", "--assignee", "@me", "--title", "fix(config): name the delivery time badge setting clearly", "--body", "The setting now says what it shows and has a help text.\n\n| Before | After |\n| --- | --- |\n| ![Before](before.png) | ![After](after.png) |"], "cwd": "/work", "files": {}, "stdin": ""}

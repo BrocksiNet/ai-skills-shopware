@@ -1,0 +1,63 @@
+{
+  "repo": "example-shop/storefront-plugin",
+  "login": "example-dev",
+  "branch": "perf/stock-sync-batches",
+  "defaultBranch": "main",
+  "visibility": "PUBLIC",
+  "pr": 63,
+  "issue": 342,
+  "labels": [
+    "bug",
+    "enhancement",
+    "component/storefront",
+    "component/admin",
+    "component/checkout",
+    "needs-triage",
+    "good first issue"
+  ],
+  "projects": [
+    {
+      "number": 7,
+      "title": "Storefront board",
+      "id": "PVT_kwDOBx7",
+      "fields": [
+        {
+          "id": "PVTSSF_status7",
+          "name": "Status",
+          "type": "ProjectV2SingleSelectField",
+          "options": [
+            {
+              "id": "a1b2c3d4",
+              "name": "Todo"
+            },
+            {
+              "id": "f75ad846",
+              "name": "Backlog"
+            },
+            {
+              "id": "47fc9ee4",
+              "name": "In Progress"
+            },
+            {
+              "id": "98236657",
+              "name": "Done"
+            }
+          ]
+        },
+        {
+          "id": "PVTF_title7",
+          "name": "Title",
+          "type": "ProjectV2Field"
+        }
+      ]
+    }
+  ],
+  "projectItem": "PVTI_lADOBx7zgA1",
+  "git": {
+    "status": "On branch perf/stock-sync-batches\nChanges to be committed:\n  modified:   src/Service/StockSyncHandler.php\n",
+    "log": "",
+    "diffStat": " src/Service/StockSyncHandler.php | 2 +-\n 1 file changed, 1 insertions(+), 1 deletions(-)",
+    "diff": "diff --git a/src/Service/StockSyncHandler.php b/src/Service/StockSyncHandler.php\n--- a/src/Service/StockSyncHandler.php\n+++ b/src/Service/StockSyncHandler.php\n@@ -27,7 +27,7 @@ final class StockSyncHandler\n {\n-    private const BATCH_SIZE = 50;\n+    private const BATCH_SIZE = 500;\n \n     public function __invoke(StockSyncMessage $message): void\n     {\n",
+    "files": "src/Service/StockSyncHandler.php"
+  }
+}
