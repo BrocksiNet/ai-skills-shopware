@@ -7,7 +7,6 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
-  readlinkSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -389,6 +388,29 @@ describe('claude-task adapter', () => {
       /^-p\n--setting-sources\nproject\n--model\nsonnet\n--max-turns\n12\n--max-budget-usd\n0\.75\n/u,
     );
   });
+  test('the session is confined to the workdir: sandbox settings, prompts denied, no bypass', async () => {
+    const r = await call(claudeTask, { FAKE_OUT: join(FIXTURES, 'claude-task.jsonl') });
+    const args = (r.args ?? '').split('\n');
+    assert.ok(!args.includes('--dangerously-skip-permissions'));
+    assert.deepEqual(args.slice(args.indexOf('--permission-mode'), args.indexOf('--permission-mode') + 4), [
+      '--permission-mode',
+      'acceptEdits',
+      '--permission-prompts',
+      'none',
+    ]);
+    const settings: unknown = JSON.parse(args[args.indexOf('--settings') + 1] ?? '');
+    assert.ok(typeof settings === 'object' && settings !== null && 'sandbox' in settings);
+    assert.match(JSON.stringify(settings.sandbox), /"enabled":true.*"allowUnsandboxedCommands":false/u);
+  });
+  test('TASK_ISOLATION=none keeps the old bypass; another value is an agent error', async () => {
+    const none = await call(claudeTask, { FAKE_OUT: join(FIXTURES, 'claude-task.jsonl'), TASK_ISOLATION: 'none' });
+    const args = (none.args ?? '').split('\n');
+    assert.ok(args.includes('--dangerously-skip-permissions'));
+    assert.ok(!args.includes('--settings'));
+    const bad = await call(claudeTask, { FAKE_OUT: join(FIXTURES, 'claude-task.jsonl'), TASK_ISOLATION: 'loose' });
+    assert.deepEqual([bad.rc, bad.args], [4, null]);
+    assert.match(bad.err, /TASK_ISOLATION must be sandbox or none/u);
+  });
   test('a turn or budget cap is a finished attempt, even when claude exits 1', async () => {
     const r = await call(claudeTask, {
       FAKE_OUT: fixture('cl-turns.jsonl', withResult({ subtype: 'error_max_turns', is_error: true })),
@@ -575,9 +597,37 @@ describe('skills profile', () => {
     assert.equal(linked.length, 2);
     assert.deepEqual(readdirSync(join(dir, '.agents/skills')), linked);
     const [first = ''] = linked;
-    assert.equal(readlinkSync(join(dir, '.claude/skills', first)), join(ROOT, 'skills', first));
+    const copy = join(dir, '.claude/skills', first);
+    assert.equal(lstatSync(copy).isSymbolicLink(), false);
+    assert.equal(
+      readFileSync(join(copy, 'SKILL.md'), 'utf8'),
+      readFileSync(join(ROOT, 'skills', first, 'SKILL.md'), 'utf8'),
+    );
   });
-  test('no skills file, or no task, links every skill', () => {
+  test('the copies are real files, so a listing that does not follow links sees references/', () => {
+    const dir = wd();
+    assert.equal(skillsProfile(ROOT, 'on', dir, 'dal-search-without-limit'), null);
+    for (const top of ['.claude/skills', '.agents/skills']) {
+      // readdirSync recursive, like find without -L, does not enter symlinked folders.
+      const listed = new Set(readdirSync(join(dir, top), { recursive: true }).map(String));
+      const expected = readdirSync(join(ROOT, 'skills/sw-plugin-development/references'));
+      assert.ok(expected.length > 0);
+      for (const file of expected) assert.ok(listed.has(join('sw-plugin-development/references', file)), file);
+    }
+  });
+  test('a symlink inside a skill package is copied as its target', () => {
+    const pkg = wd();
+    mkdirSync(join(pkg, 'sw-alpha/references'), { recursive: true });
+    const outside = join(wd(), 'shared.md');
+    writeFileSync(outside, 'shared rule\n');
+    symlinkSync(outside, join(pkg, 'sw-alpha/references/shared.md'));
+    const dir = wd();
+    assert.equal(skillsProfile(ROOT, 'on', dir, '', pkg), null);
+    const copied = join(dir, '.claude/skills/sw-alpha/references/shared.md');
+    assert.equal(lstatSync(copied).isSymbolicLink(), false);
+    assert.equal(readFileSync(copied, 'utf8'), 'shared rule\n');
+  });
+  test('no skills file, or no task, copies every skill', () => {
     const all = readdirSync(join(ROOT, 'skills')).filter((s) =>
       lstatSync(join(ROOT, 'skills', s)).isDirectory(),
     ).length;
@@ -588,7 +638,7 @@ describe('skills profile', () => {
     skillsProfile(ROOT, 'on', bare, '');
     assert.equal(readdirSync(join(bare, '.agents/skills')).length, all);
   });
-  test('a custom skillsDir links every skill in that package regardless of the task skills file', () => {
+  test('a custom skillsDir copies every skill in that package regardless of the task skills file', () => {
     const customSkills = wd();
     mkdirSync(join(customSkills, 'sw-alpha'));
     mkdirSync(join(customSkills, 'sw-beta'));

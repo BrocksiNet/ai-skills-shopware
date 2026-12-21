@@ -1,13 +1,10 @@
 import { OPENCODE_FREE_MODEL, CLAUDE_DEFAULT_MODEL, opencodeAgents } from './agent-config.ts';
-// Agent adapters for the evals (plan WP10 step 3; ported from
-// evals/runner/{opencode,claude}-{task,activation}.sh, which are now wrappers
-// and still document the environment of each adapter).
-//
+// Agent adapters for the evals (plan WP10 step 3). The wrappers in
+// evals/runner/*-{task,activation}.sh document each adapter's environment.
 // Task adapters (SKILLS_AGENT_CMD) read the task prompt, let the agent edit
 // the current directory, print the assistant's text as the transcript, and
 // exit 0 when the session finished or 4 on an agent error. They log loaded
 // skills to EVAL_SKILLS_LOG and "<input> <output>" tokens to EVAL_USAGE_LOG.
-//
 // Activation adapters (SKILLS_ACTIVATION_CMD) run a prompt in an empty
 // workspace that exposes only the repo skills and print each skill the model
 // loaded, one per line. A CLI or API error fails the run, so it never looks
@@ -25,6 +22,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CLAUDE_CAPS, type Usage, parseClaude, parseOpencode } from './agent-events.ts';
+import { claudeIsolation } from './claude-isolation.ts';
 import { envOr } from './env.ts';
 import { onPath, run, tail } from './proc.ts';
 
@@ -174,6 +172,8 @@ export const claudeTask: Adapter = async (prompt, env, { out, err }) => {
   const maxTurns = envOr(env, 'TASK_MAX_TURNS', '12');
   const maxBudget = envOr(env, 'TASK_MAX_BUDGET_USD', '0.75');
   if (!onPath('claude', env)) return (err('claude CLI not found\n'), AGENT_ERROR);
+  const isolation = claudeIsolation(env, process.cwd());
+  if (typeof isolation === 'string') return (err(`claude-task: ${isolation}\n`), AGENT_ERROR);
 
   const args = [
     '-p',
@@ -185,7 +185,7 @@ export const claudeTask: Adapter = async (prompt, env, { out, err }) => {
     maxTurns,
     '--max-budget-usd',
     maxBudget,
-    '--dangerously-skip-permissions',
+    ...isolation.args,
     '--no-session-persistence',
     '--output-format',
     'stream-json',
@@ -194,7 +194,7 @@ export const claudeTask: Adapter = async (prompt, env, { out, err }) => {
   const tools = envOr(env, 'TASK_TOOLS', '');
   if (tools !== '') args.push('--tools', tools, '--strict-mcp-config');
   const proc = await run('claude', args, {
-    env,
+    env: isolation.env,
     input: prompt,
     stopWhen: (stdout) => parseClaude(stdout).result !== null,
     onStderr: err,

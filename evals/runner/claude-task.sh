@@ -25,8 +25,15 @@
 #                        session's tokens; input includes cache reads and
 #                        writes (set by ab.sh)
 #
-# Permissions are bypassed because the workdir is a throwaway temp copy of a
-# fixture. Do not point this adapter at a real checkout.
+#   TASK_ISOLATION       sandbox (default): the session stays in its workdir.
+#                        Bash runs in Claude Code's sandbox with the home and
+#                        temp folders unreadable, file tools and the web are
+#                        denied outside it, nothing prompts (what would ask is
+#                        denied). none: the old --dangerously-skip-permissions
+#                        run. See tools/src/claude-isolation.ts.
+#
+# Do not point this adapter at a real checkout: edits in the workdir are
+# accepted without asking.
 #
 # The adapter is TypeScript in tools/ (plan WP10); this wrapper keeps the
 # path that evals.yml, the scripts and the docs use. Needs Node 26.

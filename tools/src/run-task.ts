@@ -4,6 +4,8 @@
 // Copies the task fixture into a temp workdir, turns the skill set on or off
 // for that workdir, runs the agent with the task instruction on stdin, keeps
 // the transcript, removes the skill profile again, then grades it with tools/bin/grade.ts.
+// The workdir is `<TMPDIR>/eval-<task>.XXXX/work`, and the transcript sits
+// next to it, not inside: the agent sees the fixture and the skills only.
 // The environment variables are documented in evals/runner/run-task.sh.
 import {
   cpSync,
@@ -198,7 +200,7 @@ async function runInWorkdir(job: Job): Promise<number> {
   const agentRc = await runAgent(job, agent, prompt, 1);
   if (agentRc !== RUN.pass) return agentRc;
 
-  // Graders must see the agent's work only, not the symlinked skills.
+  // Graders must see the agent's work only, not the copied skills.
   const cmd = envOr(env, 'SKILLS_PROFILE_CMD', '');
   if (cmd !== '') await forward(cmd, ['off', job.workdir, task], env, out, err);
 
@@ -233,13 +235,15 @@ export async function runTask(o: RunTaskOptions): Promise<number> {
   const retry = retrySettings(o.env, o.err);
   if (retry === null) return RUN.usage;
 
-  const workdir = mkdtempSync(join(envOr(o.env, 'TMPDIR', tmpdir()), `eval-${o.task}.`));
+  const runDir = mkdtempSync(join(envOr(o.env, 'TMPDIR', tmpdir()), `eval-${o.task}.`));
+  const workdir = join(runDir, 'work');
+  mkdirSync(workdir);
   const keep = envOr(o.env, 'KEEP_WORKDIR', '') !== '';
   if (keep) o.err(`workdir kept: ${workdir}\n`);
   try {
-    return await runInWorkdir({ ...o, taskDir, workdir, transcript: join(workdir, '.transcript.txt'), retry });
+    return await runInWorkdir({ ...o, taskDir, workdir, transcript: join(runDir, 'transcript.txt'), retry });
   } finally {
     if (o.artifacts !== undefined) retainWorkdir(workdir, o.artifacts);
-    if (!keep) rmSync(workdir, { recursive: true, force: true });
+    if (!keep) rmSync(runDir, { recursive: true, force: true });
   }
 }

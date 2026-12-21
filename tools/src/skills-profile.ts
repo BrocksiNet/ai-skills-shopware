@@ -2,14 +2,17 @@
 // ported from evals/runner/skills-profile.sh in plan WP10 step 3), so the
 // A/B "on" and "off" runs really differ.
 //
-// on:  symlinks the task's skills (evals/tasks/<task>/skills, one name per
+// on:  copies the task's skills (evals/tasks/<task>/skills, one name per
 //      line; all skills when the file or the task is missing) into
-//      <workdir>/.claude/skills and <workdir>/.agents/skills.
+//      <workdir>/.claude/skills and <workdir>/.agents/skills. Real files, not
+//      symlinks: `find`, `grep -r` and `ls -R` do not follow a link, so a
+//      linked skill showed no references/ to the model, and reading through
+//      the link meant reading outside the workdir, which claude-task blocks.
 // off: removes both folders. Pair it with an agent that ignores user-level
-//      skills (claude-task passes --setting-sources project, opencode-task
-//      runs with a throwaway HOME), otherwise machine-wide skills leak into
-//      the "off" run.
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs';
+//      skills (claude-task passes --setting-sources project and keeps the
+//      session in the workdir, opencode-task runs with a throwaway HOME),
+//      otherwise machine-wide skills leak into the "off" run.
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { repoSkills, taskSkills } from './eval-plan.ts';
 import { referenceReads } from './reference-reads.ts';
@@ -72,9 +75,9 @@ export function skillsProfile(
     if (skill.includes('/') || !existsSync(source) || !statSync(source).isDirectory())
       return `skills-profile: unknown skill '${skill}'`;
     for (const dir of PROFILE_DIRS) {
-      const link = join(workdir, dir, skill);
-      rmSync(link, { recursive: true, force: true });
-      symlinkSync(source, link);
+      const target = join(workdir, dir, skill);
+      rmSync(target, { recursive: true, force: true });
+      cpSync(source, target, { recursive: true, dereference: true });
     }
   }
   return skills.length > 0 ? null : `skills-profile: no skills selected for '${task}'`;
