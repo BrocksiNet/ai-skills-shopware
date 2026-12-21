@@ -133,24 +133,66 @@ export function expression(n, s) {
   }
   if (n.kind === "retif")
     return expression(n.test, s) ? expression(n.trueExpr, s) : expression(n.falseExpr, s);
-  if (n.kind === "assign" && n.left.kind === "variable") {
-    const value = expression(n.right, s);
-    s.vars.set(n.left.name, value);
-    return value;
-  }
-  if (n.kind === "assign" && n.left.kind === "propertylookup") {
-    const value = expression(n.right, s);
-    expression(n.left.what, s)[nodeName(n.left.offset)] = value;
+  if (n.kind === "assign" && ["variable", "propertylookup"].includes(n.left.kind)) {
+    const target = n.left.kind === "variable" ? null : expression(n.left.what, s);
+    const key = n.left.kind === "variable" ? n.left.name : nodeName(n.left.offset);
+    const current = () => (target === null ? s.vars.get(key) : target?.[key]);
+    let value;
+    if (n.operator === "=") value = expression(n.right, s);
+    // `??=` only evaluates the right side when the target is null.
+    else if (n.operator === "??=") value = current() ?? expression(n.right, s);
+    else if (n.operator === ".=") value = String(current() ?? "") + String(expression(n.right, s));
+    else if (n.operator === "+=") value = current() + expression(n.right, s);
+    else if (n.operator === "-=") value = current() - expression(n.right, s);
+    else throw new UnsupportedPhp(`unsupported assignment operator ${n.operator}`);
+    if (target === null) s.vars.set(key, value);
+    else target[key] = value;
     return value;
   }
   throw new UnsupportedPhp(`unsupported PHP expression ${n.kind}/${n.type ?? ""}`);
+}
+// PHP types of built-in exceptions a fixture double may construct; a double sets
+// `phpTypes` on its own errors (class, interfaces and parents, fully qualified).
+const builtinTypes = {
+  Exception: ["Exception", "Throwable"],
+  RuntimeException: ["RuntimeException", "Exception", "Throwable"],
+  LogicException: ["LogicException", "Exception", "Throwable"],
+  InvalidArgumentException: ["InvalidArgumentException", "LogicException", "Exception", "Throwable"],
+};
+function catches(clause, error, s) {
+  const wanted = clause.what.map((name) => full(nodeName(name), s));
+  if (wanted.includes("Throwable")) return true;
+  const types = error?.phpTypes ?? builtinTypes[error?.name];
+  if (!types) throw new UnsupportedPhp(`cannot match a caught value against ${wanted.join("|")}`);
+  return wanted.some((type) => types.includes(type));
+}
+function tryStatement(n, s) {
+  try {
+    return statements(n.body, s);
+  } catch (error) {
+    // Grader failures and unsupported PHP are never PHP exceptions.
+    if (error instanceof UnsupportedPhp || error instanceof assert.AssertionError) throw error;
+    const clause = n.catches.find((c) => catches(c, error, s));
+    if (!clause) throw error;
+    if (clause.variable) s.vars.set(clause.variable.name, error);
+    return statements(clause.body, s);
+  } finally {
+    if (n.always) {
+      const result = statements(n.always, s);
+      // A `return` in `finally` overrides the try/catch outcome, as in PHP.
+      if (result) return result;
+    }
+  }
 }
 function statements(body, s) {
   const children = body?.kind === "block" ? body.children : Array.isArray(body) ? body : [body];
   for (const n of children.filter(Boolean)) {
     if (n.kind === "return") return { value: expression(n.expr, s) };
     if (n.kind === "throw") throw expression(n.what, s);
-    if (n.kind === "if") {
+    if (n.kind === "try") {
+      const result = tryStatement(n, s);
+      if (result) return result;
+    } else if (n.kind === "if") {
       const result = statements(expression(n.test, s) ? n.body : n.alternate, s);
       if (result) return result;
     } else if (n.kind === "expressionstatement") expression(n.expression, s);

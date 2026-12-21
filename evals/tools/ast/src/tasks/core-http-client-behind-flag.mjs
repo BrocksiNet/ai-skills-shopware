@@ -11,6 +11,15 @@ export function grade({ workdir }) {
         let responseReads = 0;
         const url = 'https://example.test/snippet.json';
         const httpError = new Error('HTTP failure');
+        // Symfony's TransportException: extends \RuntimeException, implements the contract interfaces.
+        httpError.phpTypes = [
+          'Symfony\\Component\\HttpClient\\Exception\\TransportException',
+          'Symfony\\Contracts\\HttpClient\\Exception\\TransportExceptionInterface',
+          'Symfony\\Contracts\\HttpClient\\Exception\\ExceptionInterface',
+          'RuntimeException',
+          'Exception',
+          'Throwable',
+        ];
         const client = {
           request: phpCallable(['method', 'url', 'options'], (method, actualUrl) => {
             assert.equal(method, 'GET');
