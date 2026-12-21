@@ -50,6 +50,15 @@ For each task, the runner creates a temp workdir, copies the fixture, then:
   inside the workdir.
 - **OFF** — removes those directories so the agent sees no project skills.
 
+The smoke harness does not confine the agent: the default commands skip
+permissions, the skills are symlinks (so `find` and `grep -r` do not see
+`references/`), and nothing keeps a run out of the home folder, where a
+skill-off run can find these skills or a task's golden answer. Use it to try
+a task quickly. For numbers that decide whether a skill stays, use
+`scripts/eval-local.sh` with Claude Code: its runner copies the skills as real
+files and keeps each session inside its workdir
+([how](../../evals/README.md#layer-3--ab-ablation-runner)).
+
 Default skills: `sw-php-foundation`, `sw-testing`, `sw-review-learnings`.
 
 Some tasks load extra skills via `evals/tasks/<task>/skills`:
@@ -119,8 +128,9 @@ If Claude prints a model-unavailable error, retry later or set a working model i
 
 ## Relation to `evals/runner/`
 
-- `evals/runner/ab.sh` — the CI path. Ships OpenCode adapters (free models, no
-  key) and Claude Code adapters, plus `skills-profile.sh`. It writes JSONL
+- `evals/runner/ab.sh` — the CI path, and the one `scripts/eval-local.sh`
+  runs. Ships OpenCode adapters (free models, no key) and Claude Code
+  adapters, plus `skills-profile.sh`, which copies the skills into the workdir. It writes JSONL
   results and feeds `scripts/eval-gate.sh`. Other agents plug in through
   `SKILLS_AGENT_CMD` and `SKILLS_PROFILE_CMD`.
 - `evals/smoke/smoke.sh` — batteries-included wrappers for Claude/Codex/Cursor,

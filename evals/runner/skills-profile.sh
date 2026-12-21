@@ -6,9 +6,10 @@
 #   skills-profile.sh on  <workdir> [task]
 #   skills-profile.sh off <workdir> [task]
 #
-# on:  symlinks the task's skills (evals/tasks/<task>/skills, one name per
+# on:  copies the task's skills (evals/tasks/<task>/skills, one name per
 #      line; all skills when the file is missing) into <workdir>/.claude/skills
-#      and <workdir>/.agents/skills.
+#      and <workdir>/.agents/skills, as real files so find and grep -r see
+#      references/.
 # off: removes both folders. Pair it with an agent that ignores user-level
 #      skills, otherwise skills installed on the machine leak into the "off"
 #      run. claude-task.sh passes --setting-sources project; opencode-task.sh

@@ -77,6 +77,10 @@ env:
   CLAUDE_CODE_VERSION: "2.1.332"
   COPILOT_VERSION: "1.0.115"
   TASK_MAX_BUDGET_USD: "0.50"
+  # claude-task: the workdir sandbox (docs/contributing/smoke-evals.md) is
+  # proven on macOS with Claude Code 2.1.347 only; CI keeps the old flags
+  # until it runs there with bubblewrap and a newer pin.
+  TASK_ISOLATION: none
   REPEATS: ${{ inputs.repeats || '3' }}
 
 jobs:

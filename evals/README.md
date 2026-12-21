@@ -338,9 +338,10 @@ correlated sample cannot establish equivalence or causally attribute a fix to
 a reference read. These cases are now regression data. To run fresh tasks, first register a new
 protocol under `evals/experiments/` with `models`, `repeats` and `cases`, then
 pass `EVAL_TRANSFER_PLAN=evals/experiments/<new-protocol>.json`. Do not tune these
-cases and describe a replay as held out. Fresh workdirs do not restrict access
-to other local skill installations; a clean environment is needed to isolate
-package effects.
+cases and describe a replay as held out. With `claude-task.sh`, a run cannot
+read other local skill installations (see the workdir sandbox below); other
+adapters still can, so a clean environment is needed there to isolate package
+effects.
 
 Ready adapters:
 
@@ -356,11 +357,37 @@ export SKILLS_PROFILE_CMD="$PWD/evals/runner/skills-profile.sh"  # on|off <workd
 ./evals/runner/ab.sh dal-search-without-limit 3
 ```
 
-`skills-profile.sh` symlinks the task's `skills` file entries (all skills when
-the file is missing) into `.claude/skills` and `.agents/skills` of the workdir.
+`skills-profile.sh` copies the task's `skills` file entries (all skills when
+the file is missing) into `.claude/skills` and `.agents/skills` of the workdir,
+as real files: `find`, `grep -r` and `ls -R` do not follow symlinks, and with
+linked skills the model often never saw `references/`. The workdir is
+`$TMPDIR/eval-<task>.XXXX/work`; the transcript is written next to it, not
+inside.
 All adapters keep machine-wide skills out of the "off" run:
 `opencode-task.sh` and `copilot-task.sh` run with a throwaway `HOME` (and
 `COPILOT_HOME`), and `claude-task.sh` passes `--setting-sources project`.
+
+`claude-task.sh` also keeps the session inside its workdir, because saved
+traces showed both arms leaving it: `find /` found a task's `fixtures/pass`
+and a released copy of these skills in the home folder, and other runs read
+sibling eval workdirs. It no longer passes `--dangerously-skip-permissions`.
+Instead it runs with `--permission-mode acceptEdits --permission-prompts none`
+(anything that would ask, such as a `Read` outside the workdir, is denied) and
+`--settings` with the Bash sandbox on (the home folder, the temp folders,
+`/private/tmp` and `/Volumes` unreadable except the workdir, the sandbox's own
+`/tmp/claude-<uid>` and the install folders of `node`, `php`, `git` and the
+like; no unsandboxed retry; no start without the sandbox), every Bash command
+allowed inside that sandbox, deny rules for the home folder, `WebFetch` and
+`WebSearch`, and auto memory off. The login still works: `HOME` stays, and
+Claude Code reads its credentials outside the sandbox. Network hosts are
+blocked too, so a task cannot fetch the published skills or install packages.
+Git runs with `GIT_CONFIG_GLOBAL=/dev/null` but cannot write a `.git` folder
+in the sandbox; tasks that need git ship a stand-in in `bin/`. Proven on macOS
+with Claude Code 2.1.347;
+`TASK_ISOLATION=none` restores the old flags, and `evals.yml` sets it until
+the sandbox is proven on the Linux runners. `node tools/bin/trace-audit.ts
+<results>.jsonl.artifacts` counts, per arm, the runs that left the workdir
+and the listings that showed a skill folder with nothing inside.
 `copilot-task.sh` has no turn cap; it stops after `TASK_TIMEOUT_SECONDS`. Both cap each session at `TASK_MAX_TURNS`
 (default 12). `opencode-task.sh` also stops after `TASK_TIMEOUT_SECONDS`
 (default 600) and records that as an agent error. `claude-task.sh` also caps

@@ -175,6 +175,15 @@ describe('runTask with the fake agent', () => {
   test('profile off really removes the skills', async () => {
     assert.equal((await run(TASK_A, 'off', { FAKE_AGENT_MODE: 'skill-helps' })).rc, RUN.fail);
   });
+  test('the agent works in <run>/work with real skill files and no transcript beside the fixture', async () => {
+    const rec = join(tmp, 'layout.txt');
+    const agent = `{ basename "$PWD"; ls -A; find .claude/skills -path '*/references/*' | head -1; } > '${rec}'`;
+    await run(TASK_A, 'on', { SKILLS_AGENT_CMD: agent });
+    const [base, ...rest] = readFileSync(rec, 'utf8').trim().split('\n');
+    assert.equal(base, 'work');
+    assert.ok(!rest.includes('.transcript.txt'));
+    assert.match(rest.at(-1) ?? '', /^\.claude\/skills\/sw-[\w-]+\/references\/.+\.md$/u);
+  });
   test('an unknown task is a usage error', async () => {
     assert.equal((await run('does-not-exist', 'on', {})).rc, RUN.usage);
     assert.equal((await run('../tasks', 'on', {})).rc, RUN.usage);
