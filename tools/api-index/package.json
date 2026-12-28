@@ -11,7 +11,7 @@
     "test:coverage": "c8 node --test \"test/**/*.test.ts\""
   },
   "dependencies": {
-    "@babel/parser": "8.1.8",
+    "@babel/parser": "8.1.9",
     "@babel/types": "8.1.8",
     "php-parser": "3.7.0",
     "yaml": "2.9.1"
