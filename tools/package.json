@@ -26,11 +26,11 @@
     "mutate": "node bin/mutate.ts"
   },
   "devDependencies": {
-    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/core": "10.2.0",
     "@types/node": "26.6.12",
     "c8": "12.0.0",
-    "oxfmt": "0.83.0",
-    "oxlint": "1.98.0",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",
     "typescript": "7.1.2"
   },
