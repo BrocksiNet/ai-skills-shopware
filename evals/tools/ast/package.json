@@ -10,7 +10,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@babel/parser": "8.1.8",
+    "@babel/parser": "8.1.9",
     "@babel/traverse": "8.1.8",
     "@vue/compiler-dom": "3.5.48",
     "php-parser": "3.7.0",
